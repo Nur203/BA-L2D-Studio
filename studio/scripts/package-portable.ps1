@@ -1,0 +1,153 @@
+[CmdletBinding()]
+param(
+  [string]$OutDir = "",
+  [switch]$SkipNpmInstall,
+  [switch]$SkipEngineBuild,
+  [switch]$CreateZip,
+  [string]$PlayerRepoDir = ""
+)
+
+$ErrorActionPreference = "Stop"
+
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$EngineDir = Join-Path $RepoRoot "engine"
+if ([string]::IsNullOrWhiteSpace($OutDir)) {
+  $OutDir = Join-Path $RepoRoot "release\BA-L2D-Studio-portable"
+}
+
+function Invoke-Checked {
+  param(
+    [Parameter(Mandatory)][string]$Label,
+    [Parameter(Mandatory)][scriptblock]$Action
+  )
+  Write-Host "`n==> $Label" -ForegroundColor Cyan
+  $global:LASTEXITCODE = 0
+  & $Action
+  if ($LASTEXITCODE -ne 0) {
+    throw "$Label failed with exit code $LASTEXITCODE"
+  }
+}
+
+# 1. Build WebGL engine bundles (dist + dist-studio + templates/project.json)
+if (-not $SkipEngineBuild) {
+  if (-not (Test-Path (Join-Path $EngineDir "package.json"))) {
+    throw "Engine package.json not found at $EngineDir"
+  }
+  Push-Location $EngineDir
+  try {
+    if (-not $SkipNpmInstall -and -not (Test-Path (Join-Path $EngineDir "node_modules"))) {
+      Invoke-Checked "npm ci (engine)" { npm ci }
+    }
+    Invoke-Checked "npm run build (engine prod dist + validate-dist)" { npm run build }
+    Invoke-Checked "npm run build:studio (engine studio dist-studio)" { npm run build:studio }
+  } finally {
+    Pop-Location
+  }
+}
+
+# 2. Build native C++20 Win32 + WebView2 executable (Release x64 only)
+$CmakeCmd = Get-Command cmake -ErrorAction SilentlyContinue
+$CmakeExe = if ($CmakeCmd) { $CmakeCmd.Source } else { "C:\Program Files\CMake\bin\cmake.exe" }
+if (-not (Test-Path $CmakeExe)) {
+  throw "cmake.exe not found in PATH or at $CmakeExe"
+}
+
+Push-Location $RepoRoot
+try {
+  if (-not (Test-Path (Join-Path $RepoRoot "build\CMakeCache.txt"))) {
+    Invoke-Checked "cmake --preset release" { & $CmakeExe --preset release }
+  }
+  Invoke-Checked "cmake --build --preset release (BA-L2D-Studio)" {
+    & $CmakeExe --build --preset release --target BA-L2D-Studio
+  }
+} finally {
+  Pop-Location
+}
+
+# 3. Assemble standalone portable release folder (no Node.js / no OneDrive required)
+$ExeSrc = Join-Path $RepoRoot "build\Release\BA-L2D-Studio.exe"
+$DistSrc = Join-Path $EngineDir "dist"
+$DistStudioSrc = Join-Path $EngineDir "dist-studio"
+$TemplateSrc = Join-Path $EngineDir "templates\project.json"
+$ShittimAssetsSrc = Join-Path $RepoRoot "assets\shittim"
+if ([string]::IsNullOrWhiteSpace($PlayerRepoDir)) {
+  $PlayerRepoDir = Join-Path (Split-Path $RepoRoot -Parent) "BA-L2D-Windows"
+}
+$PlayerExeSrc = Join-Path $PlayerRepoDir "build\release\Release\ba_l2d_windows.exe"
+$PlayerShadersDir = Join-Path $PlayerRepoDir "shaders"
+$PlayerLicenseSrc = Join-Path $PlayerRepoDir "src\third_party\bafx\LICENSE"
+$RequiredShaders = @(
+  "spine_d3d11.hlsl",
+  "postprocess_d3d11.hlsl",
+  "bokeh_glitter_d3d11.hlsl",
+  "click_fx_d3d11.hlsl"
+)
+
+foreach ($req in @($ExeSrc, (Join-Path $DistSrc "index.html"), (Join-Path $DistStudioSrc "index.html"), $TemplateSrc, $PlayerExeSrc, $PlayerLicenseSrc, $ShittimAssetsSrc)) {
+  if (-not (Test-Path $req)) {
+    throw "Required build artifact missing: $req"
+  }
+}
+foreach ($sh in $RequiredShaders) {
+  $shPath = Join-Path $PlayerShadersDir $sh
+  if (-not (Test-Path $shPath)) {
+    throw "Required player shader missing: $shPath"
+  }
+}
+
+Write-Host "`n==> Assembling portable release at $OutDir" -ForegroundColor Cyan
+if (Test-Path $OutDir) {
+  Remove-Item -Path $OutDir -Recurse -Force
+}
+
+$OutEngine = Join-Path $OutDir "engine"
+$OutDist = Join-Path $OutEngine "dist"
+$OutDistStudio = Join-Path $OutEngine "dist-studio"
+$OutTemplates = Join-Path $OutEngine "templates"
+New-Item -ItemType Directory -Force -Path $OutDist, $OutDistStudio, $OutTemplates | Out-Null
+
+Copy-Item -Path $ExeSrc -Destination (Join-Path $OutDir "BA-L2D-Studio.exe") -Force
+
+foreach ($item in @("index.html", "project.json", "assets", "css", "js")) {
+  $p = Join-Path $DistSrc $item
+  if (Test-Path $p) {
+    Copy-Item -Path $p -Destination (Join-Path $OutDist $item) -Recurse -Force
+  }
+}
+
+foreach ($item in @("index.html", "assets", "css", "js")) {
+  $p = Join-Path $DistStudioSrc $item
+  if (Test-Path $p) {
+    Copy-Item -Path $p -Destination (Join-Path $OutDistStudio $item) -Recurse -Force
+  }
+}
+
+Copy-Item -Path $TemplateSrc -Destination (Join-Path $OutTemplates "project.json") -Force
+foreach ($tplItem in @("bokeh.json", "glitter.json", "masks")) {
+  $tp = Join-Path (Join-Path $EngineDir "templates") $tplItem
+  if (Test-Path $tp) {
+    Copy-Item -Path $tp -Destination (Join-Path $OutTemplates $tplItem) -Recurse -Force
+  }
+}
+
+$OutPlayer = Join-Path $OutDir "player"
+$OutPlayerShaders = Join-Path $OutPlayer "shaders"
+New-Item -ItemType Directory -Force -Path $OutPlayerShaders | Out-Null
+Copy-Item -Path $PlayerExeSrc -Destination (Join-Path $OutPlayer "ba_l2d_windows.exe") -Force
+Copy-Item -Path (Join-Path $PlayerShadersDir "*.hlsl") -Destination $OutPlayerShaders -Force
+Copy-Item -Path $PlayerLicenseSrc -Destination (Join-Path $OutPlayer "LICENSE") -Force
+
+$OutShittimAssets = Join-Path $OutDir "assets\shittim"
+New-Item -ItemType Directory -Force -Path $OutShittimAssets | Out-Null
+Copy-Item -Path (Join-Path $ShittimAssetsSrc "*") -Destination $OutShittimAssets -Recurse -Force
+
+if ($CreateZip) {
+  $ZipPath = "$OutDir.zip"
+  if (Test-Path $ZipPath) { Remove-Item -Path $ZipPath -Force }
+  Compress-Archive -Path (Join-Path $OutDir "*") -DestinationPath $ZipPath -CompressionLevel Optimal
+  Write-Host "ZIP created: $ZipPath" -ForegroundColor Green
+}
+
+$files = Get-ChildItem -Path $OutDir -Recurse -File
+$totalMb = [Math]::Round((($files | Measure-Object -Property Length -Sum).Sum / 1MB), 2)
+Write-Host "`nPortable package ready: $OutDir ($($files.Count) files, $totalMb MB)" -ForegroundColor Green

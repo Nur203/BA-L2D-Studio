@@ -1,0 +1,50 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+_backups
+node_modules/
+.DS_Store
+Thumbs.db
+.env*
+dist/
+dist-ssr/
+coverage/
+*.local
+*.bak
+*.tmp
+*.old
+students.min.json
+/cypress/videos/
+/cypress/screenshots/
+
+# Editor directories and files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+*.tsbuildinfo
+
+# Extracted Blue Archive copyrighted assets
+public/*.skel
+public/*.atlas
+public/*_home*.png
+public/bgm/
+public/voice/
+public/effects/
+public/info.json
+public/glitter.json
+
+# Local-only voice transcription helper
+scripts/transcribe-voices.py
+__pycache__/
+*.py[cod]

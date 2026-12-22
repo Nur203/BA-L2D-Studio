@@ -1,0 +1,75 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
+struct CharacterEntry {
+  std::wstring folderName;
+  std::wstring fullPath;
+  std::wstring title;
+  std::wstring preview;
+  std::wstring workshopId;
+  std::wstring sid;
+};
+
+struct StudioConfig {
+  std::wstring engineDistDir;
+  std::wstring engineProdDir;
+  std::wstring templateDir;
+  std::wstring shittimAssetsDir;
+  std::wstring weMyProjectsDir;
+  std::wstring weWorkshopDir;
+  std::vector<std::wstring> extraFolders;
+  std::wstring lastCharacterDir;
+  std::wstring lastWallpaperDir;
+  int wallpaperFps = 30;
+  bool wallpaperMuted = false;
+  bool startFullscreen = true;
+  std::string gpuPreference = "igpu";  // "igpu" or "dgpu"
+  std::string playbackOtherFocused = "keep_running";       // "keep_running", "mute", "pause"
+  std::string playbackOtherMaximized = "pause";            // "keep_running", "mute", "pause", "stop"
+  std::string playbackOtherFullscreen = "pause";           // "keep_running", "mute", "pause", "stop"
+  std::string playbackOtherPlayingAudio = "keep_running";  // "keep_running", "mute", "pause"
+  std::string playbackDisplayAsleep = "stop";              // "keep_running", "pause", "stop"
+  std::string playbackOnBattery = "keep_running";          // "keep_running", "pause", "stop"
+  std::wstring baadDir;
+  std::wstring assetStudioCliPath;
+};
+
+inline bool UseDiscreteGpuForStudio(const std::string& pref) {
+  return pref == "dgpu";
+}
+inline bool UseDiscreteGpuForWallpaper(const std::string& pref) {
+  return pref == "dgpu";
+}
+
+struct DefaultEnginePaths {
+  std::wstring engineDistDir;
+  std::wstring engineProdDir;
+  std::wstring templateDir;
+  std::wstring shittimAssetsDir;
+};
+
+inline constexpr wchar_t kDefaultLibraryRoot[] =
+    L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\wallpaper_engine\\projects\\myprojects";
+
+std::wstring Utf8ToWide(const std::string& utf8);
+std::string WideToUtf8(const std::wstring& wide);
+std::wstring ToLowerWide(const std::wstring& s);
+
+inline constexpr wchar_t kDefaultDevPlayerExe[] =
+    L"C:\\Nur\\BA-L2D-Windows\\build\\release\\Release\\ba_l2d_windows.exe";
+
+std::wstring GetExecutableDir();
+DefaultEnginePaths ResolveDefaultEnginePaths(const std::wstring& exeDirOverride = {});
+std::wstring ResolveNativePlayerExe(const std::wstring& exeDirOverride = {},
+                                    const std::wstring& devPlayerOverride = {});
+
+std::wstring GetConfigPath();
+StudioConfig LoadConfig(const std::wstring& pathOverride = {},
+                        const std::wstring& exeDirOverride = {});
+bool SaveConfig(const StudioConfig& cfg, const std::wstring& pathOverride = {});
+bool IsLaunchOnStartupEnabled();
+bool SetLaunchOnStartup(bool enabled);
+
+std::vector<CharacterEntry> ScanLibrary(const std::vector<std::wstring>& roots);

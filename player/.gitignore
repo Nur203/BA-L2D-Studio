@@ -1,0 +1,15 @@
+# Build outputs
+build/
+out/
+.vs/
+*.user
+
+# Local test assets (keep repo lightweight; point to BA-MemorialLobby-FX or local assets)
+assets/
+
+# IDE & OS
+.vscode/
+.idea/
+*.log
+Thumbs.db
+Desktop.ini

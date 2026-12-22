@@ -1,0 +1,46 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 5715097508393328874
+  },
+  "m_Name": "CH0293_home-PatEnd_01_M",
+  "skeletonDataAsset": {
+    "m_FileID": 0,
+    "m_PathID": 1562823604694030985
+  },
+  "animationName": "",
+  "PlayMode": 1,
+  "FinishMode": 2,
+  "ClipName": "PatEnd_01_M",
+  "IsTrackMainIdle": 0,
+  "UseDefaultIntroMix": 0,
+  "IntroMix": 0.0,
+  "Loop": 0,
+  "Track": 1,
+  "BlockInteractionOnPlay": 0,
+  "UseDefaultOutroMix": 0,
+  "OutroMix": 0.3,
+  "OutroStartOffset": 0.0,
+  "RandomTimingIntroDelayMode": 0,
+  "IntroDelayDuration": 3.0,
+  "RandomDelayMin": 3.0,
+  "RandomDelayMax": 4.0,
+  "AddRandomLoopMin": 0,
+  "AddRandomLoopMax": 0,
+  "NextClipObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "SyncPlayClipObjects": [
+    {
+      "m_FileID": 0,
+      "m_PathID": 1000815229589160537
+    }
+  ],
+  "SoundKeys": []
+}

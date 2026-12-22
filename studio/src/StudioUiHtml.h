@@ -1,0 +1,6118 @@
+#pragma once
+
+#include <string>
+
+inline std::string GetStudioUiHtml() {
+  std::string html;
+  html.reserve(112000);
+
+  html += R"HTML(<!DOCTYPE html>
+<html lang="en" data-theme="arona">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shittim Chest Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root,
+  html[data-theme="arona"] {
+    --font-display: "Outfit", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --sky-start: #d4eaff;
+    --sky-end: #f7fbff;
+    --accent: #1288f6;
+    --accent-hover: #0a74da;
+    --accent-text: #ffffff;
+    --accent-soft: rgba(18, 136, 246, 0.13);
+    --accent-ring: rgba(18, 136, 246, 0.36);
+    --glass: rgba(247, 251, 255, 0.80);
+    --glass-strong: rgba(252, 254, 255, 0.92);
+    --glass-subtle: rgba(235, 246, 255, 0.72);
+    --glass-card: rgba(255, 255, 255, 0.74);
+    --glass-input: rgba(255, 255, 255, 0.88);
+    --border: rgba(18, 136, 246, 0.16);
+    --border-strong: rgba(18, 136, 246, 0.30);
+    --spec-edge: rgba(255, 255, 255, 0.86);
+    --shadow-panel: 0 18px 46px rgba(17, 58, 102, 0.16);
+    --shadow-soft: 0 8px 22px rgba(17, 58, 102, 0.12);
+    --text: #14263d;
+    --text-soft: #415c7a;
+    --muted: #627d9b;
+    --live: #0d9668;
+    --live-soft: rgba(13, 150, 104, 0.14);
+    --danger: #d63b47;
+    --danger-soft: rgba(214, 59, 71, 0.12);
+    --scrim: linear-gradient(90deg, rgba(212, 234, 255, 0.05) 0%, rgba(212, 234, 255, 0.14) 38%, rgba(235, 246, 255, 0.44) 68%, rgba(247, 251, 255, 0.56) 100%);
+    --halo-filter: none;
+    --thumb-bg: rgba(212, 232, 250, 0.7);
+    --scroll-track: rgba(18, 136, 246, 0.06);
+    --scroll-thumb: rgba(18, 136, 246, 0.28);
+    --card-min: 146px;
+  }
+
+  html[data-theme="plana"] {
+    --sky-start: #090f1b;
+    --sky-end: #0e1829;
+    --accent: #78c2ff;
+    --accent-hover: #97d1ff;
+    --accent-text: #071424;
+    --accent-soft: rgba(120, 194, 255, 0.16);
+    --accent-ring: rgba(120, 194, 255, 0.42);
+    --glass: rgba(10, 18, 32, 0.78);
+    --glass-strong: rgba(13, 23, 41, 0.92);
+    --glass-subtle: rgba(16, 28, 48, 0.72);
+    --glass-card: rgba(18, 30, 52, 0.74);
+    --glass-input: rgba(9, 16, 28, 0.82);
+    --border: rgba(120, 194, 255, 0.18);
+    --border-strong: rgba(120, 194, 255, 0.34);
+    --spec-edge: rgba(173, 219, 255, 0.16);
+    --shadow-panel: 0 22px 52px rgba(0, 0, 0, 0.52);
+    --shadow-soft: 0 10px 26px rgba(0, 0, 0, 0.38);
+    --text: #edf4ff;
+    --text-soft: #b2c7e0;
+    --muted: #7f99b8;
+    --live: #34d399;
+    --live-soft: rgba(52, 211, 153, 0.16);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.15);
+    --scrim: linear-gradient(90deg, rgba(9, 15, 27, 0.08) 0%, rgba(9, 15, 27, 0.22) 38%, rgba(9, 15, 27, 0.50) 68%, rgba(14, 24, 41, 0.64) 100%);
+    --halo-filter: hue-rotate(138deg) saturate(1.25) brightness(1.14);
+    --thumb-bg: rgba(15, 26, 46, 0.85);
+    --scroll-track: rgba(120, 194, 255, 0.06);
+    --scroll-thumb: rgba(120, 194, 255, 0.28);
+  }
+
+  * { box-sizing: border-box; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: linear-gradient(155deg, var(--sky-start), var(--sky-end));
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.4;
+    overflow: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--scroll-track); }
+  ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* Full-bleed Shittim Chest Classroom Backdrop */
+  .backdrop {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    background: linear-gradient(155deg, var(--sky-start), var(--sky-end));
+  }
+  .bg-static-sky,
+  .bg-static-room,
+  .spine-host,
+  .bg-scrim {
+    position: absolute; inset: 0;
+  }
+  .bg-static-sky {
+    background: url("https://ba-studio.local/__ui/shittim/night_sky_clean.jpg") center top / cover no-repeat;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+  html[data-theme="plana"] .bg-static-sky { opacity: 0.72; }
+  .bg-static-room {
+    background: url("https://ba-studio.local/__ui/shittim/shittim_day_bg.png") center 50% / cover no-repeat;
+    transition: opacity 0.28s ease;
+  }
+  html[data-theme="plana"] .bg-static-room {
+    background-image: url("https://ba-studio.local/__ui/shittim/shittim_night_bg.png");
+  }
+  .backdrop.live-active .bg-static-room,
+  .backdrop.live-active .bg-static-sky { opacity: 0; }
+  .spine-host { pointer-events: none; }
+  .spine-host canvas {
+    display: block; width: 100%; height: 100%;
+  }
+  .bg-scrim {
+    background: var(--scrim);
+    pointer-events: none;
+  }
+
+  /* App Shell */
+  .shell {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column;
+    width: 100%; height: 100%;
+  }
+
+  /* Top Bar */
+  .topbar {
+    height: 54px; flex: 0 0 54px;
+    padding: 0 18px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(18px) saturate(140%);
+    border-bottom: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--spec-edge);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    z-index: 20;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 9px; flex: 0 0 auto;
+  }
+  .shittim-logo {
+    width: 24px; height: 24px; flex: 0 0 auto;
+    overflow: visible;
+    filter: drop-shadow(0 2px 6px rgba(18, 136, 246, 0.28));
+    transition: filter 0.22s ease;
+  }
+  .shittim-logo .sc-shadow { fill: #5ce1ff; transition: fill 0.22s ease; }
+  .shittim-logo .sc-main { fill: #1288f6; transition: fill 0.22s ease; }
+  .shittim-logo .sc-fold { fill: #0c6fd1; transition: fill 0.22s ease; }
+  html[data-theme="plana"] .shittim-logo {
+    filter: drop-shadow(0 0 8px rgba(255, 110, 199, 0.42));
+  }
+  html[data-theme="plana"] .shittim-logo .sc-shadow { fill: #ff6ec7; }
+  html[data-theme="plana"] .shittim-logo .sc-main { fill: #f7f9ff; }
+  html[data-theme="plana"] .shittim-logo .sc-fold { fill: #ffd0ec; }
+  .brand-title {
+    font-family: var(--font-display);
+    font-weight: 700; font-size: 16px; letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  /* Active Wallpaper Control Pill */
+  .wp-pill {
+    display: none; align-items: center; gap: 5px; flex-wrap: nowrap;
+    min-width: 0; max-width: 460px; height: 34px;
+    padding: 3px 5px 3px 11px;
+    background: var(--live-soft);
+    border: 1px solid rgba(16, 185, 129, 0.38);
+    border-radius: 999px;
+    box-shadow: 0 2px 10px rgba(13, 150, 104, 0.12), inset 0 1px 0 var(--spec-edge);
+  }
+  .wp-pill.active { display: inline-flex; }
+  .wp-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--live); flex: 0 0 auto;
+    box-shadow: 0 0 7px rgba(16, 185, 129, 0.72);
+  }
+  .wp-dot.paused { background: #eab308; box-shadow: 0 0 7px rgba(234, 179, 8, 0.65); }
+  .wp-name {
+    font-size: 12.5px; font-weight: 600; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 155px; margin-right: 3px;
+  }
+  .pill-btn {
+    height: 24px; padding: 0 9px; border-radius: 999px;
+    flex: 0 0 auto; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+    background: var(--glass-strong); color: var(--text);
+    font-family: var(--font-body); font-size: 11.5px; font-weight: 600;
+    font-variant-numeric: tabular-nums; line-height: 1;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, color 0.14s;
+  }
+  .pill-btn:hover { background: var(--glass-card); border-color: var(--accent); color: var(--accent); }
+  .pill-btn.stop {
+    color: var(--danger);
+    background: rgba(239, 68, 68, 0.10);
+    border-color: rgba(239, 68, 68, 0.34);
+  }
+  .pill-btn.stop:hover {
+    background: rgba(239, 68, 68, 0.20);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .top-actions {
+    display: flex; align-items: center; gap: 7px; flex: 0 0 auto;
+  }
+
+  /* Theme Switcher (Arona / Plana) */
+  .theme-switch {
+    display: inline-flex; align-items: center;
+    padding: 2px; border-radius: 9px;
+    background: var(--glass-subtle);
+    border: 1px solid var(--border);
+  }
+  .theme-btn {
+    height: 28px; padding: 0 10px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--text-soft);
+    font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px;
+    cursor: pointer; transition: background 0.14s, color 0.14s;
+  }
+  .theme-btn img {
+    width: 17px; height: 11px; object-fit: contain;
+  }
+  .theme-btn[data-theme-pick="plana"] img {
+    filter: hue-rotate(138deg) saturate(1.25) brightness(1.14);
+  }
+  .theme-btn.active {
+    background: var(--glass-strong); color: var(--text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Live Classroom Toggle */
+  .live-toggle {
+    height: 32px; padding: 0 11px; border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--glass-card); color: var(--text-soft);
+    font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 7px;
+    cursor: pointer; transition: border-color 0.14s, background 0.14s, color 0.14s;
+  }
+  .live-toggle:hover { border-color: var(--border-strong); color: var(--text); }
+  .live-toggle.on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--muted); transition: background 0.14s;
+  }
+  .live-toggle.on .live-dot { background: var(--accent); }
+  .live-fps {
+    font-size: 12px; font-weight: 500;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    padding-left: 6px;
+    border-left: 1px solid var(--border-strong);
+  }
+  .live-fps:empty { display: none; }
+)HTML";
+
+  html += R"HTML(
+  /* Buttons & Form Controls */
+  .btn {
+    height: 32px; padding: 0 12px; border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--glass-card); color: var(--text);
+    font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    cursor: pointer; white-space: nowrap;
+    transition: background 0.14s, border-color 0.14s, color 0.14s;
+  }
+  .btn:hover { background: var(--glass-strong); border-color: var(--border-strong); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn.active-tool {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--text);
+  }
+  .btn.danger {
+    color: var(--danger); border-color: rgba(214, 59, 71, 0.28);
+    background: var(--danger-soft);
+  }
+  .btn.danger:hover {
+    background: var(--danger); color: #ffffff; border-color: var(--danger);
+  }
+  .btn.sm { height: 26px; padding: 0 9px; font-size: 12.5px; border-radius: 7px; }
+
+  /* Blue Archive angled primary CTA (strictly for primary actions) */
+  .btn-ba {
+    height: 34px; padding: 0 16px; border-radius: 6px;
+    border: 1px solid transparent;
+    background: var(--accent); color: var(--accent-text);
+    font-family: var(--font-display); font-size: 13.5px; font-weight: 600;
+    transform: skewX(-8deg);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; white-space: nowrap;
+    box-shadow: 0 6px 16px var(--accent-ring);
+    transition: background 0.14s, box-shadow 0.14s;
+  }
+  .btn-ba > span {
+    transform: skewX(8deg);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-ba:hover { background: var(--accent-hover); }
+  .btn-ba.live-stop {
+    background: var(--live); color: #ffffff;
+    box-shadow: 0 6px 16px rgba(13, 150, 104, 0.30);
+  }
+  .btn-ba.live-stop:hover { filter: brightness(1.06); }
+
+  html[data-theme="plana"] { color-scheme: dark; }
+  html[data-theme="arona"] { color-scheme: light; }
+  .sel, select {
+    appearance: none; -webkit-appearance: none;
+    height: 32px; padding: 0 28px 0 10px; border-radius: 9px;
+    border: 1px solid var(--border);
+    background-color: var(--glass-input); color: var(--text);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.2L6 7.8l3.5-3.6' stroke='%238aa4c8' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 9px center;
+    font-family: var(--font-body); font-size: 13px;
+    outline: none; cursor: pointer;
+  }
+  .sel:focus, select:focus { border-color: var(--accent); }
+  html[data-theme="plana"] select, html[data-theme="plana"] .sel { background-color: #0e1829; color: #edf4ff; }
+  html[data-theme="plana"] select option, html[data-theme="plana"] .sel option { background: #0e1829; color: #edf4ff; }
+  html[data-theme="arona"] select option, html[data-theme="arona"] .sel option { background: #f7fbff; color: #14263d; }
+
+  /* Two-Column Workpage Split */
+  .stage-layout {
+    flex: 1; min-height: 0;
+    display: flex; align-items: stretch;
+    position: relative;
+  }
+
+  /* Left Classroom Stage */
+  .classroom-stage {
+    flex: 1; min-width: 0;
+    position: relative;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+    padding: 18px 20px 26px;
+    cursor: pointer;
+    outline: none;
+  }
+  /* Floating Blue Archive Pill Speech Bubble */
+  .speech-bubble {
+    display: inline-flex; align-items: center; gap: 10px;
+    max-width: min(460px, 92%);
+    padding: 9px 16px 9px 11px;
+    border-radius: 999px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--spec-edge);
+    position: relative;
+    pointer-events: auto;
+    transition: opacity 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .speech-bubble.is-hidden {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+  .speech-speaker {
+    flex: 0 0 auto;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    font-family: var(--font-display);
+    font-size: 12.5px; font-weight: 700;
+    color: var(--accent);
+    line-height: 1.25;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .speech-bubble[data-speaker="plana"] {
+    border-color: rgba(236, 72, 153, 0.38);
+    box-shadow: var(--shadow-soft), 0 0 18px rgba(236, 72, 153, 0.14), inset 0 1px 0 var(--spec-edge);
+  }
+  .speech-bubble[data-speaker="plana"] .speech-speaker {
+    background: rgba(236, 72, 153, 0.15);
+    color: #db2777;
+  }
+  html[data-theme="plana"] .speech-bubble[data-speaker="plana"] {
+    border-color: rgba(255, 114, 198, 0.48);
+    box-shadow: var(--shadow-soft), 0 0 20px rgba(255, 92, 184, 0.22), inset 0 1px 0 rgba(255, 196, 232, 0.22);
+  }
+  html[data-theme="plana"] .speech-bubble[data-speaker="plana"] .speech-speaker {
+    background: rgba(255, 114, 198, 0.18);
+    color: #ff80c8;
+  }
+  .speech-text {
+    font-size: 13.5px; color: var(--text);
+    margin: 0; line-height: 1.38;
+  }
+
+  /* Drag-Resize Handle for Right Workspace Panel */
+  .panel-resizer {
+    flex: 0 0 10px; width: 10px;
+    margin: 22px 0 24px;
+    cursor: ew-resize;
+    position: relative; z-index: 5;
+    display: flex; align-items: center; justify-content: center;
+    touch-action: none;
+  }
+  .panel-resizer::after {
+    content: "";
+    width: 3px; height: 48px; border-radius: 999px;
+    background: var(--border-strong);
+    opacity: 0.55;
+    transition: opacity 0.14s, background 0.14s, height 0.14s;
+  }
+  .panel-resizer:hover::after,
+  .panel-resizer.dragging::after {
+    opacity: 1; background: var(--accent); height: 76px;
+  }
+
+  /* Right Memorial Lobby Workspace */
+  .workspace-panel {
+    flex: 0 0 auto;
+    width: var(--panel-w, 56vw);
+    min-width: 420px;
+    max-width: min(76vw, calc(100vw - 366px));
+    margin: 12px 16px 14px 0;
+    border-radius: 16px;
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(145%);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-panel), inset 0 1px 0 var(--spec-edge);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  /* Collapsed Panel State & Restore Edge Tab */
+  .stage-layout.panel-collapsed .panel-resizer,
+  .stage-layout.panel-collapsed .workspace-panel {
+    display: none;
+  }
+  .panel-collapse-btn {
+    position: absolute; top: 10px; right: 12px; z-index: 3;
+    width: 28px; height: 28px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--glass-card); color: var(--text-soft);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, color 0.14s;
+  }
+  .panel-collapse-btn:hover {
+    background: var(--glass-strong); border-color: var(--border-strong); color: var(--text);
+  }
+  .panel-expand-tab {
+    display: none;
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    z-index: 8;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--glass-strong);
+    backdrop-filter: blur(18px) saturate(145%);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--spec-edge);
+    color: var(--text);
+    font-family: var(--font-display); font-size: 13px; font-weight: 600;
+    align-items: center; gap: 6px;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, color 0.14s;
+  }
+  .panel-expand-tab:hover {
+    border-color: var(--accent); color: var(--accent);
+  }
+  .stage-layout.panel-collapsed .panel-expand-tab {
+    display: inline-flex;
+  }
+
+  /* Selected Lobby Hero Strip */
+  .selected-hero {
+    flex: 0 0 auto;
+    position: relative;
+    padding: 15px 46px 15px 16px;
+    background: linear-gradient(180deg, var(--glass-subtle) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-empty {
+    font-size: 13.5px; color: var(--text-soft);
+    padding: 14px 6px;
+  }
+  .hero-row {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .hero-thumb {
+    width: 78px; height: 78px; flex: 0 0 78px;
+    border-radius: 13px; overflow: hidden;
+    background: var(--thumb-bg);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-info {
+    flex: 1; min-width: 0;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .hero-title-row {
+    display: flex; flex-direction: column; gap: 5px; min-width: 0;
+  }
+  .hero-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 17.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hero-meta {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    font-size: 11.5px; color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .meta-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 6px;
+    background: var(--glass-card);
+    border: 1px solid var(--border);
+    max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .meta-chip b { color: var(--muted); font-weight: 500; }
+  .hero-actions {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-top: 1px;
+  }
+  .hero-actions .btn, .hero-actions .btn-ba {
+    height: 30px; font-size: 12.5px; padding: 0 11px;
+  }
+
+  /* Filter & Search Toolbar */
+  .roster-toolbar {
+    flex: 0 0 auto;
+    padding: 9px 16px;
+    background: var(--glass-subtle);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative; flex: 1 1 180px; min-width: 150px; max-width: 280px;
+  }
+  .search-wrap input {
+    width: 100%; height: 31px;
+    padding: 0 28px 0 31px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--glass-input); color: var(--text);
+    font-family: var(--font-body); font-size: 13px;
+    outline: none; user-select: text;
+    transition: border-color 0.14s, box-shadow 0.14s;
+  }
+  .search-wrap input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .search-wrap input::placeholder { color: var(--muted); }
+  .search-ico {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); pointer-events: none; display: flex;
+  }
+  .search-clear {
+    position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+    border: 0; background: transparent; color: var(--muted);
+    font-size: 16px; line-height: 1; padding: 2px 4px;
+    cursor: pointer; display: none;
+  }
+  .search-clear.show { display: block; }
+
+  .filter-group {
+    display: inline-flex; align-items: center;
+    padding: 2px; border-radius: 9px;
+    background: var(--glass-card);
+    border: 1px solid var(--border);
+    gap: 2px;
+  }
+  .filter-btn {
+    height: 25px; padding: 0 10px; border-radius: 7px;
+    border: 0; background: transparent; color: var(--text-soft);
+    font-family: var(--font-body); font-size: 12.5px; font-weight: 500;
+    cursor: pointer; transition: background 0.14s, color 0.14s;
+  }
+  .filter-btn:hover { color: var(--text); }
+  .filter-btn.active {
+    background: var(--accent-soft); color: var(--accent); font-weight: 600;
+  }
+
+  .toolbar-right {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .density-group {
+    display: inline-flex; border-radius: 9px; overflow: hidden;
+    border: 1px solid var(--border); background: var(--glass-card);
+  }
+  .dens-btn {
+    width: 28px; height: 30px; border: 0;
+    background: transparent; color: var(--text-soft);
+    font-family: var(--font-body); font-size: 12.5px; font-weight: 600;
+    cursor: pointer;
+  }
+  .dens-btn + .dens-btn { border-left: 1px solid var(--border); }
+  .dens-btn.active { background: var(--accent-soft); color: var(--accent); }
+)HTML";
+
+  html += R"HTML(
+  /* Workspace Body: Roster Grid + Compact Settings Drawer */
+  .workspace-body {
+    flex: 1; min-height: 0;
+    display: flex; position: relative; overflow: hidden;
+  }
+  .grid-pane {
+    flex: 1; min-width: 0;
+    overflow-y: auto; padding: 12px 16px 16px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
+    gap: 10px;
+  }
+
+  /* Lobby Card */
+  .card {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 13px; overflow: hidden;
+    background: var(--thumb-bg);
+    border: 1.5px solid var(--border);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .card:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+  }
+  .card.selected {
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 8px 20px rgba(0, 0, 0, 0.24);
+  }
+  .card img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .thumb-fallback {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, var(--glass-subtle) 0%, var(--thumb-bg) 100%);
+    color: var(--muted); opacity: 0.45;
+  }
+  .thumb-fallback svg { width: 34%; height: 34%; }
+  .badge-live {
+    position: absolute; top: 8px; left: 8px;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--live); color: #ffffff;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  }
+  .card-caption {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 26px 10px 8px;
+    background: linear-gradient(180deg, rgba(8, 14, 24, 0) 0%, rgba(8, 14, 24, 0.88) 100%);
+    color: #f4f8ff;
+    font-size: 12.5px; font-weight: 600;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .empty-state {
+    grid-column: 1 / -1;
+    padding: 40px 20px; text-align: center;
+    color: var(--text-soft);
+  }
+  .empty-state h3 {
+    margin: 0 0 6px; font-family: var(--font-display); font-size: 16px; color: var(--text);
+  }
+
+  /* Compact Inspector Drawer */
+  .inspector-drawer {
+    width: 308px; flex: 0 0 308px;
+    border-left: 1px solid var(--border);
+    background: var(--glass-strong);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .inspector-drawer.closed { display: none; }
+  .drawer-head {
+    flex: 0 0 auto;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .drawer-title {
+    margin: 0; font-family: var(--font-display);
+    font-size: 14.5px; font-weight: 600; color: var(--text);
+  }
+  .drawer-head-actions {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .reset-link {
+    border: 0; background: transparent; color: var(--accent);
+    font-family: var(--font-body); font-size: 12.5px; font-weight: 500;
+    cursor: pointer; padding: 3px 6px; border-radius: 6px;
+  }
+  .reset-link:hover { background: var(--accent-soft); }
+  .icon-close {
+    width: 26px; height: 26px; border-radius: 7px;
+    border: 1px solid var(--border); background: transparent; color: var(--text-soft);
+    font-size: 16px; line-height: 1; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-close:hover { color: var(--text); border-color: var(--border-strong); }
+
+  .drawer-scroll {
+    flex: 1; overflow-y: auto; padding: 12px 14px 16px;
+  }
+  .prop-list { display: flex; flex-direction: column; gap: 11px; }
+  .prop-section {
+    margin-top: 10px; padding-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-display); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .prop-section:first-child { margin-top: 0; }
+  .prop-note {
+    font-size: 12px; color: var(--muted); line-height: 1.4;
+    padding: 2px 0;
+  }
+  .prop-row-inline {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 2px 0;
+  }
+  .prop-row { display: flex; flex-direction: column; gap: 4px; }
+  .prop-label {
+    font-size: 13px; color: var(--text);
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .slider-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .prop-range {
+    flex: 1; min-width: 0; accent-color: var(--accent); cursor: pointer;
+  }
+  .prop-val {
+    min-width: 44px; text-align: right;
+    font-size: 12.5px; color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .we-check input[type="checkbox"] {
+    width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer;
+  }
+  .color-wrap { display: flex; align-items: center; gap: 8px; }
+  .prop-color {
+    width: 30px; height: 24px; padding: 0; border-radius: 6px;
+    border: 1px solid var(--border-strong); background: transparent; cursor: pointer;
+  }
+
+  /* Context Menu */
+  .ctx-menu {
+    position: fixed; z-index: 9000; min-width: 196px;
+    padding: 5px;
+    border-radius: 11px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-panel);
+    display: none;
+  }
+  .ctx-menu.open { display: block; }
+  .ctx-item {
+    position: relative;
+    padding: 7px 10px; border-radius: 7px;
+    display: flex; align-items: center; gap: 9px;
+    font-size: 13.5px; color: var(--text);
+    cursor: pointer;
+  }
+  .ctx-item:hover { background: var(--accent-soft); }
+  .ctx-item.danger { color: var(--danger); }
+  .ctx-item.danger:hover { background: var(--danger-soft); }
+  .ctx-ico { width: 15px; display: inline-flex; justify-content: center; opacity: 0.82; }
+  .ctx-sep { height: 1px; background: var(--border); margin: 4px 6px; }
+  .ctx-arrow { margin-left: auto; font-size: 11px; color: var(--muted); }
+  .ctx-sub {
+    position: absolute; top: -5px; left: calc(100% + 4px);
+    min-width: 156px; padding: 5px; border-radius: 10px;
+    background: var(--glass-strong);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-panel);
+    display: none;
+  }
+  .ctx-sub.left { left: auto; right: calc(100% + 4px); }
+  .ctx-item:hover > .ctx-sub { display: block; }
+  .ctx-check { width: 14px; display: inline-block; color: var(--accent); font-weight: 700; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 9200;
+    background: rgba(8, 14, 24, 0.56);
+    backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  #workspacePanel.settings-active > .selected-hero,
+  #workspacePanel.settings-active > .roster-toolbar,
+  #workspacePanel.settings-active > .workspace-body { display: none !important; }
+  .settings-view { display: none; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+  #workspacePanel.settings-active > .settings-view { display: flex; }
+  .settings-view .modal-body, .settings-view .dt-body { flex: 1; min-height: 0; overflow-y: auto; }
+  #btnCloseToTray.is-hidden, #settingsPaneDevtools.is-hidden, #settingsPaneGeneral.is-hidden, #settingsFootGeneral.is-hidden { display: none !important; }
+  .modal {
+    width: 100%; max-width: 460px; max-height: 90vh;
+    border-radius: 14px; overflow: hidden;
+    background: var(--glass-strong);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-panel);
+    display: flex; flex-direction: column;
+  }
+  .modal.wide { max-width: 560px; }
+  .modal-head {
+    padding: 13px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-head h3 {
+    margin: 0; font-family: var(--font-display); font-size: 16px; font-weight: 700;
+  }
+  .modal-close {
+    border: 0; background: transparent; color: var(--text-soft);
+    font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 6px; border-radius: 6px;
+  }
+  .modal-close:hover { background: var(--accent-soft); color: var(--text); }
+  .modal-body {
+    padding: 14px 16px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .modal-foot {
+    padding: 11px 16px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12.5px; font-weight: 500; color: var(--text-soft); }
+  .field input, .field select {
+    height: 34px; padding: 0 10px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--glass-input); color: var(--text);
+    font-family: var(--font-body); font-size: 13.5px;
+    outline: none; user-select: text;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .field-row { display: flex; gap: 7px; }
+  .field-row input { flex: 1; min-width: 0; }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .imp-tabs {
+    display: flex; gap: 6px; padding: 3px; border-radius: 9px;
+    background: var(--glass-subtle); border: 1px solid var(--border);
+  }
+  .imp-tab {
+    flex: 1; height: 30px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--text-soft);
+    font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    cursor: pointer;
+  }
+  .imp-tab.active { background: var(--glass-strong); color: var(--text); }
+  .imp-log {
+    display: none; max-height: 150px; overflow-y: auto;
+    padding: 9px 10px; border-radius: 8px;
+    background: rgba(9, 15, 27, 0.85); color: #d6e6fa;
+    font-size: 12px; line-height: 1.45; white-space: pre-wrap; user-select: text;
+  }
+  .imp-log.show { display: block; }
+  .modal-err { color: var(--danger); font-size: 13px; min-height: 16px; }
+  .confirm-text { margin: 0; font-size: 14px; color: var(--text); }
+  .confirm-sub { margin: 0; font-size: 13px; color: var(--text-soft); word-break: break-all; }
+
+  /* Toast Notifications */
+  .hitbox-overlay {
+    position: fixed; inset: 0; z-index: 4; pointer-events: none; display: none;
+  }
+  .hitbox-overlay.show { display: block; }
+  .hb-box {
+    position: absolute; border-radius: 10px;
+    border: 2px dashed var(--accent);
+    background: rgba(18, 136, 246, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  }
+  .hb-box.talk {
+    border-color: var(--live);
+    background: rgba(13, 150, 104, 0.14);
+  }
+  .hb-tag {
+    position: absolute; top: 4px; left: 6px;
+    padding: 1px 7px; border-radius: 999px;
+    background: var(--glass-strong); color: var(--text);
+    font-family: var(--font-display); font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border-strong);
+  }
+
+  /* Shittim DevTools Floating Drawer */
+  .devtools-btn {
+    width: 32px; height: 32px; padding: 0; border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--glass-card); color: var(--text-soft);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background 0.14s, border-color 0.14s, color 0.14s;
+  }
+  .devtools-btn:hover { background: var(--glass-strong); border-color: var(--border-strong); color: var(--text); }
+  .devtools-btn.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+  .dt-panel {
+    position: fixed; top: 64px; right: 16px; z-index: 65;
+    width: 376px; max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 80px);
+    border-radius: 16px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-panel), inset 0 1px 0 var(--spec-edge);
+    display: none; flex-direction: column; overflow: hidden;
+  }
+  .dt-panel.open { display: flex; }
+  .dt-head {
+    flex: 0 0 auto; padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .dt-head-left { display: flex; align-items: center; gap: 8px; }
+  .dt-title { margin: 0; font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--text); }
+  .dt-badge {
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-family: var(--font-display); font-size: 12px; font-weight: 600;
+  }
+  .dt-tabs {
+    flex: 0 0 auto; display: flex; gap: 4px; padding: 8px 12px;
+    border-bottom: 1px solid var(--border); background: var(--glass-subtle);
+  }
+  .dt-tab {
+    flex: 1; height: 29px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--text-soft);
+    font-family: var(--font-body); font-size: 12.5px; font-weight: 500;
+    cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s;
+  }
+  .dt-tab:hover { color: var(--text); }
+  .dt-tab.active {
+    background: var(--glass-strong); color: var(--accent);
+    border-color: var(--border-strong);
+  }
+  .dt-body { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .dt-pane { display: none; flex-direction: column; gap: 10px; }
+  .dt-pane.active { display: flex; }
+  .dt-sec {
+    margin-top: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
+    font-family: var(--font-display); font-size: 12.5px; font-weight: 600; color: var(--text-soft);
+  }
+  .dt-sec:first-child { margin-top: 0; }
+  .dt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .dt-slider { display: flex; flex-direction: column; gap: 3px; }
+  .dt-slider-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--text); }
+  .dt-val { font-size: 12px; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+  .dt-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .dt-expr-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .dt-expr-btn {
+    height: 28px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--glass-card); color: var(--text);
+    font-family: var(--font-body); font-size: 12px; font-weight: 500;
+    font-variant-numeric: tabular-nums; cursor: pointer;
+  }
+  .dt-expr-btn:hover { border-color: var(--border-strong); background: var(--glass-strong); }
+  .dt-expr-btn.active { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+  .dt-anim-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .dt-talk-list { display: flex; flex-direction: column; gap: 8px; }
+  .dt-talk-card {
+    padding: 8px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--glass-card);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .dt-talk-top { display: flex; gap: 6px; align-items: center; }
+  .dt-talk-top select { flex: 1; min-width: 0; height: 27px; font-size: 12px; padding: 0 6px; }
+  .dt-talk-top select.dt-expr-sel { flex: 0 0 64px; }
+  .dt-talk-bot { display: flex; gap: 6px; align-items: center; }
+  .dt-input {
+    flex: 1; min-width: 0; height: 28px; padding: 0 8px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--glass-input); color: var(--text);
+    font-family: var(--font-body); font-size: 12.5px; outline: none;
+  }
+  .dt-input:focus { border-color: var(--accent); }
+  .dt-import-box { display: none; flex-direction: column; gap: 6px; padding: 8px 14px; border-top: 1px solid var(--border); background: var(--glass-subtle); }
+  .dt-import-box.open { display: flex; }
+  .dt-import-box textarea {
+    width: 100%; height: 74px; resize: vertical; padding: 7px 8px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--glass-input); color: var(--text);
+    font-family: var(--font-body); font-size: 12px; outline: none;
+  }
+  .dt-foot {
+    flex: 0 0 auto; padding: 9px 12px; border-top: 1px solid var(--border);
+    background: var(--glass-subtle); display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  }
+  .dt-note { font-size: 12px; color: var(--muted); }
+)HTML";
+
+  html += R"HTML(  /* Toast Notifications */
+  .toast-stack {
+    position: fixed; right: 18px; bottom: 18px; z-index: 9500;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    min-width: 240px; max-width: 390px;
+    padding: 10px 14px; border-radius: 10px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--accent);
+    box-shadow: var(--shadow-soft);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 13.5px; color: var(--text);
+  }
+  .toast.success, .toast.ok { border-left-color: var(--live); }
+  .toast.error { border-left-color: var(--danger); }
+
+  /* Responsive single-column collapse below 960px */
+  @media (max-width: 960px) {
+    .topbar { height: auto; min-height: 52px; padding: 8px 12px; flex-wrap: wrap; }
+    .stage-layout { flex-direction: column; }
+    .classroom-stage {
+      flex: 0 0 112px; max-width: none; min-width: 0;
+      padding: 10px 14px;
+    }
+    .speech-bubble { max-width: 100%; padding: 8px 13px 8px 10px; }
+    .panel-resizer, .panel-collapse-btn, .panel-expand-tab { display: none !important; }
+    .workspace-panel {
+      width: auto !important; min-width: 0; max-width: none; flex: 1;
+      margin: 0 12px 12px;
+    }
+    .selected-hero { padding: 14px 16px; }
+    .inspector-drawer {
+      position: absolute; top: 0; right: 0; bottom: 0; z-index: 10;
+      box-shadow: var(--shadow-panel);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+)HTML";
+
+  html += R"HTML(<body>
+<div class="backdrop" id="backdrop">
+  <div class="bg-static-sky"></div>
+  <div class="bg-static-room"></div>
+  <div class="spine-host" id="spineHost"></div>
+  <div class="bg-scrim"></div>
+</div>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="shittim-logo" viewBox="0 0 100 100" aria-hidden="true">
+        <g class="sc-shadow" transform="translate(4.5 1.8)">
+          <polygon points="22,6 76,6 86,21 12,21"/>
+          <polygon points="61,23.5 83,23.5 70,42"/>
+          <polygon points="27,24 44,24 66,56 52,66"/>
+          <polygon points="68,58.5 84,80 74,94 26,94 14,78 27,60 39,76 62,76 54,67.5"/>
+        </g>
+        <polygon class="sc-main" points="22,6 76,6 86,21 12,21"/>
+        <polygon class="sc-fold" points="61,23.5 83,23.5 70,42"/>
+        <polygon class="sc-main" points="27,24 44,24 66,56 52,66"/>
+        <polygon class="sc-main" points="68,58.5 84,80 74,94 26,94 14,78 27,60 39,76 62,76 54,67.5"/>
+      </svg>
+      <span class="brand-title">Shittim Chest Studio</span>
+    </div>
+
+    <div id="wpPill" class="wp-pill">
+      <span id="wpDot" class="wp-dot"></span>
+      <span id="wpName" class="wp-name">Active wallpaper</span>
+      <button id="wpPauseBtn" class="pill-btn" title="Pause or resume wallpaper">Pause</button>
+      <button id="wpMuteBtn" class="pill-btn" title="Mute or unmute audio">Mute</button>
+      <button id="wpFpsBtn" class="pill-btn" title="Cycle FPS cap">30 FPS</button>
+      <button id="wpStopBtn" class="pill-btn stop" title="Stop desktop wallpaper">Stop</button>
+    </div>
+
+    <div class="top-actions">
+      <div class="theme-switch" role="group" aria-label="Classroom theme">
+        <button type="button" class="theme-btn active" data-theme-pick="arona">
+          <img src="https://ba-studio.local/__ui/shittim/arona_halo_2d.png" alt="">
+          <span>Arona</span>
+        </button>
+        <button type="button" class="theme-btn" data-theme-pick="plana">
+          <img src="https://ba-studio.local/__ui/shittim/arona_halo_2d.png" alt="">
+          <span>Plana</span>
+        </button>
+      </div>
+
+
+      <button type="button" id="btnShittimBgm" class="live-toggle on" aria-pressed="true" title="Toggle Shittim Chest BGM">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.2 12.2a1.8 1.8 0 1 1-1.8-1.8c.32 0 .62.08.88.22V4.3l6.5-1.4v6.7a1.8 1.8 0 1 1-1.8-1.8c.32 0 .62.08.88.22V4.75l-4.66 1v6.45z" fill="currentColor"/></svg>
+        <span>BGM</span>
+      </button>
+
+      <button type="button" id="btnSettings" class="devtools-btn" title="Shittim Chest Settings (Alt+D for DevTools)" aria-label="Shittim Chest Settings">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6.65 1.8h2.7l.35 1.72c.42.14.82.34 1.18.6l1.66-.58 1.35 2.34-1.31 1.14c.05.32.08.65.08.98s-.03.66-.08.98l1.31 1.14-1.35 2.34-1.66-.58c-.36.26-.76.46-1.18.6l-.35 1.72h-2.7l-.35-1.72a4.6 4.6 0 0 1-1.18-.6l-1.66.58-1.35-2.34 1.31-1.14A5.7 5.7 0 0 1 3.34 8c0-.33.03-.66.08-.98L2.11 5.88l1.35-2.34 1.66.58c.36-.26.76-.46 1.18-.6l.35-1.72z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2.1" stroke="currentColor" stroke-width="1.3"/></svg>
+      </button>
+
+      <button type="button" id="btnImport" class="btn-ba"><span>Import character</span></button>
+      <button type="button" id="btnUpdateAll" class="btn">Update all</button>
+      <button type="button" id="btnRefresh" class="btn" title="Rescan library">Refresh</button>
+      <button type="button" id="btnCloseToTray" class="devtools-btn is-hidden" title="Close to system tray" aria-label="Close to system tray" style="border-color:rgba(244,63,94,.28);color:#e11d48;">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage-layout" id="stageLayout">
+    <section class="classroom-stage" id="stageInteract" role="button" tabindex="0" aria-label="Interact with assistant">
+      <div class="speech-bubble is-hidden" id="speechBubble" data-speaker="arona">
+        <span class="speech-speaker" id="speechSpeaker">Arona</span>
+        <p class="speech-text" id="speechText"></p>
+      </div>
+    </section>
+
+    <div class="panel-resizer" id="panelResizer" role="separator" aria-orientation="vertical" aria-label="Resize workspace panel" title="Drag to resize workspace"></div>
+
+    <section class="workspace-panel" id="workspacePanel">
+      <div class="selected-hero">
+        <button type="button" id="btnCollapsePanel" class="panel-collapse-btn" title="Hide workspace panel" aria-label="Hide workspace panel">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="hero-empty" id="heroEmpty">Select a Memorial Lobby below to set it as your desktop wallpaper or edit it in Studio.</div>
+        <div class="hero-row" id="heroBody" style="display:none;">
+          <div class="hero-thumb" id="heroPreview"></div>
+          <div class="hero-info">
+            <div class="hero-title-row">
+              <h2 class="hero-title" id="heroTitle"></h2>
+              <div class="hero-meta" id="heroMeta"></div>
+            </div>
+            <div class="hero-actions">
+              <button type="button" id="btnWallpaper" class="btn-ba"><span>Use as wallpaper</span></button>
+              <button type="button" id="btnStudio" class="btn">Open in Studio</button>
+              <button type="button" id="btnToggleInspector" class="btn" title="Configure this wallpaper's settings">Wallpaper settings</button>
+              <button type="button" id="btnExport" class="btn">Export WE</button>
+              <button type="button" id="btnFolder" class="btn">Open folder</button>
+              <button type="button" id="btnDelete" class="btn danger">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="roster-toolbar">
+        <div class="search-wrap">
+          <span class="search-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/><path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <input id="searchInput" type="text" placeholder="Search lobbies" autocomplete="off">
+          <button type="button" id="searchClear" class="search-clear" title="Clear search">&times;</button>
+        </div>
+
+        <div class="filter-group">
+          <button type="button" class="filter-btn active" data-filter="all">All</button>
+          <button type="button" class="filter-btn" data-filter="workshop">Workshop</button>
+          <button type="button" class="filter-btn" data-filter="live">Live</button>
+        </div>
+
+        <div class="toolbar-right">
+          <select id="sortSelect" class="sel" title="Sort lobbies">
+            <option value="title-asc">Name A–Z</option>
+            <option value="title-desc">Name Z–A</option>
+            <option value="workshop">Workshop first</option>
+            <option value="sid">SID</option>
+          </select>
+          <div class="density-group">
+            <button type="button" class="dens-btn" data-dens="sm" title="Small icons">S</button>
+            <button type="button" class="dens-btn active" data-dens="md" title="Medium icons">M</button>
+            <button type="button" class="dens-btn" data-dens="lg" title="Large icons">L</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace-body">
+        <div class="grid-pane" id="gridPane">
+          <div class="grid" id="charGrid"></div>
+        </div>
+
+        <aside class="inspector-drawer closed" id="inspectorDrawer">
+          <div class="drawer-head">
+            <h3 class="drawer-title">Wallpaper settings</h3>
+            <div class="drawer-head-actions">
+              <button type="button" id="btnResetProps" class="reset-link">Reset defaults</button>
+              <button type="button" id="btnCloseDrawer" class="icon-close" title="Close settings">&times;</button>
+            </div>
+          </div>
+          <div class="drawer-scroll">
+            <div class="prop-list" id="propList"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <button type="button" id="btnExpandPanel" class="panel-expand-tab" title="Show workspace panel" aria-label="Show workspace panel">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Lobbies</span>
+    </button>
+  </main>
+</div>
+
+<!-- Right-Click Context Menu -->
+<div class="ctx-menu" id="ctxMenu">
+  <div class="ctx-item" id="ctxToggleWp">
+    <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h9A1.5 1.5 0 0 1 14 2.5v7A1.5 1.5 0 0 1 12.5 11H9v2h2.5a.5.5 0 0 1 0 1h-7a.5.5 0 0 1 0-1H7v-2H3.5A1.5 1.5 0 0 1 2 9.5v-7zm1.5-.5a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.5-.5h-9z"/></svg></span>
+    <span id="ctxToggleWpLabel">Use as wallpaper</span>
+  </div>
+  <div class="ctx-item" id="ctxOpenStudio">
+    <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10z"/></svg></span>
+    <span>Open in Studio</span>
+  </div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" id="ctxOpenFolder">
+    <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h3.172a1.5 1.5 0 0 1 1.06.44l.829.828A.5.5 0 0 0 7.914 3.4H13.5A1.5 1.5 0 0 1 15 4.9v7.6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5v-9z"/></svg></span>
+    <span>Open folder</span>
+  </div>
+  <div class="ctx-item" id="ctxExportWe">
+    <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M8.5 1.5a.5.5 0 0 0-1 0v6.793L5.354 6.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 8.293V1.5z"/><path d="M2 10.5a.5.5 0 0 1 .5.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2a.5.5 0 0 1 1 0v2a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-2a.5.5 0 0 1 .5-.5z"/></svg></span>
+    <span>Export WE</span>
+  </div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" id="ctxResetProps">
+    <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/></svg></span>
+    <span>Reset settings</span>
+  </div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" id="ctxViewParent">
+    <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3z"/></svg></span>
+    <span>View</span>
+    <span class="ctx-arrow">&#9656;</span>
+    <div class="ctx-sub" id="ctxViewSub">
+      <div class="ctx-item" data-ctx-dens="sm"><span class="ctx-check" data-chk="sm"></span>Small icons</div>
+      <div class="ctx-item" data-ctx-dens="md"><span class="ctx-check" data-chk="md"></span>Medium icons</div>
+      <div class="ctx-item" data-ctx-dens="lg"><span class="ctx-check" data-chk="lg"></span>Large icons</div>
+    </div>
+  </div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item danger" id="ctxDeleteWp">
+    <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/></svg></span>
+    <span>Delete</span>
+  </div>
+</div>
+)HTML";
+
+  html += R"HTML(<!-- Export WE Modal -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Export to Wallpaper Engine</h3>
+      <button type="button" class="modal-close" data-close="exportModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Folder name under myprojects</label>
+        <input id="expFolder" type="text" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Title</label>
+        <input id="expTitle" type="text" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Optional preview image</label>
+        <div class="field-row">
+          <input id="expPreview" type="text" placeholder="Keep existing preview" autocomplete="off">
+          <button type="button" id="expBrowse" class="btn">Browse</button>
+        </div>
+      </div>
+      <div class="prop-row-inline">
+        <span class="prop-label">Preserve existing workshopid</span>
+        <label class="we-check">
+          <input id="expPreserve" type="checkbox" checked>
+        </label>
+      </div>
+      <div class="modal-err" id="expErr"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="exportModal">Cancel</button>
+      <button type="button" id="expSubmit" class="btn active-tool">Export WE</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import Character Modal -->
+<div class="modal-backdrop" id="importModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h3>Import character</h3>
+      <button type="button" class="modal-close" data-close="importModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="imp-tabs">
+        <button type="button" class="imp-tab active" data-imp-mode="extract">Auto extract (BAAD + AssetStudio)</button>
+        <button type="button" class="imp-tab" data-imp-mode="raw">Raw folder (manual)</button>
+      </div>
+
+      <div id="impExtractPane" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="field">
+          <label>BAAD folder (baad.exe and baax.exe)</label>
+          <div class="field-row">
+            <input id="impBaadDir" type="text" placeholder="Locate folder containing baad.exe and baax.exe" autocomplete="off">
+            <button type="button" id="impBrowseBaad" class="btn">Browse</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>AssetStudio CLI (AssetStudio.CLI.exe)</label>
+          <div class="field-row">
+            <input id="impCliPath" type="text" placeholder="Locate AssetStudio.CLI.exe" autocomplete="off">
+            <button type="button" id="impBrowseCli" class="btn">Browse</button>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label>Character ID (BAAD)</label>
+            <input id="impCharId" type="text" placeholder="e.g. CH0321" autocomplete="off">
+          </div>
+          <div class="field">
+            <label>BGM track (optional)</label>
+            <input id="impBgmTrack" type="text" placeholder="e.g. 351 or Theme_351" autocomplete="off">
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label>Server</label>
+            <select id="impServer">
+              <option value="japan">Japan (JP)</option>
+              <option value="global">Global</option>
+              <option value="china">China (CN)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Platform</label>
+            <select id="impPlatform">
+              <option value="windows">Windows</option>
+              <option value="android">Android</option>
+              <option value="ios">iOS</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Local .bundle folder (optional, offline extraction)</label>
+          <div class="field-row">
+            <input id="impBundleDir" type="text" placeholder="Leave empty to download via BAAD" autocomplete="off">
+            <button type="button" id="impBrowseBundle" class="btn">Browse</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="impRawPane" style="display:none;flex-direction:column;gap:10px;">
+        <div class="field">
+          <label>Raw extracted character folder</label>
+          <div class="field-row">
+            <input id="impRawDir" type="text" placeholder="Select folder with .skel, .atlas, and .png" autocomplete="off">
+            <button type="button" id="impBrowse" class="btn">Browse</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label>Target folder name (under myprojects)</label>
+          <input id="impFolder" type="text" placeholder="e.g. ch0321" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Title</label>
+          <input id="impTitle" type="text" placeholder="e.g. CH0321" autocomplete="off">
+        </div>
+      </div>
+      <div class="imp-log" id="impLog"></div>
+      <div class="modal-err" id="impErr"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="importModal">Cancel</button>
+      <button type="button" id="impSubmit" class="btn active-tool">Extract and import</button>
+    </div>
+  </div>
+</div>
+
+<!-- Batch Update Modal -->
+<div class="modal-backdrop" id="updateModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Update production engine</h3>
+      <button type="button" class="modal-close" data-close="updateModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-text" id="updSummary"></p>
+      <p class="confirm-sub">Only index.html, assets/, css/, and js/ are updated. Character assets, JSON configs, masks, and workshopid remain untouched.</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="updateModal">Cancel</button>
+      <button type="button" id="updConfirm" class="btn active-tool">Update all</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-backdrop" id="deleteModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Delete lobby</h3>
+      <button type="button" class="modal-close" data-close="deleteModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-text" id="delSummary"></p>
+      <p class="confirm-sub" id="delPath"></p>
+      <p class="confirm-sub">The folder will be moved to the Windows Recycle Bin so you can restore it anytime.</p>
+      <div class="modal-err" id="delErr"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="deleteModal">Cancel</button>
+      <button type="button" id="delConfirm" class="btn danger">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="hitbox-overlay" id="hitboxOverlay">
+  <div class="hb-box pat" id="hbPatBox"><span class="hb-tag">Pat</span></div>
+  <div class="hb-box talk" id="hbTalkBox"><span class="hb-tag">Talk</span></div>
+</div>
+
+)HTML";
+
+  html += R"HTML(<!-- Shittim Chest Settings View (mounted inside #workspacePanel) -->
+<div class="settings-view" id="settingsView">
+    <div class="modal-head">
+      <h3>Shittim Chest Settings</h3>
+      <button type="button" id="btnCloseSettingsView" class="btn sm" title="Back to Lobbies (Esc)">&larr; Back to Lobbies</button>
+    </div>
+    <div class="dt-tabs" role="tablist">
+      <button type="button" class="dt-tab active" data-settings-tab="general">General</button>
+      <button type="button" class="dt-tab" data-settings-tab="devtools">DevTools <span class="dt-badge" id="dtCharBadge" style="margin-left:5px;">Arona</span></button>
+    </div>
+    <div class="modal-body" id="settingsPaneGeneral" style="gap:14px;">
+      <div class="prop-section" style="margin-top:0;">System &amp; Performance</div>
+      <div class="field">
+        <label for="setGpu">GPU rendering mode</label>
+        <select id="setGpu" class="sel" style="width:100%;">
+          <option value="igpu">iGPU (Power Saving)</option>
+          <option value="dgpu">Discrete GPU (High Performance)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="setLiveMode">Live classroom</label>
+        <select id="setLiveMode" class="sel" style="width:100%;">
+          <option value="always">Always active (no pause while open)</option>
+          <option value="focus">Active when focused (pause in background)</option>
+          <option value="off">Disabled (static classroom)</option>
+        </select>
+      </div>
+      <div class="prop-row-inline">
+        <span class="prop-label">Open Shittim Chest in fullscreen (F11 to toggle)</span>
+        <label class="we-check"><input id="setStartFullscreen" type="checkbox" checked></label>
+      </div>
+      <div class="prop-row-inline">
+        <span class="prop-label">Run Shittim Chest on Windows startup</span>
+        <label class="we-check"><input id="setLaunchOnStartup" type="checkbox"></label>
+      </div>
+
+      <div class="prop-section">Wallpaper Playback</div>
+      <div class="field">
+        <label for="setPbFocused">Other application focused</label>
+        <select id="setPbFocused" class="sel" style="width:100%;">
+          <option value="keep_running">Keep running</option>
+          <option value="mute">Mute</option>
+          <option value="pause">Pause</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="setPbMaximized">Other application maximized</label>
+        <select id="setPbMaximized" class="sel" style="width:100%;">
+          <option value="keep_running">Keep running</option>
+          <option value="mute">Mute</option>
+          <option value="pause">Pause</option>
+          <option value="stop">Stop (free memory)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="setPbFullscreen">Other application fullscreen</label>
+        <select id="setPbFullscreen" class="sel" style="width:100%;">
+          <option value="keep_running">Keep running</option>
+          <option value="mute">Mute</option>
+          <option value="pause">Pause</option>
+          <option value="stop">Stop (free memory)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="setPbPlayingAudio">Other application playing audio</label>
+        <select id="setPbPlayingAudio" class="sel" style="width:100%;">
+          <option value="keep_running">Keep running</option>
+          <option value="mute">Mute</option>
+          <option value="pause">Pause</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="setPbDisplayAsleep">Display asleep</label>
+        <select id="setPbDisplayAsleep" class="sel" style="width:100%;">
+          <option value="keep_running">Keep running</option>
+          <option value="pause">Pause</option>
+          <option value="stop">Stop (free memory)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="setPbOnBattery">Laptop on battery</label>
+        <select id="setPbOnBattery" class="sel" style="width:100%;">
+          <option value="keep_running">Keep running</option>
+          <option value="pause">Pause</option>
+          <option value="stop">Stop (free memory)</option>
+        </select>
+      </div>
+
+      <div class="prop-section">Library Folders</div>
+      <div class="field">
+        <label for="setProjectsDir">Projects folder (myprojects)</label>
+        <div class="field-row">
+          <input id="setProjectsDir" type="text" placeholder="Wallpaper Engine myprojects folder" autocomplete="off">
+          <button type="button" id="setBrowseProjects" class="btn">Browse</button>
+          <button type="button" id="setClearProjects" class="btn" title="Clear projects folder">Clear</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="setWorkshopDir">Workshop folder (optional)</label>
+        <div class="field-row">
+          <input id="setWorkshopDir" type="text" placeholder="e.g. C:\Program Files (x86)\Steam\steamapps\workshop\content\431960" autocomplete="off">
+          <button type="button" id="setBrowseWorkshop" class="btn">Browse</button>
+          <button type="button" id="setClearWorkshop" class="btn" title="Clear workshop folder">Clear</button>
+        </div>
+      </div>
+
+      <div class="prop-section">Shittim Chest Audio</div>
+      <div class="field">
+        <label for="setBgmTrack">Background music (BGM)</label>
+        <select id="setBgmTrack" class="sel" style="width:100%;">
+          <option value="aoharu">Aoharu (Original)</option>
+          <option value="aoharu_concert">Aoharu (Sound Archive Concert)</option>
+        </select>
+      </div>
+      <div class="prop-row">
+        <div class="prop-row-inline">
+          <span class="prop-label">BGM volume</span>
+          <span class="prop-val" id="setBgmVolVal">35%</span>
+        </div>
+        <input id="setBgmVol" class="prop-range" type="range" min="0" max="1" step="0.05">
+      </div>
+      <div class="prop-row-inline">
+        <span class="prop-label">Enable BGM</span>
+        <label class="we-check"><input id="setBgmEnabled" type="checkbox"></label>
+      </div>
+      <div class="prop-row">
+        <div class="prop-row-inline">
+          <span class="prop-label">Assistant voice volume (Arona &amp; Plana)</span>
+          <span class="prop-val" id="setVoiceVolVal">85%</span>
+        </div>
+        <input id="setVoiceVol" class="prop-range" type="range" min="0" max="1" step="0.05">
+      </div>
+      <div class="prop-row-inline">
+        <span class="prop-label">Mute assistant voice</span>
+        <label class="we-check"><input id="setVoiceMute" type="checkbox"></label>
+      </div>
+    </div>
+    <div class="modal-foot" id="settingsFootGeneral">
+      <button type="button" id="btnCancelSettings" class="btn">Cancel</button>
+      <button type="button" id="setSave" class="btn active-tool">Save settings</button>
+    </div>
+)HTML";
+
+  html += R"HTML(    <!-- Shittim DevTools Tab (Alt+D) -->
+    <div id="settingsPaneDevtools" class="is-hidden" style="display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden;">
+  <div class="dt-tabs" role="tablist">
+    <button type="button" class="dt-tab active" data-dt-tab="stage">Stage &amp; framing</button>
+    <button type="button" class="dt-tab" data-dt-tab="expr">Expressions</button>
+    <button type="button" class="dt-tab" data-dt-tab="voice">Talks &amp; cues</button>
+  </div>
+  <div class="dt-body">
+    <div class="dt-pane active" data-dt-pane="stage">
+      <div class="dt-sec">Classroom stage</div>
+      <div class="dt-row">
+        <span class="prop-label">Idle pose</span>
+        <select id="dtIdleSel" class="sel" style="height:28px;font-size:12.5px;"></select>
+      </div>
+      <div class="dt-grid2">
+        <div class="dt-slider"><div class="dt-slider-head"><span>Zoom</span><span class="dt-val" id="dtStageZoomVal">1.00</span></div><input id="dtStageZoom" class="prop-range" type="range" min="0.75" max="1.60" step="0.02"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Time scale</span><span class="dt-val" id="dtTimeScaleVal">1.00</span></div><input id="dtTimeScale" class="prop-range" type="range" min="0.2" max="2.0" step="0.05"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Offset X</span><span class="dt-val" id="dtStageOffXVal">0</span></div><input id="dtStageOffX" class="prop-range" type="range" min="-400" max="400" step="5"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Offset Y</span><span class="dt-val" id="dtStageOffYVal">0</span></div><input id="dtStageOffY" class="prop-range" type="range" min="-300" max="300" step="5"></div>
+      </div>
+      <div class="dt-slider"><div class="dt-slider-head"><span>Target FPS</span><span class="dt-val" id="dtTargetFpsVal">30</span></div><input id="dtTargetFps" class="prop-range" type="range" min="15" max="60" step="1"></div>
+      <div class="dt-grid2">
+        <div class="dt-slider"><div class="dt-slider-head"><span>Hologram ms</span><span class="dt-val" id="dtHoloDurVal">1000</span></div><input id="dtHoloDur" class="prop-range" type="range" min="400" max="2400" step="50"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Hologram glow</span><span class="dt-val" id="dtHoloGlowVal">1.00</span></div><input id="dtHoloGlow" class="prop-range" type="range" min="0" max="2.0" step="0.05"></div>
+      </div>
+      <div class="dt-row">
+        <span class="prop-label">Hologram teleport</span>
+        <button type="button" id="dtReplayHolo" class="btn sm">Replay transition</button>
+      </div>
+
+      <div class="dt-sec">Close-up (_spr) framing</div>
+      <div class="dt-grid2">
+        <div class="dt-slider"><div class="dt-slider-head"><span>Scale</span><span class="dt-val" id="dtSprScaleVal">1.00</span></div><input id="dtSprScale" class="prop-range" type="range" min="0.65" max="1.50" step="0.02"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Eye track</span><span class="dt-val" id="dtEyeStrVal">0.85</span></div><input id="dtEyeStr" class="prop-range" type="range" min="0" max="1.5" step="0.05"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Pat track</span><span class="dt-val" id="dtPatStrVal">0.85</span></div><input id="dtPatStr" class="prop-range" type="range" min="0" max="1.5" step="0.05"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Offset X</span><span class="dt-val" id="dtSprOffXVal">0</span></div><input id="dtSprOffX" class="prop-range" type="range" min="-300" max="300" step="5"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Offset Y</span><span class="dt-val" id="dtSprOffYVal">0</span></div><input id="dtSprOffY" class="prop-range" type="range" min="-300" max="300" step="5"></div>
+      </div>
+      <div class="dt-row">
+        <span class="prop-label">Show speech bubble</span>
+        <label class="we-check"><input id="dtShowBubble" type="checkbox"></label>
+      </div>
+      <div class="dt-grid2">
+        <div class="dt-slider"><div class="dt-slider-head"><span>Bubble X</span><span class="dt-val" id="dtBubXVal">0</span></div><input id="dtBubX" class="prop-range" type="range" min="-240" max="240" step="4"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Bubble Y</span><span class="dt-val" id="dtBubYVal">0</span></div><input id="dtBubY" class="prop-range" type="range" min="-240" max="120" step="4"></div>
+      </div>
+
+      <div class="dt-sec">Hitboxes (Pat &amp; Talk)</div>
+      <div class="dt-row">
+        <span class="prop-label">Show hitboxes overlay</span>
+        <label class="we-check"><input id="dtShowHb" type="checkbox"></label>
+      </div>
+      <div class="dt-grid2">
+        <div class="dt-slider"><div class="dt-slider-head"><span>Pat X</span><span class="dt-val" id="dtPatXVal">0.24</span></div><input id="dtPatX" class="prop-range" type="range" min="0" max="0.9" step="0.01"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Pat Y</span><span class="dt-val" id="dtPatYVal">0.08</span></div><input id="dtPatY" class="prop-range" type="range" min="0" max="0.9" step="0.01"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Pat W</span><span class="dt-val" id="dtPatWVal">0.52</span></div><input id="dtPatW" class="prop-range" type="range" min="0.1" max="1" step="0.01"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Pat H</span><span class="dt-val" id="dtPatHVal">0.30</span></div><input id="dtPatH" class="prop-range" type="range" min="0.1" max="0.8" step="0.01"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Talk X</span><span class="dt-val" id="dtTalkXVal">0.18</span></div><input id="dtTalkX" class="prop-range" type="range" min="0" max="0.9" step="0.01"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Talk Y</span><span class="dt-val" id="dtTalkYVal">0.39</span></div><input id="dtTalkY" class="prop-range" type="range" min="0" max="0.9" step="0.01"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Talk W</span><span class="dt-val" id="dtTalkWVal">0.64</span></div><input id="dtTalkW" class="prop-range" type="range" min="0.1" max="1" step="0.01"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Talk H</span><span class="dt-val" id="dtTalkHVal">0.44</span></div><input id="dtTalkH" class="prop-range" type="range" min="0.1" max="0.9" step="0.01"></div>
+      </div>
+    </div>
+
+    <div class="dt-pane" data-dt-pane="expr">
+      <div class="dt-row">
+        <span class="dt-sec" style="margin:0;border:0;padding:0;">Expression overlay</span>
+        <button type="button" id="dtClearExpr" class="btn sm">Clear expr</button>
+      </div>
+      <div class="dt-note" id="dtExprHint">Click character to enter close-up to preview expressions.</div>
+      <div class="dt-expr-grid" id="dtExprGrid"></div>
+      <div class="dt-sec">Quick animation test</div>
+      <div class="dt-anim-grid" id="dtAnimGrid">
+        <button type="button" class="btn sm" data-dt-anim="Idle_01">Idle_01</button>
+        <button type="button" class="btn sm" data-dt-anim="Look_01">Look_01</button>
+        <button type="button" class="btn sm" data-dt-anim="LookEnd_01">LookEnd_01</button>
+        <button type="button" class="btn sm" data-dt-anim="Pat_01">Pat_01</button>
+        <button type="button" class="btn sm" data-dt-anim="PatEnd_01">PatEnd_01</button>
+        <button type="button" class="btn sm" data-dt-anim="Eye_Close_01">Eye_Close_01</button>
+      </div>
+    </div>
+
+    <div class="dt-pane" data-dt-pane="voice">
+      <div class="dt-row" style="margin-top:2px;">
+        <span class="dt-sec" style="margin:0;border:0;padding:0;">Work-in greetings (_work_in)</span>
+        <button type="button" id="dtAddWorkIn" class="btn sm">+ Add</button>
+      </div>
+      <div class="dt-talk-list" id="dtWorkInList"></div>
+      <div class="dt-row" style="margin-top:8px;">
+        <span class="dt-sec" style="margin:0;border:0;padding:0;">Talk reactions (_work_talk)</span>
+        <button type="button" id="dtAddTalk" class="btn sm">+ Add</button>
+      </div>
+      <div class="dt-talk-list" id="dtTalkList"></div>
+    </div>
+  </div>
+  <div class="dt-foot">
+    <button type="button" id="dtBackClassroom" class="btn sm active-tool">Back to classroom</button>
+    <button type="button" id="dtSaveConfig" class="btn sm">Save config</button>
+    <button type="button" id="dtReset" class="btn sm danger">Reset</button>
+  </div>
+    </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+)HTML";
+
+  html += R"HTML(<script>
+(() => {
+  const SHITTIM_BASE = "https://ba-studio.local/__ui/shittim/";
+  const SPINE_JS_URL = "https://ba-studio.local/__ui/js/spine-webgl-4.2.js";
+  const DENS_MAP = { sm: "118px", md: "146px", lg: "184px" };
+  const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NO_IMG_SVG = `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="14" width="44" height="36" rx="5" stroke="currentColor" stroke-width="3.5"/>
+    <path d="M16 42L27 31L35 39L42 32L49 42H16Z" fill="currentColor" opacity="0.72"/>
+    <circle cx="24" cy="24" r="3.5" fill="currentColor"/>
+  </svg>`;
+
+  const SPEECH_LINES = {
+    arona: [
+      "It's time for work, Sensei.",
+      "Um... which Memorial Lobby should we open today?",
+      "Everything on the desk is ready whenever you are.",
+      "Need to tune bokeh or subtitles? Double-click any lobby to open Studio."
+    ],
+    plana: [
+      "All systems nominal, Sensei.",
+      "Quiet hours inside the Shittim Chest.",
+      "Awaiting your next lobby selection.",
+      "Double-click any entry when you are ready to launch Studio."
+    ]
+  };
+
+  const state = {
+    chars: [],
+    selectedIndex: -1,
+    props: [],
+    wallpaper: { running: false, paused: false, muted: false, fps: 30, charDir: "", title: "" },
+    gpuPreference: "igpu",
+    weMyProjectsDir: "",
+    weWorkshopDir: "",
+    defaultProjectsDir: "",
+    theme: localStorage.getItem("shittim_theme") === "plana" ? "plana" : "arona",
+    bgmEnabled: localStorage.getItem("shittim_bgm_enabled") !== "off",
+    bgmTrack: localStorage.getItem("shittim_bgm_track") === "aoharu_concert" ? "aoharu_concert" : "aoharu",
+    bgmVolume: (() => {
+      const raw = localStorage.getItem("shittim_bgm_vol");
+      const v = raw === null ? 0.35 : Number(raw);
+      return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.35;
+    })(),
+    liveEnabled: false,
+    liveInitialized: false,
+    drawerOpen: false,
+    search: "",
+    sort: "title-asc",
+    filter: "all",
+    density: localStorage.getItem("ba_grid_dens") || "md",
+    thumbRev: 1,
+    exportIdx: -1,
+    ctxIdx: -1,
+    deleteIdx: -1,
+    speechIdx: 0,
+    panelCollapsed: false,
+    panelWidthPx: Number(localStorage.getItem("shittim_panel_width")) || 0,
+  };
+
+  const SHITTIM_BGM_TRACKS = {
+    aoharu: { label: "Aoharu (Original)", file: "bgm/Track_34_Nor_Aoharu.ogg" },
+    aoharu_concert: { label: "Aoharu (Sound Archive Concert)", file: "bgm/Sound_Archive_Concert_Aoharu.ogg" },
+  };
+
+  const SHITTIM_THEMES = {
+    arona: {
+      workpage: "arona_workpage_daytime_2",
+      closeup: "arona_spr",
+      idles: ["Idle_00", "Idle_01", "Idle_02", "Idle_03"],
+      expressions: Array.from({ length: 33 }, (_, i) => String(i).padStart(2, "0")).concat(["99"]),
+      sitExitVoice: "arona_work_sit_exit_1.ogg",
+      reactLine: "Eh?",
+      holoColor: [0.18, 0.84, 1.0],
+      lipMouths: ["Mouse_01", "Mouse_04"],
+      workInVoices: [
+        { voice: "arona_work_in_1.ogg", text: "Sensei! I've been waiting for you!", lipSync: true, cues: [{ atMs: 0, expression: "00" }, { atMs: 1100, expression: "01" }] },
+        { voice: "arona_work_in_2.ogg", text: "Let's get to work!", lipSync: true, cues: [{ atMs: 0, expression: "01" }, { atMs: 1200, expression: "02" }] },
+        { voice: "arona_work_in_3.ogg", text: "Any task you want to do in particular, Sensei?", lipSync: true, cues: [{ atMs: 0, expression: "02" }, { atMs: 1000, expression: "01" }] },
+        { voice: "arona_work_in_4.ogg", text: "I can give you a hand with whatever you want!", lipSync: true, cues: [{ atMs: 0, expression: "01" }, { atMs: 1100, expression: "03" }] },
+      ],
+      idleVoices: {
+        Idle_00: {
+          inPool: ["arona_work_sleep_in_1.ogg", "arona_work_sleep_in_2.ogg"],
+          inDelays: {
+            "arona_work_sleep_in_1.ogg": 2000,
+            "arona_work_sleep_in_2.ogg": 4000,
+          },
+          talkPool: [
+            "arona_work_sleep_talk_1.ogg", "arona_work_sleep_talk_2.ogg", "arona_work_sleep_talk_3.ogg",
+            "arona_work_sleep_talk_4.ogg", "arona_work_sleep_talk_5.ogg", "arona_work_sleep_talk_6.ogg",
+          ],
+          talkDelayMs: 4000,
+          loopMin: 2,
+          loopMax: 3,
+          companions: [
+            {
+              anim: "Idle_12",
+              chance: 0.30,
+              holoColor: [1.0, 0.28, 0.85],
+              followUpPool: ["np0035_work_aronasleeppeek_in_1_2.ogg", "np0035_work_aronasleeppeek_in_2_2.ogg"],
+              followUpGapMs: 350,
+            },
+            {
+              anim: "Idle_11",
+              chance: 0.30,
+              holoColor: [1.0, 0.28, 0.85],
+              followUpPool: ["np0035_work_aronasleepsit_in_1_2.ogg", "np0035_work_aronasleepsit_in_2_2.ogg"],
+              followUpGapMs: 350,
+            },
+          ],
+          exitPool: ["arona_work_sleep_exit_1.ogg", "arona_work_sleep_exit_2.ogg", "arona_work_sleep_exit_3.ogg"],
+        },
+        Idle_01: {
+          inPool: ["arona_work_watch_in_1.ogg", "arona_work_watch_in_2.ogg"],
+          inDelayMs: [1000, 2000],
+          talkPool: ["arona_work_watch_talk_1.ogg", "arona_work_watch_talk_3.ogg"],
+          talkDelayMs: 1000,
+          loopMin: 2,
+          loopMax: 3,
+          exitPool: ["arona_work_watch_exit_1.ogg", "arona_work_watch_exit_2.ogg"],
+        },
+        Idle_02: {
+          inPool: ["arona_work_sit_in_1.ogg"],
+          inDelayMs: [1000, 2000],
+          talkPool: ["arona_work_sit_talk_1.ogg", "arona_work_sit_talk_2.ogg", "arona_work_sit_talk_3.ogg"],
+          talkDelayMs: 1000,
+          loopMin: 2,
+          loopMax: 3,
+          exitPool: ["arona_work_sit_exit_1.ogg", "arona_work_sit_exit_2.ogg", "arona_work_sit_exit_3.ogg"],
+        },
+        Idle_03: {
+          inPool: ["arona_work_watering_in_1.ogg"],
+          inDelayMs: [1000, 2000],
+          talkPool: ["arona_work_watering_talk_1.ogg", "arona_work_watering_talk_2.ogg"],
+          talkDelayMs: 1000,
+          loopMin: 2,
+          loopMax: 3,
+          exitPool: ["arona_work_watering_exit_1.ogg"],
+        },
+      },
+      voices: [
+        "arona_work_in_1.ogg", "arona_work_in_2.ogg", "arona_work_in_3.ogg", "arona_work_in_4.ogg",
+        "arona_work_sleep_in_1.ogg", "arona_work_sleep_in_2.ogg",
+        "arona_work_sleep_talk_1.ogg", "arona_work_sleep_talk_2.ogg", "arona_work_sleep_talk_3.ogg",
+        "arona_work_sleep_talk_4.ogg", "arona_work_sleep_talk_5.ogg", "arona_work_sleep_talk_6.ogg",
+        "arona_work_sleep_exit_1.ogg", "arona_work_sleep_exit_2.ogg", "arona_work_sleep_exit_3.ogg",
+        "arona_work_watch_in_1.ogg", "arona_work_watch_in_2.ogg",
+        "arona_work_watch_talk_1.ogg", "arona_work_watch_talk_3.ogg",
+        "arona_work_watch_exit_1.ogg", "arona_work_watch_exit_2.ogg",
+        "arona_work_watering_in_1.ogg", "arona_work_watering_talk_1.ogg", "arona_work_watering_talk_2.ogg", "arona_work_watering_exit_1.ogg",
+        "arona_work_sit_in_1.ogg", "arona_work_sit_exit_1.ogg", "arona_work_sit_exit_2.ogg", "arona_work_sit_exit_3.ogg",
+        "arona_work_sit_talk_1.ogg", "arona_work_sit_talk_2.ogg", "arona_work_sit_talk_3.ogg",
+        "arona_work_talk_1.ogg", "arona_work_talk_2.ogg", "arona_work_talk_3.ogg", "arona_work_talk_4.ogg",
+        "arona_work_talk_5.ogg", "arona_work_talk_6.ogg", "arona_work_talk_7_1.ogg", "arona_work_talk_7_2.ogg",
+      ],
+    },
+    plana: {
+      workpage: "arona_workpage_nighttime_2",
+      closeup: "NP0035_spr",
+      idles: ["Idle_00", "Idle_01", "Idle_02", "Idle_03", "Idle_04"],
+      expressions: Array.from({ length: 21 }, (_, i) => String(i).padStart(2, "0")).concat(["99"]),
+      sitExitVoice: "np0035_work_sit_exit_1.ogg",
+      reactLine: "Oh!",
+      holoColor: [1.0, 0.28, 0.85],
+      lipMouths: ["Mouth_10", "Mouth_12"],
+      workInVoices: [
+        {
+          sequence: [
+            { voice: "np0035_work_in_1_1.ogg", text: "Connection confirmed.", lipSync: true, cues: [{ atMs: 0, expression: "00" }] },
+            { voice: "np0035_work_in_1_2.ogg", text: "Sensei. I've been waiting for you.", lipSync: true, cues: [{ atMs: 0, expression: "01" }, { atMs: 1000, expression: "02" }] },
+          ],
+        },
+        { voice: "np0035_work_in_2.ogg", text: "It's time for work, Sensei.", lipSync: true, cues: [{ atMs: 0, expression: "00" }, { atMs: 1200, expression: "01" }] },
+        { voice: "np0035_work_in_3.ogg", text: "Any task you'd like to start in particular, Sensei?", lipSync: true, cues: [{ atMs: 0, expression: "01" }, { atMs: 1100, expression: "00" }] },
+        { voice: "np0035_work_in_4.ogg", text: "I'm on standby... There are many tasks that need to be addressed.", lipSync: true, cues: [{ atMs: 0, expression: "02" }, { atMs: 1200, expression: "01" }] },
+      ],
+      idleVoices: {
+        Idle_00: {
+          inPool: ["np0035_work_cabinet_in_1.ogg", "np0035_work_cabinet_in_2.ogg"],
+          inDelayMs: [1000, 2000],
+          talkPool: ["np0035_work_cabinet_talk_1.ogg", "np0035_work_cabinet_talk_2.ogg"],
+          talkDelayMs: 1000,
+          loopMin: 2,
+          loopMax: 3,
+          exitPool: ["np0035_work_cabinet_exit_1.ogg"],
+        },
+        Idle_01: {
+          inPool: ["np0035_work_sit_in_1.ogg", "np0035_work_sit_in_2.ogg"],
+          inDelayMs: [1000, 2000],
+          talkPool: ["np0035_work_sit_in_1.ogg", "np0035_work_sit_in_2.ogg"],
+          talkDelayMs: 1000,
+          seqGapMs: 350,
+          loopMin: 2,
+          loopMax: 3,
+          companions: [
+            {
+              anim: "Idle_11",
+              chance: 0.50,
+              holoColor: [0.18, 0.84, 1.0],
+              inPool: [
+                [
+                  "arona_work_planasitpeek_in_1_1.ogg",
+                  "np0035_work_planasitpeek_in_1_2.ogg",
+                ],
+              ],
+              talkPool: [
+                "np0035_work_planasitpeek_talk_1.ogg",
+                "np0035_work_planasitpeek_talk_2.ogg",
+              ],
+              exitPool: ["np0035_work_planasitpeek_exit_1.ogg"],
+            },
+          ],
+          exitPool: ["np0035_work_sit_exit_1.ogg"],
+        },
+        Idle_02: {
+          inPool: ["np0035_work_umbrella_in_1.ogg"],
+          inDelayMs: [1000, 2000],
+          talkPool: ["np0035_work_umbrella_talk_1.ogg", "np0035_work_umbrella_talk_2.ogg"],
+          talkDelayMs: 1000,
+          loopMin: 2,
+          loopMax: 3,
+          exitPool: ["np0035_work_umbrella_exit_1.ogg"],
+        },
+        Idle_03: {
+          inPool: [
+            [
+              "arona_work_planawatchsky_in_1_1.ogg",
+              "np0035_work_planawatchsky_in_1_2.ogg",
+              "arona_work_planawatchsky_in_1_3.ogg",
+            ],
+          ],
+          inDelayMs: [1000, 2000],
+          talkPool: [
+            [
+              "arona_work_planawatchsky_talk_1_1.ogg",
+              "np0035_work_planawatchsky_talk_1_2.ogg",
+            ],
+          ],
+          talkDelayMs: 1000,
+          seqGapMs: 350,
+          loopMin: 2,
+          loopMax: 3,
+          exitPool: ["np0035_work_planawatchsky_exit_1.ogg"],
+        },
+        Idle_04: {
+          inPool: ["arona_work_watchpot_in_1.ogg"],
+          inDelayMs: [1000, 2000],
+          talkPool: [
+            [
+              "arona_work_watchpot_talk_1.ogg",
+              "np0035_work_watchpot_talk_1.ogg",
+            ],
+          ],
+          talkDelayMs: 1000,
+          seqGapMs: 350,
+          loopMin: 2,
+          loopMax: 3,
+          exitPool: ["np0035_work_watchpot_exit_1.ogg"],
+        },
+      },
+      voices: [
+        "np0035_work_in_1_1.ogg", "np0035_work_in_1_2.ogg", "np0035_work_in_2.ogg", "np0035_work_in_3.ogg", "np0035_work_in_4.ogg",
+        "np0035_work_cabinet_in_1.ogg", "np0035_work_cabinet_in_2.ogg", "np0035_work_cabinet_talk_1.ogg", "np0035_work_cabinet_talk_2.ogg", "np0035_work_cabinet_exit_1.ogg",
+        "np0035_work_umbrella_in_1.ogg", "np0035_work_umbrella_talk_1.ogg", "np0035_work_umbrella_talk_2.ogg", "np0035_work_umbrella_exit_1.ogg",
+        "np0035_work_planawatchsky_in_1_2.ogg", "np0035_work_planawatchsky_talk_1_2.ogg", "np0035_work_planawatchsky_exit_1.ogg",
+        "np0035_work_watchpot_talk_1.ogg", "np0035_work_watchpot_exit_1.ogg",
+        "np0035_work_planasitpeek_in_1_2.ogg", "np0035_work_planasitpeek_talk_1.ogg", "np0035_work_planasitpeek_talk_2.ogg", "np0035_work_planasitpeek_exit_1.ogg",
+        "np0035_work_sit_in_1.ogg", "np0035_work_sit_in_2.ogg", "np0035_work_sit_exit_1.ogg", "np0035_work_sit_talk_1.ogg",
+        "np0035_work_talk_1.ogg", "np0035_work_talk_2.ogg", "np0035_work_talk_3.ogg", "np0035_work_talk_4.ogg", "np0035_work_talk_5.ogg",
+      ],
+    },
+  };
+)HTML";
+
+  html += R"HTML(
+  const CLASSROOM_VOICE_SUBTITLES = {
+    // Arona Daytime — Idle_00 (Sleep, solo & duo with Plana Idle_12/Idle_11)
+    "arona_work_sleep_in_1.ogg": "Zzz. Strawberry milk... Heeheehee.",
+    "arona_work_sleep_in_2.ogg": "Eat all that? No, I couldn't...",
+    "arona_work_sleep_talk_1.ogg": "Sensei, you're so...",
+    "arona_work_sleep_talk_2.ogg": "...Heeheehee.",
+    "arona_work_sleep_talk_3.ogg": "Zzz.",
+    "arona_work_sleep_talk_4.ogg": "Me? Doze off? Never... Zzz.",
+    "arona_work_sleep_talk_5.ogg": "Heehee. Yummy...",
+    "arona_work_sleep_talk_6.ogg": "No, Sensei... You can't do that...",
+    "arona_work_sleep_exit_1.ogg": "Wh-What? Huh?!",
+    "arona_work_sleep_exit_2.ogg": "Ah?!",
+    "arona_work_sleep_exit_3.ogg": "...Huh?",
+    "np0035_work_aronasleeppeek_in_1_2.ogg": "Are you sleeping...?",
+    "np0035_work_aronasleeppeek_in_2_2.ogg": "You're sleeping...",
+    "np0035_work_aronasleepsit_in_1_2.ogg": "Strawberry milk...?",
+    "np0035_work_aronasleepsit_in_2_2.ogg": "It's time to get going...",
+    // Arona Daytime — Idle_01 (Watch)
+    "arona_work_watch_in_1.ogg": "Another day means another clear sky.",
+    "arona_work_watch_in_2.ogg": "Hmm... Maybe it'll rain.",
+    "arona_work_watch_talk_1.ogg": "I wonder what's out there...",
+    "arona_work_watch_talk_3.ogg": "...Hmm.",
+    "arona_work_watch_exit_1.ogg": "Ah!",
+    "arona_work_watch_exit_2.ogg": "Huh?",
+    // Arona Daytime — Idle_02 (Sit)
+    "arona_work_sit_in_1.ogg": "Mm-hmm... \u266c",
+    "arona_work_sit_talk_1.ogg": "Lalala! \u266a",
+    "arona_work_sit_talk_2.ogg": "Hmm hmm hmm... \u2669",
+    "arona_work_sit_talk_3.ogg": "Oh, I wonder what today will bring! \u266c",
+    "arona_work_sit_exit_1.ogg": "Eh?",
+    "arona_work_sit_exit_2.ogg": "Huh?",
+    "arona_work_sit_exit_3.ogg": "Ah!",
+    // Arona Daytime — Idle_03 (Watering)
+    "arona_work_watering_in_1.ogg": "Grow nice and big, okay?",
+    "arona_work_watering_talk_1.ogg": "Here's some water for you.",
+    "arona_work_watering_talk_2.ogg": "I wonder what kind of flower will bloom?",
+    "arona_work_watering_exit_1.ogg": "Huh?",
+    // Plana Nighttime — Idle_00 (Cabinet)
+    "np0035_work_cabinet_in_1.ogg": "This place is...",
+    "np0035_work_cabinet_in_2.ogg": "...I see.",
+    "np0035_work_cabinet_talk_1.ogg": "Hmm, indeed.",
+    "np0035_work_cabinet_talk_2.ogg": "Hmm... That's how it works.",
+    "np0035_work_cabinet_exit_1.ogg": "Oh.",
+    // Plana Nighttime — Idle_01 (Sit, solo & duo with Arona Idle_11)
+    "np0035_work_sit_in_1.ogg": "Um...",
+    "np0035_work_sit_in_2.ogg": "Um...",
+    "np0035_work_sit_exit_1.ogg": "Oh!",
+    "arona_work_planasitpeek_in_1_1.ogg": "*staaare*",
+    "np0035_work_planasitpeek_in_1_2.ogg": "Um...",
+    "np0035_work_planasitpeek_talk_1.ogg": "We're being watched.",
+    "np0035_work_planasitpeek_talk_2.ogg": "This is tricky.",
+    "np0035_work_planasitpeek_exit_1.ogg": "Ah.",
+    // Plana Nighttime — Idle_02 (Umbrella)
+    "np0035_work_umbrella_in_1.ogg": "When it rains...",
+    "np0035_work_umbrella_talk_1.ogg": "This could be helpful.",
+    "np0035_work_umbrella_talk_2.ogg": "I'll also...",
+    "np0035_work_umbrella_exit_1.ogg": "Ah.",
+    // Plana Nighttime — Idle_03 (WatchSky, duo)
+    "arona_work_planawatchsky_in_1_1.ogg": "Do you see that, Plana?",
+    "np0035_work_planawatchsky_in_1_2.ogg": "You mean that?",
+    "arona_work_planawatchsky_in_1_3.ogg": "Yes! That!",
+    "arona_work_planawatchsky_talk_1_1.ogg": "What about that over there?",
+    "np0035_work_planawatchsky_talk_1_2.ogg": "Um...",
+    "np0035_work_planawatchsky_exit_1.ogg": "...Oh.",
+    // Plana Nighttime — Idle_04 (WatchPot, duo)
+    "arona_work_watchpot_in_1.ogg": "Hmm...",
+    "arona_work_watchpot_talk_1.ogg": "I wonder when it'll sprout...",
+    "np0035_work_watchpot_talk_1.ogg": "Let's keep watching over it a little longer.",
+    "np0035_work_watchpot_exit_1.ogg": "Ah.",
+  };
+)HTML";
+
+  html += R"HTML(
+  const DEVTOOLS_KEY = "shittim_devtools_v1";
+  function makeDefaultDevConfig(theme) {
+    const isPlana = theme === "plana";
+    return {
+      stage: { idle: "random", zoom: 1.0, offsetX: 0, offsetY: 0, timeScale: 1.0, targetFps: 30, holoDurationMs: 1000, holoGlow: 1.0 },
+      closeup: { scale: 1.0, offsetX: 0, offsetY: 0, eyeStrength: 0.85, patStrength: 0.85, bubbleX: 0, bubbleY: 0, showBubble: true },
+      hitboxes: {
+        show: false,
+        pat: { x: 0.24, y: 0.08, w: 0.52, h: 0.30 },
+        talk: { x: 0.18, y: 0.39, w: 0.64, h: 0.44 },
+      },
+      voice: { volume: 0.85, muted: false },
+      workIns: isPlana ? [
+        { voice: "np0035_work_in_1_1.ogg", expression: "00", text: "Connection confirmed.", group: "1" },
+        { voice: "np0035_work_in_1_2.ogg", expression: "01", text: "Sensei. I've been waiting for you.", group: "1" },
+        { voice: "np0035_work_in_2.ogg", expression: "00", text: "It's time for work, Sensei." },
+        { voice: "np0035_work_in_3.ogg", expression: "01", text: "Any task you'd like to start in particular, Sensei?" },
+        { voice: "np0035_work_in_4.ogg", expression: "02", text: "I'm on standby... There are many tasks that need to be addressed." },
+      ] : [
+        { voice: "arona_work_in_1.ogg", expression: "01", text: "Welcome back, Sensei! I've been waiting for you!" },
+        { voice: "arona_work_in_2.ogg", expression: "01", text: "It's time for work, Sensei!" },
+        { voice: "arona_work_in_3.ogg", expression: "02", text: "Any task you want to do in particular, Sensei?" },
+        { voice: "arona_work_in_4.ogg", expression: "03", text: "I can give you a hand with whatever you want!" },
+      ],
+      talks: isPlana ? [
+        { voice: "np0035_work_talk_1.ogg", expression: "01", text: "You can manage the tasks you need to complete from here." },
+        { voice: "np0035_work_talk_2.ogg", expression: "02", text: "Sensei. Please choose a task." },
+        { voice: "np0035_work_talk_3.ogg", expression: "04", text: "These are the tasks to be completed. Good luck." },
+        { voice: "np0035_work_talk_4.ogg", expression: "07", text: "I'm confused. I don't understand this behavior... Please don't poke me or I'll break down." },
+        { voice: "np0035_work_talk_5.ogg", expression: "09", text: "Understood. You don't have much to do right now. You're bored." },
+      ] : [
+        { voice: "arona_work_talk_1.ogg", expression: "01", text: "Manage tasks you need to complete from here!" },
+        { voice: "arona_work_talk_2.ogg", expression: "02", text: "Sensei! Pick a task. I'll back you up!" },
+        { voice: "arona_work_talk_3.ogg", expression: "05", text: "Here's everything on your docket. Adults have it rough, huh?" },
+        { voice: "arona_work_talk_4.ogg", expression: "03", text: "There's lots of work to do, but I know you can do it!" },
+        { voice: "arona_work_talk_5.ogg", expression: "10", text: "Take care of your health too. It's gotta take priority!" },
+        { voice: "arona_work_talk_6.ogg", expression: "14", text: "Oh... That's a lot of work." },
+        { voice: "arona_work_talk_7_1.ogg", voiceNext: "arona_work_talk_7_2.ogg", expression: "01", text: "You got this, Sensei!" },
+      ],
+    };
+  }
+
+  function mergeDevConfig(theme, raw) {
+    const d = makeDefaultDevConfig(theme);
+    if (!raw || typeof raw !== "object") return d;
+    const isLegacyTalks = Array.isArray(raw.talks) && raw.talks.some((t) => t && (
+      t.voice === "np0035_work_sit_talk_1.ogg" || t.voice === "arona_work_sit_talk_1.ogg"
+      || t.text === "All systems nominal, Sensei." || t.text === "It's time for work, Sensei!"
+    ));
+    const out = {
+      stage: Object.assign({}, d.stage, raw.stage || {}),
+      closeup: Object.assign({}, d.closeup, raw.closeup || {}),
+      hitboxes: {
+        show: Boolean(raw.hitboxes && raw.hitboxes.show),
+        pat: Object.assign({}, d.hitboxes.pat, raw.hitboxes && raw.hitboxes.pat || {}),
+        talk: Object.assign({}, d.hitboxes.talk, raw.hitboxes && raw.hitboxes.talk || {}),
+      },
+      voice: Object.assign({}, d.voice, raw.voice || {}),
+      workIns: Array.isArray(raw.workIns) && raw.workIns.length ? raw.workIns
+        .filter((w) => !(w && (w.voice === "arona_work_in_3_1.ogg" || w.voice === "arona_work_in_3_2.ogg")))
+        .map((w) => ({
+          voice: String(w && w.voice || ""),
+          voiceNext: w && w.voiceNext ? String(w.voiceNext) : "",
+          expression: String(w && w.expression || ""),
+          text: String(w && w.text || ""),
+          group: w && w.group ? String(w.group) : "",
+        })) : d.workIns,
+      talks: Array.isArray(raw.talks) && raw.talks.length && !isLegacyTalks ? raw.talks.map((t) => ({
+        voice: String(t && t.voice || ""),
+        voiceNext: t && t.voiceNext ? String(t.voiceNext) : "",
+        expression: String(t && t.expression || ""),
+        text: String(t && t.text || ""),
+      })) : d.talks,
+    };
+    out.stage.targetFps = Math.max(15, Math.min(60, Math.round(Number(out.stage.targetFps) || 30)));
+    out.stage.timeScale = Math.max(0.2, Math.min(2.0, Number(out.stage.timeScale) || 1.0));
+    out.stage.holoDurationMs = Math.max(400, Math.min(2400, Math.round(Number(out.stage.holoDurationMs) || 1000)));
+    out.stage.holoGlow = Math.max(0, Math.min(2.0, Number(out.stage.holoGlow ?? 1.0)));
+    out.closeup.eyeStrength = Math.max(0, Math.min(1.5, Number(out.closeup.eyeStrength ?? 0.85)));
+    out.closeup.patStrength = Math.max(0, Math.min(1.5, Number(out.closeup.patStrength ?? 0.85)));
+    out.voice.volume = Math.max(0, Math.min(1, Number(out.voice.volume ?? 0.85)));
+    return out;
+  }
+
+  const devConfigs = (() => {
+    let parsed = {};
+    try { parsed = JSON.parse(localStorage.getItem(DEVTOOLS_KEY) || "{}") || {}; } catch (_) {}
+    return {
+      arona: mergeDevConfig("arona", parsed.arona),
+      plana: mergeDevConfig("plana", parsed.plana),
+    };
+  })();
+
+  function getDevCfg(theme = state.theme) {
+    return devConfigs[theme === "plana" ? "plana" : "arona"];
+  }
+
+  function saveDevConfigs() {
+    try { localStorage.setItem(DEVTOOLS_KEY, JSON.stringify(devConfigs)); } catch (_) {}
+  }
+)HTML";
+
+  html += R"HTML(
+  const ShittimVoice = (() => {
+    let audio = null;
+    let blobUrl = null;
+    let playToken = 0;
+    let decodeCtx = null;
+    let lipEnv = null;
+    const LIP_FPS = 30;
+    let lipSyncEnabled = false;
+
+    function buildLipEnvelope(buf, myToken) {
+      const Ctx = window.OfflineAudioContext || window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      try {
+        if (!decodeCtx) {
+          decodeCtx = window.OfflineAudioContext
+            ? new window.OfflineAudioContext(1, 1, 22050)
+            : new Ctx();
+        }
+        decodeCtx.decodeAudioData(buf.slice(0), (decoded) => {
+          if (myToken !== playToken || !decoded || decoded.length === 0) return;
+          const ch = decoded.getChannelData(0);
+          const hop = Math.max(1, Math.floor(decoded.sampleRate / LIP_FPS));
+          const n = Math.ceil(ch.length / hop);
+          const env = new Float32Array(n);
+          for (let i = 0; i < n; i++) {
+            let sum = 0;
+            const start = i * hop;
+            const end = Math.min(ch.length, start + hop);
+            for (let j = start; j < end; j++) sum += ch[j] * ch[j];
+            const rms = Math.sqrt(sum / Math.max(1, end - start));
+            env[i] = Math.max(0, Math.min(1, rms * 2.4));
+          }
+          lipEnv = env;
+        }, () => {});
+      } catch (_) {}
+    }
+
+    function resolveVoiceUrl(filename) {
+      const clean = String(filename || "").replace(/^\/+/, "");
+      if (clean.includes("/")) {
+        return SHITTIM_BASE + clean.split("/").map(encodeURIComponent).join("/");
+      }
+      const lower = clean.toLowerCase();
+      const folder = lower.startsWith("np0035") ? "plana"
+        : lower.startsWith("arona") ? "arona"
+        : (state.theme === "plana" ? "plana" : "arona");
+      return SHITTIM_BASE + "voice/" + folder + "/" + encodeURIComponent(clean);
+    }
+
+    function revokeBlob() {
+      if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (_) {} blobUrl = null; }
+    }
+
+    function play(filename, onDone = null, opts = null) {
+      stop();
+      const myToken = ++playToken;
+      const cfg = getDevCfg();
+      if (!filename || cfg.voice.muted || cfg.voice.volume <= 0.001) return false;
+      const url = resolveVoiceUrl(filename);
+      const vol = Math.max(0, Math.min(1, cfg.voice.volume));
+      lipSyncEnabled = Boolean(opts && opts.lipSync);
+      lipEnv = null;
+      if (typeof ShittimBgm !== "undefined") ShittimBgm.setDucked(true);
+
+      const finish = () => {
+        if (myToken !== playToken) return;
+        lipSyncEnabled = false;
+        lipEnv = null;
+        if (audio) { try { audio.onended = null; audio.onerror = null; } catch (_) {} audio = null; }
+        revokeBlob();
+        if (typeof ShittimBgm !== "undefined") ShittimBgm.setDucked(false);
+        if (typeof onDone === "function") onDone();
+      };
+
+      fetch(url)
+        .then((res) => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.arrayBuffer();
+        })
+        .then((buf) => {
+          if (myToken !== playToken) return;
+          if (lipSyncEnabled) buildLipEnvelope(buf, myToken);
+          const blob = new Blob([buf], { type: "audio/ogg" });
+          blobUrl = URL.createObjectURL(blob);
+          const a = new Audio(blobUrl);
+          a.volume = vol;
+          a.onended = finish;
+          a.onerror = finish;
+          audio = a;
+          const p = a.play();
+          if (p && typeof p.catch === "function") p.catch(finish);
+        })
+        .catch(finish);
+      return true;
+    }
+
+    function isLipSyncActive() {
+      return Boolean(lipSyncEnabled && audio && !audio.paused && !audio.ended);
+    }
+
+    function getLipLevel() {
+      if (!isLipSyncActive() || !lipEnv || lipEnv.length === 0) return 0;
+      const idx = Math.floor((audio.currentTime || 0) * LIP_FPS);
+      if (idx < 0 || idx >= lipEnv.length) return 0;
+      return lipEnv[idx];
+    }
+
+    function sync() {
+      const cfg = getDevCfg();
+      if (cfg.voice.muted) { stop(); return; }
+      if (audio) audio.volume = Math.max(0, Math.min(1, cfg.voice.volume));
+    }
+
+    function stop() {
+      playToken++;
+      lipSyncEnabled = false;
+      lipEnv = null;
+      if (typeof ShittimBgm !== "undefined") ShittimBgm.setDucked(false);
+      if (audio) {
+        try { audio.onended = null; audio.onerror = null; audio.pause(); audio.src = ""; } catch (_) {}
+        audio = null;
+      }
+      revokeBlob();
+    }
+
+    return { play, sync, stop, isLipSyncActive, getLipLevel };
+  })();
+)HTML";
+
+  html += R"HTML(  const ShittimBgm = (() => {
+    let audio = null;
+    let blobUrl = null;
+    let activeTrackId = "";
+    let loadToken = 0;
+    let fadeRaf = 0;
+    let ducked = false;
+    let studioPaused = false;
+    let waitingUnlock = false;
+
+    function resolveTrackId(id) {
+      return SHITTIM_BGM_TRACKS[id] ? id : "aoharu";
+    }
+
+    function targetVolume() {
+      if (!state.bgmEnabled || studioPaused || document.hidden) return 0;
+      const base = Math.max(0, Math.min(1, Number(state.bgmVolume ?? 0.35)));
+      return ducked ? base * 0.45 : base;
+    }
+
+    function stopFade() {
+      if (fadeRaf) { cancelAnimationFrame(fadeRaf); fadeRaf = 0; }
+    }
+
+    function fadeTo(target, durationMs = 280, onDone = null) {
+      stopFade();
+      if (!audio) { if (onDone) onDone(); return; }
+      const startVol = audio.volume;
+      const endVol = Math.max(0, Math.min(1, target));
+      if (durationMs <= 16 || Math.abs(endVol - startVol) < 0.004) {
+        audio.volume = endVol;
+        if (onDone) onDone();
+        return;
+      }
+      const t0 = performance.now();
+      const cur = audio;
+      const step = (now) => {
+        if (audio !== cur) return;
+        const k = Math.min(1, (now - t0) / durationMs);
+        cur.volume = startVol + (endVol - startVol) * k;
+        if (k < 1) { fadeRaf = requestAnimationFrame(step); }
+        else { fadeRaf = 0; if (onDone) onDone(); }
+      };
+      fadeRaf = requestAnimationFrame(step);
+    }
+
+    function disarmUnlock() {
+      if (!waitingUnlock) return;
+      waitingUnlock = false;
+      window.removeEventListener("pointerdown", onFirstGesture, true);
+      window.removeEventListener("keydown", onFirstGesture, true);
+    }
+
+    function onFirstGesture() {
+      disarmUnlock();
+      if (state.bgmEnabled && !studioPaused && !document.hidden) {
+        if (audio) {
+          const p = audio.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => fadeTo(targetVolume(), 320)).catch(() => {});
+          }
+        } else {
+          loadTrack(state.bgmTrack);
+        }
+      }
+    }
+
+    function armUnlock() {
+      if (waitingUnlock) return;
+      waitingUnlock = true;
+      window.addEventListener("pointerdown", onFirstGesture, true);
+      window.addEventListener("keydown", onFirstGesture, true);
+    }
+
+    function disposeAudio() {
+      stopFade();
+      if (audio) {
+        try { audio.onerror = null; audio.oncanplay = null; audio.pause(); audio.src = ""; } catch (_) {}
+        audio = null;
+      }
+      if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (_) {} blobUrl = null; }
+    }
+
+    function loadTrack(trackId = state.bgmTrack) {
+      const id = resolveTrackId(trackId);
+      const entry = SHITTIM_BGM_TRACKS[id];
+      if (!state.bgmEnabled || !entry) {
+        activeTrackId = id;
+        if (audio) fadeTo(0, 200, () => { if (!state.bgmEnabled && audio) audio.pause(); });
+        return;
+      }
+      if (audio && activeTrackId === id && audio.src) {
+        if (!studioPaused && !document.hidden && audio.paused) {
+          const p = audio.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => fadeTo(targetVolume(), 280)).catch(() => armUnlock());
+          }
+        } else {
+          fadeTo(targetVolume(), 240);
+        }
+        return;
+      }
+      const token = ++loadToken;
+      const startNext = () => {
+        if (token !== loadToken) return;
+        disposeAudio();
+        activeTrackId = id;
+        fetch(SHITTIM_BASE + entry.file)
+          .then((res) => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.blob();
+          })
+          .then((blob) => {
+            if (token !== loadToken || !state.bgmEnabled) return;
+            blobUrl = URL.createObjectURL(blob);
+            const a = new Audio(blobUrl);
+            a.loop = true;
+            a.preload = "auto";
+            a.volume = 0;
+            a.onerror = () => {
+              if (token !== loadToken) return;
+              if (audio === a) disposeAudio();
+            };
+            audio = a;
+            if (!state.bgmEnabled || studioPaused || document.hidden) return;
+            const p = a.play();
+            if (p && typeof p.then === "function") {
+              p.then(() => { if (token === loadToken) fadeTo(targetVolume(), 380); })
+               .catch(() => { if (token === loadToken) armUnlock(); });
+            } else {
+              fadeTo(targetVolume(), 380);
+            }
+          })
+          .catch(() => {
+            if (token === loadToken) disposeAudio();
+          });
+      };
+      if (audio && !audio.paused && audio.volume > 0.01) {
+        fadeTo(0, 220, startNext);
+      } else {
+        startNext();
+      }
+    }
+
+    function syncUi() {
+      const id = resolveTrackId(state.bgmTrack);
+      const btn = document.getElementById("btnShittimBgm");
+      if (btn) {
+        btn.classList.toggle("on", state.bgmEnabled);
+        btn.setAttribute("aria-pressed", state.bgmEnabled ? "true" : "false");
+        btn.title = state.bgmEnabled ? "Shittim Chest BGM: On (click to mute)" : "Shittim Chest BGM: Off (click to enable)";
+      }
+      const pct = Math.round(state.bgmVolume * 100) + "%";
+      ["dtBgmTrack", "setBgmTrack"].forEach((k) => { const n = document.getElementById(k); if (n) n.value = id; });
+      ["dtBgmEnabled", "setBgmEnabled"].forEach((k) => { const n = document.getElementById(k); if (n) n.checked = Boolean(state.bgmEnabled); });
+      ["dtBgmVol", "setBgmVol"].forEach((k) => { const n = document.getElementById(k); if (n) n.value = String(state.bgmVolume); });
+      ["dtBgmVolVal", "setBgmVolVal"].forEach((k) => { const n = document.getElementById(k); if (n) n.textContent = pct; });
+    }
+
+    function setTrack(trackId, persist = true) {
+      state.bgmTrack = resolveTrackId(trackId);
+      if (persist) localStorage.setItem("shittim_bgm_track", state.bgmTrack);
+      syncUi();
+      if (state.bgmEnabled) loadTrack(state.bgmTrack);
+      else disposeAudio();
+    }
+
+    function setEnabled(enabled, persist = true) {
+      state.bgmEnabled = Boolean(enabled);
+      if (persist) localStorage.setItem("shittim_bgm_enabled", state.bgmEnabled ? "on" : "off");
+      syncUi();
+      if (state.bgmEnabled) {
+        loadTrack(state.bgmTrack);
+      } else {
+        disarmUnlock();
+        fadeTo(0, 200, () => { if (!state.bgmEnabled && audio) audio.pause(); });
+      }
+    }
+
+    function setVolume(vol, persist = true) {
+      const v = Math.max(0, Math.min(1, Number(vol) || 0));
+      state.bgmVolume = v;
+      if (persist) localStorage.setItem("shittim_bgm_vol", String(v));
+      syncUi();
+      if (audio && !audio.paused) fadeTo(targetVolume(), 120);
+    }
+
+    function setDucked(flag) {
+      const next = Boolean(flag);
+      if (ducked === next) return;
+      ducked = next;
+      if (audio && !audio.paused && state.bgmEnabled) {
+        fadeTo(targetVolume(), next ? 160 : 320);
+      }
+    }
+
+    function pauseForStudio() {
+      studioPaused = true;
+      if (audio && !audio.paused) {
+        fadeTo(0, 180, () => { if (studioPaused && audio) audio.pause(); });
+      }
+    }
+
+    function resumeFromStudio() {
+      if (!studioPaused) return;
+      studioPaused = false;
+      if (state.bgmEnabled && !document.hidden) loadTrack(state.bgmTrack);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (audio && !audio.paused) audio.pause();
+      } else if (state.bgmEnabled && !studioPaused) {
+        loadTrack(state.bgmTrack);
+      }
+    });
+
+    return { loadTrack, setTrack, setEnabled, setVolume, setDucked, pauseForStudio, resumeFromStudio, syncUi };
+  })();
+
+  const el = (id) => document.getElementById(id);
+  const grid = el("charGrid");
+  const countPill = el("countPill");
+  const searchInput = el("searchInput");
+  const searchClear = el("searchClear");
+  const sortSelect = el("sortSelect");
+  const gpuSelect = el("gpuSelect");
+  const ctxMenu = el("ctxMenu");
+  const ctxViewSub = el("ctxViewSub");
+  const drawer = el("inspectorDrawer");
+  const backdrop = el("backdrop");
+  const spineHost = el("spineHost");
+  const stageLayout = el("stageLayout");
+  const stageInteract = el("stageInteract");
+  const workspacePanel = el("workspacePanel");
+  const panelResizer = el("panelResizer");
+
+  function post(msg) {
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage(msg);
+    }
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, (m) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])
+    );
+  }
+
+  function showToast(text, kind = "info", actionPath = "") {
+    const stack = el("toastStack");
+    const t = document.createElement("div");
+    t.className = "toast " + kind;
+    const span = document.createElement("span");
+    span.textContent = text;
+    t.appendChild(span);
+    if (actionPath) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn sm";
+      b.textContent = "Open";
+      b.addEventListener("click", () => { post({ type: "openPath", path: actionPath }); t.remove(); });
+      t.appendChild(b);
+    }
+    stack.appendChild(t);
+    setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity 0.18s"; setTimeout(() => t.remove(), 200); }, 4200);
+  }
+
+  function applyBubbleConfig() {
+    const cfg = getDevCfg().closeup;
+    const b = el("speechBubble");
+    if (!b) return;
+    b.style.display = cfg.showBubble ? "" : "none";
+    b.style.transform = (cfg.bubbleX || cfg.bubbleY) ? `translate(${cfg.bubbleX}px, ${cfg.bubbleY}px)` : "";
+  }
+
+  let speechHideTimer = 0;
+
+  function hideSpeech(delayMs = 0) {
+    if (speechHideTimer) { clearTimeout(speechHideTimer); speechHideTimer = 0; }
+    const doHide = () => {
+      speechHideTimer = 0;
+      const b = el("speechBubble");
+      if (b) b.classList.add("is-hidden");
+    };
+    if (delayMs > 0) speechHideTimer = setTimeout(doHide, delayMs);
+    else doHide();
+  }
+
+  function setSpeech(text, speaker = null) {
+    if (speechHideTimer) { clearTimeout(speechHideTimer); speechHideTimer = 0; }
+    const resolvedSpeaker = speaker || (state.theme === "plana" ? "Plana" : "Arona");
+    const b = el("speechBubble");
+    el("speechSpeaker").textContent = resolvedSpeaker;
+    el("speechText").textContent = text || "";
+    if (b) {
+      b.dataset.speaker = resolvedSpeaker.toLowerCase() === "plana" ? "plana" : "arona";
+      b.classList.toggle("is-hidden", !text);
+    }
+    applyBubbleConfig();
+  }
+
+  function setClassroomVoiceSpeech(voiceFile) {
+    if (!voiceFile) return false;
+    const sub = CLASSROOM_VOICE_SUBTITLES[voiceFile];
+    if (!sub) return false;
+    const lower = String(voiceFile).toLowerCase();
+    const speaker = lower.startsWith("np0035_") ? "Plana" : (lower.startsWith("arona_") ? "Arona" : null);
+    setSpeech(sub, speaker);
+    return true;
+  }
+
+  function updateLiveStatus(statusText) {
+    const b = el("liveFpsBadge");
+    if (b) b.textContent = statusText || "";
+  }
+
+  function setDefaultSpeech() {
+    hideSpeech(0);
+  }
+
+)HTML";
+
+  html += R"HTML(  // Lazy Spine 4.2.33 Classroom Backdrop + 3-Beat Hologram Transition + Hold-to-Look/Pat/Talk
+  const ShittimSpine = (() => {
+    const LOOK_HOLD_MS = 180;
+    const LOOK_DRAG_PX = 8;
+    let runtimePromise = null;
+    let loadToken = 0;
+    let closeToken = 0;
+    let talkToken = 0;
+    let talkResetTimer = 0;
+    let canvas = null;
+    let gl = null;
+    let shader = null;
+    let holoComp = null;
+    let holoFbo = null;
+    let holoTri = null;
+    let holoScratchVerts = new Float32Array(512);
+    let batcher = null;
+    let renderer = null;
+    let assetManager = null;
+    let closeAssetManager = null;
+    let mvp = null;
+    let closeMvp = null;
+    let tmpVec = null;
+    let skeleton = null;
+    let animState = null;
+    let isPma = false;
+    let bounds = { x: -1601, y: -159, w: 3194, h: 2234 };
+    let charFocus = { x: -580, y: 420 };
+    let bgSlotNames = new Set();
+    let idleAnim = "Idle_00";
+    let touchMAnim = null;
+    let touchAAnim = null;
+    const lastIdleByTheme = { arona: null, plana: null };
+
+    // Close-up (_spr) + Hologram state
+    let closeSkeleton = null;
+    let closeAnimState = null;
+    let closeIsPma = false;
+    let closeBounds = { x: -560, y: -820, w: 1120, h: 2170 };
+    let closeThemeLoaded = "";
+    let closeLoadPromise = null;
+    let closeFailed = false;
+    let closeMode = "idle"; // "idle" | "react" | "demat" | "mat" | "active" | "exiting"
+    let closeAlpha = 0;
+    let holoMix = 0;
+    let holoGlowAmt = 0;
+    let holoPhaseStart = 0;
+    let holoClock = 0;
+    let seatedHoloMix = 0;
+    let seatedHoloGlow = 0;
+    let seatedAlpha = 1;
+    let closeExitTimer = 0;
+    let transitionTimer = 0;
+    let closeScreenRect = null;
+    let camAnchorX = 0.22;
+    let pointerNormX = 0;
+    let pointerNormY = 0;
+    let eyeLerpX = 0;
+    let eyeLerpY = 0;
+    let patLerpX = 0;
+    let patLerpY = 0;
+    let touchEyeBone = null;
+    let touchPointBone = null;
+    let activeExpr = "";
+    let patting = false;
+    let patPointerId = -1;
+    let looking = false;
+    let lookPointerId = -1;
+    let pendingHold = null;
+    let talkIdx = 0;
+    let closeSpeaking = false;
+    let workInPending = false;
+
+    let rafId = 0;
+    let lastDraw = 0;
+    let lastStep = 0;
+    let windowFocused = document.hasFocus();
+    let studioPaused = false;
+    let ready = false;
+    let onStateChanged = () => {};
+
+    function ensureRuntime() {
+      if (window.spine) return Promise.resolve(window.spine);
+      if (runtimePromise) return runtimePromise;
+      runtimePromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = SPINE_JS_URL;
+        s.async = true;
+        s.onload = () => (window.spine ? resolve(window.spine) : reject(new Error("Spine runtime unavailable")));
+        s.onerror = () => { runtimePromise = null; reject(new Error("Failed to load Spine runtime")); };
+        document.head.appendChild(s);
+      });
+      return runtimePromise;
+    }
+
+    function stopLoop() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    }
+
+    function clearPendingHold() {
+      if (pendingHold && pendingHold.timer) clearTimeout(pendingHold.timer);
+      pendingHold = null;
+    }
+
+    let companionIdleAnim = null;
+    let companionProfile = null;
+    let companionSlotNames = new Set();
+    let idleVoiceToken = 0;
+    let idleVoiceTimer = 0;
+    let idleFollowUpTimer = 0;
+    let lastIdleVoice = "";
+    let idleLoopCount = 0;
+    let idleTargetLoops = 0;
+    let idleVoiceBusy = false;
+    let idleWaitingForLoop = false;
+
+    function clearIdleVoiceTimers() {
+      idleVoiceToken++;
+      idleVoiceBusy = false;
+      idleWaitingForLoop = false;
+      idleLoopCount = 0;
+      if (idleVoiceTimer) { clearTimeout(idleVoiceTimer); idleVoiceTimer = 0; }
+      if (idleFollowUpTimer) { clearTimeout(idleFollowUpTimer); idleFollowUpTimer = 0; }
+      if (closeMode === "idle") hideSpeech(0);
+    }
+
+    function computeCompanionSlots(skelData, baseIdle, compAnim) {
+      const out = new Set();
+      if (!window.spine || !skelData || !compAnim) return out;
+      try {
+        const sp = window.spine;
+        const probe = new sp.Skeleton(skelData);
+        const st = new sp.AnimationState(new sp.AnimationStateData(skelData));
+        const baseVis = new Set();
+
+        // Sample baseIdle (Arona) alone across its timeline so none of her slots ever leak into pink
+        const baseObj = baseIdle ? skelData.findAnimation(baseIdle) : null;
+        if (baseObj) {
+          probe.setToSetupPose();
+          st.clearTracks();
+          st.setAnimation(0, baseIdle, true);
+          const steps = 6;
+          const stepDt = Math.max(0.05, (baseObj.duration || 2.0) / steps);
+          for (let k = 0; k < steps; k++) {
+            if (k > 0) st.update(stepDt);
+            st.apply(probe);
+            for (const s of probe.slots) {
+              if (s.getAttachment() && s.color.a > 0.01) baseVis.add(s.data.name);
+            }
+          }
+        }
+
+        // Now sample compAnim (Plana) strictly alone without baseIdle
+        const compObj = skelData.findAnimation(compAnim);
+        if (compObj) {
+          probe.setToSetupPose();
+          st.clearTracks();
+          st.setAnimation(0, compAnim, true);
+          st.update(0.05);
+          st.apply(probe);
+          for (const s of probe.slots) {
+            const nm = s.data.name;
+            if (s.getAttachment() && s.color.a > 0.01 && !baseVis.has(nm) && !bgSlotNames.has(nm)) {
+              out.add(nm);
+            }
+          }
+        }
+      } catch (_) {}
+      return out;
+    }
+
+    function rollCompanionIdle(themeName, skelData) {
+      companionIdleAnim = null;
+      companionProfile = null;
+      companionSlotNames = new Set();
+      const tCfg = SHITTIM_THEMES[themeName];
+      const prof = tCfg && tCfg.idleVoices && tCfg.idleVoices[idleAnim];
+      const comps = prof && Array.isArray(prof.companions) ? prof.companions : [];
+      if (comps.length && skelData) {
+        const roll = Math.random();
+        let acc = 0;
+        for (const c of comps) {
+          if (!c || !c.anim || !skelData.findAnimation(c.anim)) continue;
+          acc += Number(c.chance) || 0;
+          if (roll < acc) {
+            companionIdleAnim = c.anim;
+            companionProfile = c;
+            break;
+          }
+        }
+      }
+      if (companionIdleAnim && skelData) {
+        companionSlotNames = computeCompanionSlots(skelData, idleAnim, companionIdleAnim);
+      }
+      if (animState) {
+        if (companionIdleAnim && closeMode === "idle") animState.setAnimation(4, companionIdleAnim, true);
+        else animState.clearTrack(4);
+      }
+    }
+
+    function pickIdleVoiceFrom(arr) {
+      const cands = arr.length > 1 ? arr.filter((v) => v !== lastIdleVoice) : arr;
+      const v = cands[Math.floor(Math.random() * cands.length)];
+      lastIdleVoice = v;
+      return v;
+    }
+
+    function rollIdleTargetLoops(prof) {
+      const minL = Math.max(1, Math.round(Number(prof.loopMin) || 2));
+      const maxL = Math.max(minL, Math.round(Number(prof.loopMax) || 3));
+      return minL + Math.floor(Math.random() * (maxL - minL + 1));
+    }
+
+    let idlePendingIsFirst = true;
+
+    function startIdleTalkDelay(isFirst) {
+      if (idleVoiceTimer) { clearTimeout(idleVoiceTimer); idleVoiceTimer = 0; }
+      if (!ready || !state.liveEnabled || closeMode !== "idle" || !skeleton) return;
+      const tCfg = SHITTIM_THEMES[state.theme];
+      const prof = tCfg && tCfg.idleVoices && tCfg.idleVoices[idleAnim];
+      if (!prof) return;
+      const activeComp = (companionProfile && companionIdleAnim === companionProfile.anim) ? companionProfile : null;
+      const inPool = (activeComp && Array.isArray(activeComp.inPool) && activeComp.inPool.length)
+        ? activeComp.inPool
+        : (Array.isArray(prof.inPool) ? prof.inPool : (Array.isArray(prof.pool) ? prof.pool : []));
+      const talkPool = (activeComp && Array.isArray(activeComp.talkPool) && activeComp.talkPool.length)
+        ? activeComp.talkPool
+        : (Array.isArray(prof.talkPool) ? prof.talkPool : inPool);
+      const activePool = isFirst ? (inPool.length ? inPool : talkPool) : (talkPool.length ? talkPool : inPool);
+      if (!activePool.length) return;
+      const myToken = idleVoiceToken;
+      const canPlay = () => myToken === idleVoiceToken && ready && state.liveEnabled && closeMode === "idle" && !document.hidden && !studioPaused;
+
+      const resolveDelayMs = (v) => {
+        if (Array.isArray(v) && v.length >= 2) {
+          const lo = Math.max(0, Number(v[0]) || 0);
+          const hi = Math.max(lo, Number(v[1]) || lo);
+          return lo + Math.floor(Math.random() * (hi - lo + 1));
+        }
+        return Math.max(0, Number(v) || 0);
+      };
+
+      const pick = pickIdleVoiceFrom(activePool);
+      const seq = Array.isArray(pick) ? pick.filter(Boolean) : (pick ? [pick] : []);
+      if (!seq.length) return;
+      const pickKey = seq[0];
+      let delayMs = 0;
+      if (isFirst) {
+        if (prof.inDelays && prof.inDelays[pickKey] != null) delayMs = resolveDelayMs(prof.inDelays[pickKey]);
+        else if (prof.inDelayMs != null) delayMs = resolveDelayMs(prof.inDelayMs);
+        else if (prof.fastInVoice && pickKey === prof.fastInVoice) delayMs = resolveDelayMs(prof.fastDelayMs || 2000);
+        else if (prof.normalDelayMs != null) delayMs = resolveDelayMs(prof.normalDelayMs);
+      } else {
+        if (prof.talkDelays && prof.talkDelays[pickKey] != null) delayMs = resolveDelayMs(prof.talkDelays[pickKey]);
+        else if (prof.talkDelayMs != null) delayMs = resolveDelayMs(prof.talkDelayMs);
+        else if (prof.normalDelayMs != null) delayMs = resolveDelayMs(prof.normalDelayMs);
+      }
+
+      idleWaitingForLoop = false;
+      idlePendingIsFirst = !!isFirst;
+      const executePlay = () => {
+        idleVoiceTimer = 0;
+        if (!canPlay()) return;
+        idleVoiceBusy = true;
+        const finishCycle = () => {
+          if (myToken !== idleVoiceToken) return;
+          idleVoiceBusy = false;
+          idleLoopCount = 0;
+          idleTargetLoops = rollIdleTargetLoops(prof);
+          idleWaitingForLoop = true;
+          hideSpeech(350);
+        };
+)HTML";
+
+  html += R"HTML(        const comp = companionProfile;
+        const hasDuo = isFirst && comp && companionIdleAnim === comp.anim && Array.isArray(comp.followUpPool) && comp.followUpPool.length;
+        const onAronaDone = () => {
+          if (!canPlay()) { idleVoiceBusy = false; return; }
+          if (hasDuo) {
+            const fPick = comp.followUpPool[Math.floor(Math.random() * comp.followUpPool.length)];
+            idleFollowUpTimer = setTimeout(() => {
+              idleFollowUpTimer = 0;
+              if (!canPlay()) { idleVoiceBusy = false; return; }
+              const ok = ShittimVoice.play(fPick, finishCycle);
+              if (ok) setClassroomVoiceSpeech(fPick);
+              else finishCycle();
+            }, Math.max(0, Number(comp.followUpGapMs) || 350));
+          } else {
+            finishCycle();
+          }
+        };
+        const seqGapMs = Math.max(0, Number(prof.seqGapMs) || 350);
+        const playSeq = (idx) => {
+          if (!canPlay()) { idleVoiceBusy = false; return; }
+          if (idx >= seq.length) { onAronaDone(); return; }
+          const nextStep = () => {
+            if (!canPlay()) { idleVoiceBusy = false; return; }
+            if (idx + 1 >= seq.length) { onAronaDone(); return; }
+            idleFollowUpTimer = setTimeout(() => {
+              idleFollowUpTimer = 0;
+              playSeq(idx + 1);
+            }, seqGapMs);
+          };
+          const started = ShittimVoice.play(seq[idx], nextStep);
+          if (started) setClassroomVoiceSpeech(seq[idx]);
+          else nextStep();
+        };
+        playSeq(0);
+      };
+
+      if (delayMs > 0) {
+        idleVoiceTimer = setTimeout(executePlay, delayMs);
+      } else {
+        executePlay();
+      }
+    }
+
+    function onClassroomIdleLoopComplete(entry) {
+      if (!entry || entry.trackIndex !== 1 || !entry.animation || entry.animation.name !== idleAnim) return;
+      if (!ready || !state.liveEnabled || closeMode !== "idle" || document.hidden || studioPaused) return;
+      const tCfg = SHITTIM_THEMES[state.theme];
+      const prof = tCfg && tCfg.idleVoices && tCfg.idleVoices[idleAnim];
+      if (!prof || idleVoiceBusy) return;
+      if (idleWaitingForLoop) {
+        idleLoopCount++;
+        if (idleLoopCount >= (idleTargetLoops || 2)) {
+          startIdleTalkDelay(false);
+        }
+      } else {
+        if (idleVoiceTimer) { clearTimeout(idleVoiceTimer); idleVoiceTimer = 0; }
+        startIdleTalkDelay(idlePendingIsFirst);
+      }
+    }
+
+    function scheduleClassroomIdleVoices() {
+      clearIdleVoiceTimers();
+      if (!ready || !state.liveEnabled || closeMode !== "idle" || !skeleton) return;
+      startIdleTalkDelay(true);
+    }
+
+    function clearCloseTimers() {
+      if (transitionTimer) { clearTimeout(transitionTimer); transitionTimer = 0; }
+      if (closeExitTimer) { clearTimeout(closeExitTimer); closeExitTimer = 0; }
+      if (talkResetTimer) { clearTimeout(talkResetTimer); talkResetTimer = 0; }
+      clearIdleVoiceTimers();
+      clearPendingHold();
+    }
+
+    function updateHitboxOverlay() {
+      const ov = el("hitboxOverlay");
+      if (!ov) return;
+      const cfg = getDevCfg().hitboxes;
+      const show = Boolean(cfg.show && ready && closeScreenRect && (closeMode === "active" || closeMode === "mat"));
+      ov.classList.toggle("show", show);
+      if (!show) return;
+      const applyBox = (boxEl, hb) => {
+        const r = getHitboxRect(hb);
+        if (!r || !boxEl) return;
+        boxEl.style.left = r.x0 + "px";
+        boxEl.style.top = r.y0 + "px";
+        boxEl.style.width = Math.max(8, r.x1 - r.x0) + "px";
+        boxEl.style.height = Math.max(8, r.y1 - r.y0) + "px";
+      };
+      applyBox(el("hbPatBox"), cfg.pat);
+      applyBox(el("hbTalkBox"), cfg.talk);
+    }
+
+    function getHitboxRect(hb) {
+      if (!closeScreenRect || !hb) return null;
+      const w = closeScreenRect.x1 - closeScreenRect.x0;
+      const h = closeScreenRect.y1 - closeScreenRect.y0;
+      return {
+        x0: closeScreenRect.x0 + hb.x * w,
+        y0: closeScreenRect.y0 + hb.y * h,
+        x1: closeScreenRect.x0 + (hb.x + hb.w) * w,
+        y1: closeScreenRect.y0 + (hb.y + hb.h) * h,
+      };
+    }
+
+    function pointInRect(px, py, r) {
+      return Boolean(r && px >= r.x0 && px <= r.x1 && py >= r.y0 && py <= r.y1);
+    }
+
+    function disposeCloseUp() {
+      closeToken++;
+      talkToken++;
+      closeSpeaking = false;
+      workInPending = false;
+      talkIdx = 0;
+      clearCloseTimers();
+      ShittimVoice.stop();
+      closeLoadPromise = null;
+      closeFailed = false;
+      closeThemeLoaded = "";
+      closeMode = "idle";
+      closeAlpha = 0;
+      holoMix = 0;
+      holoGlowAmt = 0;
+      seatedHoloMix = 0;
+      seatedHoloGlow = 0;
+      seatedAlpha = 1;
+      closeScreenRect = null;
+      eyeLerpX = 0;
+      eyeLerpY = 0;
+      patLerpX = 0;
+      patLerpY = 0;
+      pointerNormX = 0;
+      pointerNormY = 0;
+      activeExpr = "";
+      patting = false;
+      patPointerId = -1;
+      looking = false;
+      lookPointerId = -1;
+      touchEyeBone = null;
+      touchPointBone = null;
+      closeSkeleton = null;
+      closeAnimState = null;
+      try { if (closeAssetManager) closeAssetManager.dispose(); } catch (_) {}
+      closeAssetManager = null;
+      const b = el("speechBubble");
+      if (b) b.style.opacity = "";
+      updateStageHint();
+      updateHitboxOverlay();
+      onStateChanged();
+    }
+
+    function updateStageHint() {
+      const hint = el("stageHint");
+      if (!hint) return;
+      if (!state.liveEnabled) hint.textContent = "Click classroom to talk";
+      else if (closeMode === "active" || closeMode === "mat") hint.textContent = "Pat head · tap body to talk · hold to look · Alt+D DevTools";
+      else hint.textContent = "Click character to materialize";
+    }
+
+    function shouldRun() {
+      const focusOk = state.liveMode === "always" ? true : windowFocused;
+      return state.liveEnabled && ready && !document.hidden && focusOk && !studioPaused && !!gl;
+    }
+
+    function syncLoop() {
+      const fps = getDevCfg().stage.targetFps || 30;
+      if (shouldRun()) {
+        if (!rafId) {
+          lastStep = performance.now();
+          lastDraw = 0;
+          rafId = requestAnimationFrame(tick);
+        }
+        updateLiveStatus(`${fps} FPS`);
+      } else {
+        stopLoop();
+        if (state.liveEnabled && ready) {
+          updateLiveStatus("Paused");
+        }
+      }
+    }
+
+    function getStageCenterNorm() {
+      if (window.innerWidth <= 960) return 0.5;
+      if (state.panelCollapsed) return 0.48;
+      const r = stageInteract.getBoundingClientRect();
+      if (r.width > 40 && window.innerWidth > 0) {
+        return Math.max(0.14, Math.min(0.5, (r.left + r.width * 0.5) / window.innerWidth));
+      }
+      return 0.22;
+    }
+
+    function resizeCanvas() {
+      if (!canvas || !gl) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const cw = Math.max(1, Math.round(window.innerWidth * dpr));
+      const ch = Math.max(1, Math.round(window.innerHeight * dpr));
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+      gl.viewport(0, 0, cw, ch);
+      return { cw, ch };
+    }
+
+    // Fixed shared opaque classroom interior rect so Arona Daytime & Plana Nighttime stay pixel-locked
+    // in the exact same position with zero left/right gaps across all idles and window aspect ratios.
+    const CLASSROOM_STAGE_BOUNDS = { x: -1440, y: -60, w: 2880, h: 1980 };
+
+    function projectClassroom(cw, ch, dt) {
+      const stCfg = getDevCfg().stage;
+      const targetAnchor = getStageCenterNorm();
+      camAnchorX = dt > 0 ? camAnchorX + (targetAnchor - camAnchorX) * Math.min(1, dt * 10) : targetAnchor;
+
+      const b = CLASSROOM_STAGE_BOUNDS;
+      const baseScale = Math.max(cw / b.w, ch / b.h);
+      const zoom = Math.max(1.0, stCfg.zoom || 1);
+      const scale = baseScale * zoom;
+      const viewW = cw / scale;
+      const viewH = ch / scale;
+
+      const minCamX = b.x;
+      const maxCamX = Math.max(b.x, b.x + b.w - viewW);
+      const defaultCamX = b.x + (b.w - viewW) * 0.42;
+      const camX = Math.max(minCamX, Math.min(maxCamX, defaultCamX - (stCfg.offsetX || 0)));
+
+      const minCamY = b.y;
+      const maxCamY = Math.max(b.y, b.y + b.h - viewH);
+      const defaultCamY = b.y + (b.h - viewH) * 0.46;
+      const camY = Math.max(minCamY, Math.min(maxCamY, defaultCamY - (stCfg.offsetY || 0)));
+
+      mvp.ortho2d(camX, camY, viewW, viewH);
+      return { camX, camY, viewW, viewH };
+    }
+
+    function projectCloseUp(cw, ch) {
+      const cCfg = getDevCfg().closeup;
+      const userScale = Math.max(0.5, cCfg.scale || 1.0);
+      const visibleH = (closeBounds.h * 0.72) / userScale;
+      const viewH = visibleH;
+      const viewW = viewH * (cw / ch);
+      const charCx = closeBounds.x + closeBounds.w * 0.5;
+      const topY = closeBounds.y + closeBounds.h + closeBounds.h * 0.10;
+      const camX = charCx - viewW * camAnchorX - (cCfg.offsetX || 0) * 1.6;
+      const camY = (topY - viewH) - (cCfg.offsetY || 0) * 1.6;
+      closeMvp.ortho2d(camX, camY, viewW, viewH);
+
+      const wx0 = closeBounds.x + closeBounds.w * 0.14;
+      const wx1 = closeBounds.x + closeBounds.w * 0.86;
+      const wy0 = camY;
+      const wy1 = closeBounds.y + closeBounds.h;
+      const x0 = ((wx0 - camX) / viewW) * window.innerWidth;
+      const x1 = ((wx1 - camX) / viewW) * window.innerWidth;
+      const yTop = (1 - (wy1 - camY) / viewH) * window.innerHeight;
+      const yBot = (1 - (wy0 - camY) / viewH) * window.innerHeight;
+      closeScreenRect = { x0, x1, y0: Math.max(0, yTop), y1: Math.min(window.innerHeight, yBot) };
+      updateHitboxOverlay();
+      return { camX, camY, viewW, viewH };
+    }
+)HTML";
+
+  html += R"HTML(    function createHoloCompPipeline() {
+      if (!gl) return null;
+      const vsSrc = `
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() {
+  v_uv = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}`;
+      const fsSrc = `
+precision mediump float;
+varying vec2 v_uv;
+uniform sampler2D u_tex;
+uniform vec2 u_yRange;
+uniform vec3 u_color;
+uniform float u_mix;
+uniform float u_glow;
+uniform float u_alpha;
+void main() {
+  vec4 c = texture2D(u_tex, v_uv);
+  if (c.a <= 0.003) discard;
+  vec3 srcRgb = clamp(c.rgb / c.a, 0.0, 1.0);
+  float gradT = clamp((v_uv.y - u_yRange.x) / max(u_yRange.y - u_yRange.x, 0.01), 0.0, 1.0);
+  float gCurve = smoothstep(0.12, 0.92, gradT);
+  vec3 botCol = clamp(u_color * vec3(0.88, 0.78, 1.04), 0.0, 1.0);
+  vec3 topCol = mix(u_color, vec3(1.0), 0.44);
+  vec3 gradCol = mix(botCol, topCol, gCurve);
+  float luma = dot(srcRgb, vec3(0.299, 0.587, 0.114));
+  vec3 holoBody = clamp(gradCol * (0.76 + 0.24 * luma + 0.18 * u_glow) + srcRgb * 0.22, 0.0, 1.0);
+  float hiMask = smoothstep(0.58, 0.96, luma);
+  vec3 overlayRgb = mix(holoBody, vec3(1.0), clamp(hiMask * 0.34 + gCurve * 0.36, 0.0, 0.78));
+  vec3 outRgb = mix(srcRgb, overlayRgb, u_mix);
+  gl_FragColor = vec4(outRgb * (c.a * u_alpha), c.a * u_alpha);
+}`;
+      const compile = (type, src) => {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { gl.deleteShader(sh); return null; }
+        return sh;
+      };
+      const vs = compile(gl.VERTEX_SHADER, vsSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return null;
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl.deleteProgram(prog); return null; }
+      const vbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      return {
+        prog, vbo,
+        aPos: gl.getAttribLocation(prog, "a_pos"),
+        uTex: gl.getUniformLocation(prog, "u_tex"),
+        uYRange: gl.getUniformLocation(prog, "u_yRange"),
+        uColor: gl.getUniformLocation(prog, "u_color"),
+        uMix: gl.getUniformLocation(prog, "u_mix"),
+        uGlow: gl.getUniformLocation(prog, "u_glow"),
+        uAlpha: gl.getUniformLocation(prog, "u_alpha"),
+      };
+    }
+
+    function ensureHoloFbo(w, h) {
+      if (!gl || w < 2 || h < 2) return null;
+      if (holoFbo && holoFbo.w === w && holoFbo.h === h) return holoFbo;
+      if (holoFbo) {
+        try { gl.deleteFramebuffer(holoFbo.fbo); gl.deleteTexture(holoFbo.tex); } catch (_) {}
+        holoFbo = null;
+      }
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      const fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      if (!ok) {
+        try { gl.deleteFramebuffer(fbo); gl.deleteTexture(tex); } catch (_) {}
+        return null;
+      }
+      holoFbo = { fbo, tex, w, h };
+      return holoFbo;
+    }
+
+    function createHoloTriPipeline() {
+      if (!gl) return null;
+      const vsSrc = `
+attribute vec2 a_pos;
+attribute vec2 a_local;
+attribute float a_alpha;
+attribute float a_shade;
+uniform mat4 u_mvp;
+varying vec2 v_local;
+varying float v_alpha;
+varying float v_shade;
+void main() {
+  v_local = a_local;
+  v_alpha = a_alpha;
+  v_shade = a_shade;
+  gl_Position = u_mvp * vec4(a_pos, 0.0, 1.0);
+}`;
+      const fsSrc = `
+precision mediump float;
+varying vec2 v_local;
+varying float v_alpha;
+varying float v_shade;
+uniform vec3 u_color;
+uniform float u_pass;
+float sdBaTriangle(vec2 p) {
+  vec2 v0 = vec2(-0.9609375, -0.7265625);
+  vec2 v1 = vec2( 0.9609375, -0.7265625);
+  vec2 v2 = vec2( 0.0,        0.9140625);
+  vec2 e0 = v1 - v0, e1 = v2 - v1, e2 = v0 - v2;
+  vec2 o0 = p - v0,  o1 = p - v1,  o2 = p - v2;
+  vec2 n0 = o0 - e0 * clamp(dot(o0, e0) / dot(e0, e0), 0.0, 1.0);
+  vec2 n1 = o1 - e1 * clamp(dot(o1, e1) / dot(e1, e1), 0.0, 1.0);
+  vec2 n2 = o2 - e2 * clamp(dot(o2, e2) / dot(e2, e2), 0.0, 1.0);
+  float d2 = min(dot(n0, n0), min(dot(n1, n1), dot(n2, n2)));
+  bool inside = (e0.x * o0.y - e0.y * o0.x >= 0.0)
+             && (e1.x * o1.y - e1.y * o1.x >= 0.0)
+             && (e2.x * o2.y - e2.y * o2.x >= 0.0);
+  return sqrt(d2) * (inside ? -1.0 : 1.0);
+}
+void main() {
+  float r = 0.018;
+  float sc = 1.0 - r;
+  float d = sdBaTriangle(v_local / sc) * sc - r;
+  if (u_pass < 0.5) {
+    float halo = exp(-max(d, 0.0) * 1.80) * 1.08;
+    if (halo <= 0.006) discard;
+    gl_FragColor = vec4(mix(u_color, vec3(1.0), 0.38 * v_shade * halo), halo * v_alpha);
+    return;
+  }
+  float cov = 1.0 - smoothstep(-0.032, 0.032, d);
+  if (cov <= 0.004) discard;
+  vec3 col = mix(u_color, vec3(1.0), clamp(v_shade, 0.0, 1.0));
+  gl_FragColor = vec4(col, cov * v_alpha);
+}`;
+      const compile = (type, src) => {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { gl.deleteShader(sh); return null; }
+        return sh;
+      };
+      const vs = compile(gl.VERTEX_SHADER, vsSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return null;
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl.deleteProgram(prog); return null; }
+      return {
+        prog,
+        vbo: gl.createBuffer(),
+        aPos: gl.getAttribLocation(prog, "a_pos"),
+        aLocal: gl.getAttribLocation(prog, "a_local"),
+        aAlpha: gl.getAttribLocation(prog, "a_alpha"),
+        aShade: gl.getAttribLocation(prog, "a_shade"),
+        uMvp: gl.getUniformLocation(prog, "u_mvp"),
+        uColor: gl.getUniformLocation(prog, "u_color"),
+        uPass: gl.getUniformLocation(prog, "u_pass"),
+        buf: new Float32Array(40 * 6 * 6),
+      };
+    }
+)HTML";
+
+  html += R"HTML(    function triHash(n) {
+      const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+      return x - Math.floor(x);
+    }
+
+    function extractCharBounds(skel) {
+      const sp = window.spine;
+      if (!sp || !skel) return null;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let i = 0; i < skel.slots.length; i++) {
+        const slot = skel.slots[i];
+        if (slot.color.a <= 0.05) continue;
+        const att = slot.getAttachment();
+        if (!att) continue;
+        let count = 0;
+        if (att instanceof sp.RegionAttachment) {
+          att.computeWorldVertices(slot, holoScratchVerts, 0, 2);
+          count = 8;
+        } else if (att instanceof sp.MeshAttachment) {
+          const len = att.hullLength > 0 ? att.hullLength : att.worldVerticesLength;
+          if (len > holoScratchVerts.length) holoScratchVerts = new Float32Array(len + 64);
+          att.computeWorldVertices(slot, 0, len, holoScratchVerts, 0, 2);
+          count = len;
+        }
+        const step = count > 32 ? 4 : 2;
+        for (let k = 0; k < count; k += step) {
+          const wx = holoScratchVerts[k];
+          const wy = holoScratchVerts[k + 1];
+          if (!Number.isFinite(wx) || !Number.isFinite(wy)) continue;
+          if (wx < minX) minX = wx;
+          if (wx > maxX) maxX = wx;
+          if (wy < minY) minY = wy;
+          if (wy > maxY) maxY = wy;
+        }
+      }
+      if (!Number.isFinite(minX) || maxY <= minY + 1) return null;
+      return { cx: (minX + maxX) * 0.5, cy: (minY + maxY) * 0.5, w: Math.max(40, maxX - minX), h: maxY - minY };
+    }
+
+    function drawHoloTriangles(charBox, mvpMat, col, effGlow, alphaAmt, userGlow, layer) {
+      if (!holoTri || !gl || !charBox) return;
+      const now = performance.now();
+      const totalMs = Math.max(400, Number(getDevCfg().stage.holoDurationMs) || 1000);
+      const phaseMs = closeMode === "demat" ? Math.max(120, totalMs * 0.28) : Math.max(180, totalMs * 0.42);
+      const phaseP = Math.max(0, Math.min(1, (now - holoPhaseStart) / phaseMs));
+      const seed = Math.floor(holoPhaseStart) * 0.0173 + layer * 97.1;
+      const sizeScale = Math.min(1.45, 0.65 + userGlow * 0.35);
+      // Stratified 4-quadrant distribution: guaranteed balanced left/right AND top/bottom every burst
+      // Back layer (0): 4 large triangles (1 per quadrant); Front layer (1): 8 small triangles (2 per quadrant)
+      const QUADS = [[-1, 1], [1, 1], [-1, -1], [1, -1]];
+      const count = layer === 0 ? 4 : 8;
+      const heroIdx = Math.floor(triHash(seed + 0.7) * 4) % 4;
+
+      const buf = holoTri.buf;
+      let ptr = 0;
+      let drawn = 0;
+      const QUAD = [[-2.6, -2.6], [2.6, -2.6], [2.6, 2.6], [-2.6, -2.6], [2.6, 2.6], [-2.6, 2.6]];
+      const spanX = Math.max(charBox.w, charBox.h * 0.58);
+      const spanY = charBox.h;
+
+      for (let i = 0; i < count; i++) {
+        const s = seed + i * 31.7;
+        const q = QUADS[i % 4];
+        const qx = q[0], qy = q[1];
+        // Back geometric shards materialize slightly earlier; small bright shards pop & drift upward
+        const startT = layer === 0 ? (0.04 + triHash(s + 1.1) * 0.16) : (0.10 + triHash(s + 1.1) * 0.24);
+        const lifeT = layer === 0 ? (0.62 + triHash(s + 2.3) * 0.22) : (0.52 + triHash(s + 2.3) * 0.26);
+        const u = (phaseP - startT) / lifeT;
+        if (u <= 0.001 || u >= 0.999) continue;
+
+        // Smooth small -> big -> small scale arc matching slow-mo BA hologram shards
+        const scaleEnv = Math.pow(Math.sin(u * Math.PI), 0.70);
+        const nx = qx * (layer === 0 ? (0.05 + triHash(s + 3.7) * 0.22) : (0.08 + triHash(s + 3.7) * 0.28));
+        const ny = qy * (layer === 0 ? (0.05 + triHash(s + 5.3) * 0.22) : (0.05 + triHash(s + 5.3) * 0.28));
+        const vx = qx * (layer === 0 ? (0.01 + triHash(s + 7.1) * 0.03) : (0.02 + triHash(s + 7.1) * 0.06));
+        const vy = layer === 0 ? (0.02 + triHash(s + 9.7) * 0.03) : (0.07 + triHash(s + 9.7) * 0.09);
+        const dir = triHash(s + 11.3) > 0.5 ? 1 : -1;
+
+        const baseR = layer === 0
+          ? (0.048 + triHash(s + 13.9) * 0.040)
+          : (0.010 + triHash(s + 13.9) * 0.011);
+        const radius = spanY * baseR * sizeScale * scaleEnv;
+        if (radius <= 0.5) continue;
+
+        const cx = charBox.cx + (nx + vx * u) * spanX;
+        const cy = charBox.cy + (ny + vy * u) * spanY;
+        const isHero = layer === 0 && i === heroIdx;
+        const baseAlpha = layer === 0
+          ? (isHero ? 0.86 : (0.38 + triHash(s + 17.3) * 0.22))
+          : (0.90 + triHash(s + 17.3) * 0.10);
+        const triAlpha = Math.min(0.98, baseAlpha * scaleEnv * Math.min(1.25, effGlow) * alphaAmt);
+        if (triAlpha <= 0.02) continue;
+        const shade = layer === 0
+          ? (isHero ? 0.82 : (0.08 + triHash(s + 19.1) * 0.14))
+          : (0.92 + triHash(s + 19.1) * 0.08);
+
+        for (let v = 0; v < 6; v++) {
+          const lx = QUAD[v][0], ly = QUAD[v][1];
+          buf[ptr++] = cx + lx * radius;
+          buf[ptr++] = cy + ly * dir * radius;
+          buf[ptr++] = lx;
+          buf[ptr++] = ly;
+          buf[ptr++] = triAlpha;
+          buf[ptr++] = shade;
+        }
+        drawn++;
+      }
+      if (drawn === 0) return;
+
+      gl.useProgram(holoTri.prog);
+      gl.uniformMatrix4fv(holoTri.uMvp, false, mvpMat.values);
+      gl.uniform3f(holoTri.uColor, col[0], col[1], col[2]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, holoTri.vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, buf.subarray(0, ptr), gl.DYNAMIC_DRAW);
+      const stride = 6 * 4;
+      gl.enableVertexAttribArray(holoTri.aPos);
+      gl.vertexAttribPointer(holoTri.aPos, 2, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(holoTri.aLocal);
+      gl.vertexAttribPointer(holoTri.aLocal, 2, gl.FLOAT, false, stride, 8);
+      gl.enableVertexAttribArray(holoTri.aAlpha);
+      gl.vertexAttribPointer(holoTri.aAlpha, 1, gl.FLOAT, false, stride, 16);
+      gl.enableVertexAttribArray(holoTri.aShade);
+      gl.vertexAttribPointer(holoTri.aShade, 1, gl.FLOAT, false, stride, 20);
+      gl.enable(gl.BLEND);
+      // Pass 0: Luminous colored bloom halo
+      gl.uniform1f(holoTri.uPass, 0.0);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.drawArrays(gl.TRIANGLES, 0, drawn * 6);
+      // Pass 1: Crisp sharp BA triangle core
+      gl.uniform1f(holoTri.uPass, 1.0);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArrays(gl.TRIANGLES, 0, drawn * 6);
+      gl.disableVertexAttribArray(holoTri.aPos);
+      gl.disableVertexAttribArray(holoTri.aLocal);
+      gl.disableVertexAttribArray(holoTri.aAlpha);
+      gl.disableVertexAttribArray(holoTri.aShade);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      gl.useProgram(null);
+    }
+)HTML";
+
+  html += R"HTML(    function drawSkeletonWithHolo(skel, pma, cam, mixAmt, glowAmt, alphaAmt, colorOverride = null, opts = null) {
+      const tCfg = SHITTIM_THEMES[state.theme] || SHITTIM_THEMES.arona;
+      const col = colorOverride || tCfg.holoColor || [0.18, 0.84, 1.0];
+      const userGlow = Math.max(0, Number(getDevCfg().stage.holoGlow ?? 1.0));
+      const effGlow = glowAmt * userGlow;
+      const activeMvp = skel === closeSkeleton ? closeMvp : mvp;
+      const fbo = (holoComp && (mixAmt > 0.005 || effGlow > 0.005) && canvas) ? ensureHoloFbo(canvas.width, canvas.height) : null;
+
+      if (!fbo) {
+        shader.bind();
+        shader.setUniformi(window.spine.Shader.SAMPLER, 0);
+        shader.setUniform4x4f(window.spine.Shader.MVP_MATRIX, activeMvp.values);
+        batcher.begin(shader);
+        renderer.premultipliedAlpha = pma;
+        renderer.draw(batcher, skel);
+        batcher.end();
+        shader.unbind();
+        return;
+      }
+
+      const charBox = (opts && opts.charBox !== undefined)
+        ? opts.charBox
+        : ((effGlow > 0.01 && alphaAmt > 0.01) ? extractCharBounds(skel) : null);
+      if (charBox && !(opts && opts.skipBackTri)) {
+        drawHoloTriangles(charBox, activeMvp, col, effGlow, alphaAmt, userGlow, 0);
+      }
+
+      // Step 1: Render the untouched Spine character normally into offscreen transparent FBO
+      const prevColorA = skel.color.a;
+      skel.color.a = 1.0;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.fbo);
+      gl.viewport(0, 0, fbo.w, fbo.h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      shader.bind();
+      shader.setUniformi(window.spine.Shader.SAMPLER, 0);
+      shader.setUniform4x4f(window.spine.Shader.MVP_MATRIX, activeMvp.values);
+      batcher.begin(shader);
+      renderer.premultipliedAlpha = pma;
+      renderer.draw(batcher, skel);
+      batcher.end();
+      shader.unbind();
+      skel.color.a = prevColorA;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, fbo.w, fbo.h);
+
+      // Step 2: Composite unified character texture onto canvas with screen-space luminous overlay
+      gl.useProgram(holoComp.prog);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, fbo.tex);
+      const yMinUv = charBox ? Math.max(0, Math.min(1, ((charBox.cy - charBox.h * 0.5) - cam.camY) / Math.max(1, cam.viewH))) : 0.0;
+      const yMaxUv = charBox ? Math.max(yMinUv + 0.05, Math.min(1, ((charBox.cy + charBox.h * 0.5) - cam.camY) / Math.max(1, cam.viewH))) : 1.0;
+      gl.uniform1i(holoComp.uTex, 0);
+      gl.uniform2f(holoComp.uYRange, yMinUv, yMaxUv);
+      gl.uniform3f(holoComp.uColor, col[0], col[1], col[2]);
+      gl.uniform1f(holoComp.uMix, Math.max(0, Math.min(1, mixAmt)));
+      gl.uniform1f(holoComp.uGlow, Math.max(0, Math.min(1.4, effGlow)));
+      gl.uniform1f(holoComp.uAlpha, Math.max(0, Math.min(1, alphaAmt)));
+      gl.bindBuffer(gl.ARRAY_BUFFER, holoComp.vbo);
+      gl.enableVertexAttribArray(holoComp.aPos);
+      gl.vertexAttribPointer(holoComp.aPos, 2, gl.FLOAT, false, 0, 0);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.disableVertexAttribArray(holoComp.aPos);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.useProgram(null);
+
+      if (charBox && !(opts && opts.skipFrontTri)) {
+        drawHoloTriangles(charBox, activeMvp, col, effGlow, alphaAmt, userGlow, 1);
+      }
+    }
+
+    function applyCloseCursorFollow(dt) {
+      if (!closeSkeleton || !tmpVec || (closeMode !== "active" && closeMode !== "mat")) return;
+      const cCfg = getDevCfg().closeup;
+      const eyeStr = Math.max(0, Math.min(1.5, Number(cCfg.eyeStrength ?? 0.85)));
+      const patStr = Math.max(0, Math.min(1.5, Number(cCfg.patStrength ?? 0.85)));
+
+      // Strict separation: Look -> Touch_Eye only; Pat -> Touch_Point only
+      const eyeTx = looking ? pointerNormX * eyeStr : 0;
+      const eyeTy = looking ? pointerNormY * eyeStr : 0;
+      const patTx = patting ? pointerNormX * patStr : 0;
+      const patTy = patting ? pointerNormY * patStr : 0;
+      const kEye = dt > 0 ? Math.min(1, dt * (looking ? 12 : 8)) : 1;
+      const kPat = dt > 0 ? Math.min(1, dt * (patting ? 12 : 8)) : 1;
+      eyeLerpX += (eyeTx - eyeLerpX) * kEye;
+      eyeLerpY += (eyeTy - eyeLerpY) * kEye;
+      patLerpX += (patTx - patLerpX) * kPat;
+      patLerpY += (patTy - patLerpY) * kPat;
+
+      const unit = (closeBounds.h || 2000) * 0.01;
+      const applyBoneWorldOffset = (bone, lx, ly, multX, multY, capX, capY) => {
+        if (!bone || !bone.parent) return;
+        if (Math.abs(lx) < 0.0005 && Math.abs(ly) < 0.0005) return;
+        const dxW = Math.max(-capX, Math.min(capX, lx * unit * multX));
+        const dyW = Math.max(-capY, Math.min(capY, ly * unit * multY));
+        tmpVec.set(bone.worldX + dxW, bone.worldY + dyW);
+        bone.parent.worldToLocal(tmpVec);
+        bone.x = tmpVec.x;
+        bone.y = tmpVec.y;
+      };
+      applyBoneWorldOffset(touchEyeBone, eyeLerpX, eyeLerpY, 1.1, 0.8, unit * 1.4, unit * 1.0);
+      applyBoneWorldOffset(touchPointBone, patLerpX, patLerpY, 0.9, 0.65, unit * 1.2, unit * 0.85);
+    }
+
+    function updateHologramState(now) {
+      const totalMs = Math.max(400, Number(getDevCfg().stage.holoDurationMs) || 1000);
+      const dematMs = Math.max(120, totalMs * 0.28);
+      const matMs = Math.max(180, totalMs * 0.42);
+      const b = el("speechBubble");
+
+      if (closeMode === "demat") {
+        const p = Math.min(1, (now - holoPhaseStart) / dematMs);
+        seatedHoloMix = Math.min(1, p * 2.4);
+        seatedHoloGlow = Math.sin(Math.min(1, p) * Math.PI);
+        seatedAlpha = p < 0.42 ? 1.0 : Math.max(0, 1 - (p - 0.42) / 0.58);
+        if (b) b.style.opacity = String(Math.max(0, 1 - p * 1.8));
+      } else if (closeMode === "mat") {
+        const p = Math.min(1, (now - holoPhaseStart) / matMs);
+        const holdFrac = 0.52;
+        if (p < holdFrac) {
+          const hp = p / holdFrac;
+          closeAlpha = Math.min(1, hp * 2.2);
+          holoMix = 1.0;
+          holoGlowAmt = 0.45 + 0.55 * Math.sin(Math.min(1, hp) * Math.PI * 0.85);
+          if (b) b.style.opacity = "0";
+        } else {
+          const dp = (p - holdFrac) / (1 - holdFrac);
+          const ease = 1 - Math.pow(1 - dp, 2);
+          closeAlpha = 1.0;
+          holoMix = Math.max(0, 1 - ease);
+          holoGlowAmt = Math.max(0, 1 - ease);
+          if (b) b.style.opacity = String(ease);
+        }
+        if (p >= 1) {
+          closeMode = "active";
+          closeAlpha = 1;
+          holoMix = 0;
+          holoGlowAmt = 0;
+          if (b) b.style.opacity = "";
+          updateStageHint();
+          onStateChanged();
+        }
+      }
+    }
+
+    function renderFrame(dt) {
+      if (!gl || !skeleton || !animState) return;
+      const dim = resizeCanvas();
+      if (!dim) return;
+      const now = performance.now();
+      holoClock += dt;
+      const animDt = dt * Math.max(0.1, Number(getDevCfg().stage.timeScale || 1.0));
+
+      const roomCam = projectClassroom(dim.cw, dim.ch, dt);
+      animState.update(animDt);
+      animState.apply(skeleton);
+      skeleton.update(animDt);
+      skeleton.updateWorldTransform(window.spine.Physics.update);
+
+      if (closeMode === "demat" || closeMode === "mat") {
+        updateHologramState(now);
+      } else if (closeMode === "exiting") {
+        closeAlpha = Math.max(0, closeAlpha - (dt > 0 ? dt * 3.8 : 1));
+        if (closeAlpha <= 0) {
+          closeMode = "idle";
+          closeScreenRect = null;
+          seatedHoloMix = 0;
+          seatedHoloGlow = 0;
+          seatedAlpha = 1;
+          updateStageHint();
+          updateHitboxOverlay();
+          scheduleClassroomIdleVoices();
+          onStateChanged();
+        }
+      }
+
+      if (state.theme === "plana") gl.clearColor(0.035, 0.059, 0.106, 1);
+      else gl.clearColor(0.831, 0.918, 1.0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      const hideSeated = bgSlotNames.size > 0 && (
+        closeMode === "demat" || closeMode === "mat" || closeMode === "active" || seatedAlpha <= 0.01
+      );
+      if (hideSeated) {
+        // Preserve exact Spine drawOrder so foreground desks/pot stay IN FRONT of characters during demat
+        const saved = skeleton.slots.map((s) => s.color.a);
+        const drawOrd = skeleton.drawOrder || skeleton.slots;
+        const isDemat = closeMode === "demat" && seatedAlpha > 0.01;
+        if (isDemat) {
+          // Exact Spine drawOrder run-splitting: preserves interleaved occlusion (desks between legs & arms, walls in front of peeking Arona, etc.)
+          const isNighttimeAronaSlot = (nm) => {
+            if (!nm) return false;
+            if (nm.startsWith("G_01_") || nm.startsWith("E_00_")) return true;
+            if (nm.startsWith("F_01")) {
+              if (nm.startsWith("F_01_00_") || nm === "F_01_L_Hand" || nm === "F_01B_L_Hand" || nm === "F_01_Light_00") return false;
+              return true;
+            }
+            if (nm.startsWith("F_00")) {
+              if (nm === "F_00_0_LIGHT_01") return true;
+              if (nm.startsWith("F_00_0_") || nm === "F_00Hand") return false;
+              return true;
+            }
+            return false;
+          };
+          const compCol = (companionSlotNames.size > 0 && companionProfile && companionProfile.holoColor) ? companionProfile.holoColor : null;
+          const altCol = compCol || (state.theme === "plana" ? SHITTIM_THEMES.arona.holoColor : null);
+          const slotIdxMap = new Map();
+          for (let i = 0; i < skeleton.slots.length; i++) slotIdxMap.set(skeleton.slots[i], i);
+
+          const slotGroup = new Uint8Array(skeleton.slots.length);
+          let hasGroup2 = false;
+          for (let i = 0; i < skeleton.slots.length; i++) {
+            const nm = skeleton.slots[i].data.name;
+            if (bgSlotNames.has(nm)) {
+              slotGroup[i] = 0;
+            } else if (compCol && companionSlotNames.has(nm)) {
+              slotGroup[i] = 2;
+              if (saved[i] > 0.01 && skeleton.slots[i].getAttachment()) hasGroup2 = true;
+            } else if (!compCol && state.theme === "plana" && isNighttimeAronaSlot(nm)) {
+              slotGroup[i] = 2;
+              if (saved[i] > 0.01 && skeleton.slots[i].getAttachment()) hasGroup2 = true;
+            } else {
+              slotGroup[i] = 1;
+            }
+          }
+
+          // Compute unified bounding boxes per character group so vertical gradient & triangles span the full character seamlessly
+          const computeGroupBox = (grp) => {
+            for (let i = 0; i < skeleton.slots.length; i++) {
+              skeleton.slots[i].color.a = slotGroup[i] === grp ? saved[i] : 0;
+            }
+            return extractCharBounds(skeleton);
+          };
+          const box1 = computeGroupBox(1);
+          const box2 = hasGroup2 ? computeGroupBox(2) : null;
+
+          // Group contiguous visible slots in exact Spine drawOrder
+          const runs = [];
+          const firstRun = { 1: -1, 2: -1 };
+          const lastRun = { 1: -1, 2: -1 };
+          for (let oi = 0; oi < drawOrd.length; oi++) {
+            const sl = drawOrd[oi];
+            const idx = slotIdxMap.get(sl);
+            if (idx === undefined || saved[idx] <= 0.01 || !sl.getAttachment()) continue;
+            const grp = slotGroup[idx];
+            if (!runs.length || runs[runs.length - 1].group !== grp) {
+              runs.push({ group: grp, indices: [idx] });
+            } else {
+              runs[runs.length - 1].indices.push(idx);
+            }
+            const rIdx = runs.length - 1;
+            if (grp === 1 || grp === 2) {
+              if (firstRun[grp] < 0) firstRun[grp] = rIdx;
+              lastRun[grp] = rIdx;
+            }
+          }
+
+          for (let rIdx = 0; rIdx < runs.length; rIdx++) {
+            const run = runs[rIdx];
+            for (let i = 0; i < skeleton.slots.length; i++) skeleton.slots[i].color.a = 0;
+            for (const idx of run.indices) skeleton.slots[idx].color.a = saved[idx];
+            if (run.group === 0) {
+              drawSkeletonWithHolo(skeleton, isPma, roomCam, 0, 0, 1);
+            } else if (run.group === 1) {
+              drawSkeletonWithHolo(skeleton, isPma, roomCam, seatedHoloMix, seatedHoloGlow, seatedAlpha, null, {
+                charBox: box1,
+                skipBackTri: rIdx !== firstRun[1],
+                skipFrontTri: rIdx !== lastRun[1],
+              });
+            } else {
+              drawSkeletonWithHolo(skeleton, isPma, roomCam, seatedHoloMix, seatedHoloGlow, seatedAlpha, altCol, {
+                charBox: box2,
+                skipBackTri: rIdx !== firstRun[2],
+                skipFrontTri: rIdx !== lastRun[2],
+              });
+            }
+          }
+        } else {
+          for (let i = 0; i < skeleton.slots.length; i++) {
+            if (!bgSlotNames.has(skeleton.slots[i].data.name)) skeleton.slots[i].color.a = 0;
+          }
+          drawSkeletonWithHolo(skeleton, isPma, roomCam, 0, 0, 1);
+        }
+        for (let i = 0; i < skeleton.slots.length; i++) skeleton.slots[i].color.a = saved[i];
+      } else {
+        drawSkeletonWithHolo(skeleton, isPma, roomCam, 0, 0, 1);
+      }
+
+      if (closeSkeleton && closeAnimState && closeAlpha > 0.01) {
+        const sprCam = projectCloseUp(dim.cw, dim.ch);
+        if (touchEyeBone) { touchEyeBone.x = touchEyeBone.data.x; touchEyeBone.y = touchEyeBone.data.y; }
+        if (touchPointBone) { touchPointBone.x = touchPointBone.data.x; touchPointBone.y = touchPointBone.data.y; }
+        closeAnimState.update(animDt);
+        closeAnimState.apply(closeSkeleton);
+        let savedMouth = null;
+        if (lipSyncData && lipSyncData.allMouthSlots.length) {
+          savedMouth = lipSyncData.allMouthSlots.map((idx) => {
+            const sl = closeSkeleton.slots[idx];
+            return { idx, att: sl ? sl.getAttachment() : null, a: sl ? sl.color.a : 1 };
+          });
+        }
+        const lipCrossFade = applyCloseLipSync(dt);
+        closeSkeleton.update(animDt);
+        closeSkeleton.updateWorldTransform(window.spine.Physics.update);
+        applyCloseCursorFollow(dt);
+        closeSkeleton.updateWorldTransform(window.spine.Physics.update);
+        closeSkeleton.color.a = closeAlpha;
+        drawSkeletonWithHolo(closeSkeleton, closeIsPma, sprCam, holoMix, holoGlowAmt, closeAlpha);
+        if (lipCrossFade && holoMix < 0.05) {
+          drawLipCrossFadeOverlay(lipCrossFade, sprCam);
+        }
+        if (savedMouth) {
+          for (const m of savedMouth) {
+            const sl = closeSkeleton.slots[m.idx];
+            if (sl) {
+              sl.setAttachment(m.att);
+              sl.color.a = m.a;
+            }
+          }
+        }
+      }
+    }
+
+)HTML";
+
+  html += R"HTML(    let lipSyncData = null;
+    let lipFast = 0;
+    let lipSlow = 0;
+    let lipOpen = 0;
+    let lipMorph = 0;
+    let lipActiveBlend = 0;
+
+    function initCloseUpLipSync(skel, themeName) {
+      lipSyncData = null;
+      lipFast = 0;
+      lipSlow = 0;
+      lipOpen = 0;
+      lipMorph = 0;
+      lipActiveBlend = 0;
+      if (!skel || !skel.data || !skel.data.defaultSkin) return;
+      const tCfg = SHITTIM_THEMES[themeName] || SHITTIM_THEMES.arona;
+      const wanted = Array.isArray(tCfg.lipMouths) ? tCfg.lipMouths : [];
+      if (!wanted.length) return;
+      const skin = skel.data.defaultSkin;
+      const allMouthSlots = [];
+      const byName = new Map();
+      for (let i = 0; i < skel.slots.length; i++) {
+        const slotName = skel.slots[i].data.name || "";
+        const atts = [];
+        skin.getAttachmentsForSlot(i, atts);
+        let isMouthSlot = /^(mouse|mouth)(_\d+)?$/i.test(slotName);
+        for (const entry of atts) {
+          if (!entry || !entry.attachment) continue;
+          const aName = entry.name || entry.attachment.name || "";
+          if (/^(mouse|mouth)_\d+$/i.test(aName)) {
+            isMouthSlot = true;
+            if (!byName.has(aName)) byName.set(aName, { slotIndex: i, attachment: entry.attachment });
+          }
+        }
+        if (isMouthSlot) allMouthSlots.push(i);
+      }
+      const shapes = wanted.map((n) => byName.get(n)).filter(Boolean);
+      if (shapes.length >= 2 && allMouthSlots.length) {
+        const mSlot = skel.slots[shapes[0].slotIndex];
+        const mBone = mSlot && mSlot.bone && /^(mouse|mouth)(_\d+)?$/i.test(mSlot.bone.data.name || "") ? mSlot.bone : null;
+        lipSyncData = { allMouthSlots, shapes, mouthBone: mBone };
+      }
+    }
+
+    function applyCloseLipSync(dt) {
+      if (!closeSkeleton || !lipSyncData || lipSyncData.shapes.length < 2) return null;
+      const step = Math.max(0.016, Math.min(0.1, dt || 0.033));
+      const active = ShittimVoice.isLipSyncActive();
+      const mBone = lipSyncData.mouthBone;
+      // Mouth_01 (worldRot ~91 deg) & Mouse_01 (worldRot ~76 deg): local X axis is UP/DOWN!
+      const baseScaleX = mBone ? mBone.data.scaleX : 1;
+
+      if (!active) {
+        lipFast = 0;
+        lipSlow = 0;
+        lipOpen = 0;
+        if (lipMorph > 0.001) {
+          lipMorph = Math.max(0, lipMorph - step / 0.165);
+        } else {
+          lipMorph = 0;
+          lipActiveBlend = Math.max(0, lipActiveBlend - step / 0.14);
+        }
+        if (lipActiveBlend <= 0.001 && lipMorph <= 0.001) {
+          lipActiveBlend = 0;
+          lipMorph = 0;
+          if (mBone) mBone.scaleX = baseScaleX;
+          return null;
+        }
+      } else {
+        lipActiveBlend = Math.min(1, lipActiveBlend + step / 0.08);
+        const raw = ShittimVoice.getLipLevel();
+        const fastRate = raw > lipFast ? Math.min(1, step * 22) : Math.min(1, step * 13);
+        lipFast += (raw - lipFast) * fastRate;
+        lipSlow += (raw - lipSlow) * Math.min(1, step * 4.0);
+
+        // Continuous syllable envelope (no abrupt binary jumps on open or close)
+        const thresh = Math.max(0.068, lipSlow * 0.72);
+        const targetOpen = Math.max(0, Math.min(1, (lipFast - thresh) / 0.19));
+        const openRate = targetOpen > lipOpen ? Math.min(1, step * 18) : Math.min(1, step * 11);
+        lipOpen += (targetOpen - lipOpen) * openRate;
+
+        const targetMorph = lipOpen <= 0.04 ? 0 : Math.pow(lipOpen, 0.85);
+        if (targetMorph > lipMorph) {
+          lipMorph = Math.min(targetMorph, lipMorph + step / 0.125);
+        } else {
+          lipMorph = Math.max(targetMorph, lipMorph - step / 0.165);
+        }
+      }
+
+      const closedShape = lipSyncData.shapes[0];
+      const openShape = lipSyncData.shapes[1];
+      const idleSlot = closeSkeleton.slots[closedShape.slotIndex];
+      const idleAtt = idleSlot ? idleSlot.getAttachment() : null;
+
+      for (const sIdx of lipSyncData.allMouthSlots) {
+        if (closeSkeleton.slots[sIdx]) closeSkeleton.slots[sIdx].setAttachment(null);
+      }
+
+      // Smooth handoff between Idle_01 resting mouth and speaking-closed mouth
+      if (lipMorph <= 0.01) {
+        if (mBone) mBone.scaleX = baseScaleX;
+        const s0 = closeSkeleton.slots[closedShape.slotIndex];
+        if (!s0) return null;
+        const b = lipActiveBlend * lipActiveBlend * (3 - 2 * lipActiveBlend);
+        if (b >= 0.99 || !idleAtt || idleAtt === closedShape.attachment) {
+          s0.setAttachment(closedShape.attachment);
+          s0.color.a = 1;
+          return null;
+        }
+        s0.setAttachment(closedShape.attachment);
+        s0.color.a = b;
+        return {
+          prev: { slotIndex: closedShape.slotIndex, attachment: idleAtt },
+          curr: closedShape,
+          prevAlpha: 1 - b,
+          prevScaleX: baseScaleX,
+          currScaleX: baseScaleX,
+        };
+      }
+
+      // Zone A (0.01..0.34): Closed line <-> thin vertical slit / half-open cross-fade
+      if (lipMorph < 0.34) {
+        const u = lipMorph / 0.34;
+        const t = u * u * (3 - 2 * u);
+        const openScaleX = baseScaleX * (0.22 + 0.30 * t);
+        if (mBone) mBone.scaleX = openScaleX;
+        const sOpen = closeSkeleton.slots[openShape.slotIndex];
+        if (!sOpen) return null;
+        sOpen.setAttachment(openShape.attachment);
+        sOpen.color.a = t;
+        return {
+          prev: closedShape,
+          curr: openShape,
+          prevAlpha: 1 - t,
+          prevScaleX: baseScaleX,
+          currScaleX: openScaleX,
+        };
+      }
+
+      // Zone B (0.34..1.00): Half-open vertical aperture -> full open (up & down)
+      const u2 = Math.min(1, (lipMorph - 0.34) / 0.66);
+      const t2 = u2 * u2 * (3 - 2 * u2);
+      if (mBone) mBone.scaleX = baseScaleX * (0.52 + 0.48 * t2);
+      const s1 = closeSkeleton.slots[openShape.slotIndex];
+      if (s1) { s1.setAttachment(openShape.attachment); s1.color.a = 1; }
+      return null;
+    }
+
+    function drawLipCrossFadeOverlay(cf, sprCam) {
+      if (!closeSkeleton || !cf || !cf.prev || cf.prevAlpha <= 0.03) return;
+      const slots = closeSkeleton.slots;
+      const savedA = new Array(slots.length);
+      for (let i = 0; i < slots.length; i++) {
+        savedA[i] = slots[i].color.a;
+        slots[i].color.a = 0;
+      }
+      const mBone = lipSyncData ? lipSyncData.mouthBone : null;
+      const prevSlot = slots[cf.prev.slotIndex];
+      const currSlot = slots[cf.curr.slotIndex];
+      if (prevSlot) {
+        if (mBone && typeof cf.prevScaleX === "number") {
+          mBone.scaleX = cf.prevScaleX;
+          closeSkeleton.updateWorldTransform(window.spine.Physics.pose);
+        }
+        prevSlot.setAttachment(cf.prev.attachment);
+        prevSlot.color.a = cf.prevAlpha;
+        drawSkeletonWithHolo(closeSkeleton, closeIsPma, sprCam, 0, 0, closeAlpha);
+      }
+      for (let i = 0; i < slots.length; i++) slots[i].color.a = savedA[i];
+      if (prevSlot && prevSlot !== currSlot) prevSlot.setAttachment(null);
+      if (currSlot) currSlot.setAttachment(cf.curr.attachment);
+      if (mBone && typeof cf.currScaleX === "number") {
+        mBone.scaleX = cf.currScaleX;
+        closeSkeleton.updateWorldTransform(window.spine.Physics.pose);
+      }
+    }
+
+)HTML";
+
+  html += R"HTML(    function tick(now) {
+      rafId = 0;
+      if (!shouldRun()) return;
+      rafId = requestAnimationFrame(tick);
+      const frameMs = 1000 / Math.max(15, Math.min(60, getDevCfg().stage.targetFps || 30));
+      if (lastDraw && (now - lastDraw) < frameMs) return;
+
+      const dt = Math.min(Math.max((now - lastStep) / 1000, 0), 0.1);
+      lastStep = now;
+      lastDraw = now;
+      renderFrame(dt);
+    }
+
+    function destroy() {
+      loadToken++;
+      disposeCloseUp();
+      stopLoop();
+      ready = false;
+      studioPaused = false;
+      backdrop.classList.remove("live-active");
+      try { if (assetManager) assetManager.dispose(); } catch (_) {}
+      try { if (shader) shader.dispose(); } catch (_) {}
+      try { if (batcher) batcher.dispose(); } catch (_) {}
+      if (gl) {
+        try { if (holoFbo) { gl.deleteFramebuffer(holoFbo.fbo); gl.deleteTexture(holoFbo.tex); } } catch (_) {}
+        try {
+          const ext = gl.getExtension("WEBGL_lose_context");
+          if (ext) ext.loseContext();
+        } catch (_) {}
+      }
+      if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      canvas = null;
+      gl = null;
+      shader = null;
+      holoComp = null;
+      holoFbo = null;
+      holoTri = null;
+      batcher = null;
+      renderer = null;
+      assetManager = null;
+      mvp = null;
+      closeMvp = null;
+      tmpVec = null;
+      skeleton = null;
+      animState = null;
+      updateLiveStatus("");
+      onStateChanged();
+    }
+
+    function initGl() {
+      if (gl && canvas) return true;
+      canvas = document.createElement("canvas");
+      canvas.id = "spineCanvas";
+      spineHost.innerHTML = "";
+      spineHost.appendChild(canvas);
+
+      const cfg = {
+        alpha: false,
+        depth: false,
+        stencil: false,
+        antialias: false,
+        premultipliedAlpha: false,
+        preserveDrawingBuffer: false,
+        powerPreference: state.gpuPreference === "dgpu" ? "high-performance" : "low-power",
+      };
+      gl = canvas.getContext("webgl2", cfg) || canvas.getContext("webgl", cfg);
+      if (!gl) return false;
+
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      if (window.spine.GLTexture) window.spine.GLTexture.DISABLE_UNPACK_PREMULTIPLIED_ALPHA_WEBGL = true;
+      shader = window.spine.Shader.newTwoColoredTextured(gl);
+      try { holoComp = createHoloCompPipeline(); } catch (_) { holoComp = null; }
+      try { holoTri = createHoloTriPipeline(); } catch (_) { holoTri = null; }
+      holoFbo = null;
+      batcher = new window.spine.PolygonBatcher(gl);
+      renderer = new window.spine.SkeletonRenderer(gl);
+      mvp = new window.spine.Matrix4();
+      closeMvp = new window.spine.Matrix4();
+      tmpVec = new window.spine.Vector2();
+      return true;
+    }
+
+    function pickIdleForTheme(themeName, skelData) {
+      const wanted = getDevCfg(themeName).stage.idle;
+      if (wanted && wanted !== "random" && skelData.findAnimation(wanted)) {
+        lastIdleByTheme[themeName] = wanted;
+        return wanted;
+      }
+      const cfg = SHITTIM_THEMES[themeName] || SHITTIM_THEMES.arona;
+      const available = cfg.idles.filter((n) => Boolean(skelData.findAnimation(n)));
+      if (!available.length) {
+        const fallback = skelData.animations.find((a) => /^Idle_\d+$/i.test(a.name))
+          || skelData.animations.find((a) => !/^Dummy$/i.test(a.name) && !/^Idle_background/i.test(a.name))
+          || skelData.animations[0];
+        return fallback ? fallback.name : null;
+      }
+      const prev = lastIdleByTheme[themeName];
+      const pool = (available.length > 1 && prev) ? available.filter((n) => n !== prev) : available;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      lastIdleByTheme[themeName] = chosen;
+      return chosen;
+    }
+
+    function resolveTouchAnims(skelData, idle) {
+      touchAAnim = idle
+        ? (skelData.findAnimation(idle + "_Touch_A")
+            ? (idle + "_Touch_A")
+            : (idle === "Idle_04" && skelData.findAnimation("Idle_04_Touch_Add") ? "Idle_04_Touch_Add" : null))
+        : null;
+      touchMAnim = (idle && skelData.findAnimation(idle + "_Touch_M")) ? (idle + "_Touch_M") : null;
+    }
+
+    function computeCharFocus(sp, skelData, chosenIdle) {
+      try {
+        const probe = new sp.Skeleton(skelData);
+        const probeSt = new sp.AnimationState(new sp.AnimationStateData(skelData));
+        const bgNames = new Set();
+        probe.setToSetupPose();
+        if (skelData.findAnimation("Idle_background_00")) {
+          probeSt.setAnimation(0, "Idle_background_00", true);
+          probeSt.update(0.1);
+          probeSt.apply(probe);
+          for (const s of probe.slots) {
+            if (s.getAttachment() && s.color.a > 0.01) bgNames.add(s.data.name);
+          }
+        }
+        bgSlotNames = bgNames;
+        probe.setToSetupPose();
+        probeSt.clearTracks();
+        if (skelData.findAnimation("Idle_background_00")) probeSt.setAnimation(0, "Idle_background_00", true);
+        if (chosenIdle && skelData.findAnimation(chosenIdle)) probeSt.setAnimation(1, chosenIdle, true);
+        probeSt.update(0.1);
+        probeSt.apply(probe);
+        probe.updateWorldTransform(sp.Physics.reset);
+        let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, hits = 0;
+        for (const s of probe.slots) {
+          if (s.getAttachment() && s.color.a > 0.01 && !bgNames.has(s.data.name)) {
+            minX = Math.min(minX, s.bone.worldX);
+            maxX = Math.max(maxX, s.bone.worldX);
+            minY = Math.min(minY, s.bone.worldY);
+            maxY = Math.max(maxY, s.bone.worldY);
+            hits++;
+          }
+        }
+        if (hits > 0) return { x: (minX + maxX) * 0.5, y: (minY + maxY) * 0.5 };
+      } catch (_) {}
+      return { x: -580, y: 420 };
+    }
+
+    async function loadTheme(themeName) {
+      const token = ++loadToken;
+      disposeCloseUp();
+      ready = false;
+      studioPaused = false;
+      stopLoop();
+      updateLiveStatus("Loading...");
+
+      try {
+        const sp = await ensureRuntime();
+        if (token !== loadToken || !state.liveEnabled) return;
+        if (!initGl()) throw new Error("WebGL unavailable");
+
+        if (assetManager) {
+          try { assetManager.dispose(); } catch (_) {}
+        }
+        assetManager = new sp.AssetManager(gl);
+
+        const themeCfg = SHITTIM_THEMES[themeName] || SHITTIM_THEMES.arona;
+        const skelUrl = SHITTIM_BASE + themeCfg.workpage + ".skel";
+        const atlasUrl = SHITTIM_BASE + themeCfg.workpage + ".atlas";
+
+        assetManager.loadBinary(skelUrl);
+        assetManager.loadTextureAtlas(atlasUrl);
+        await assetManager.loadAll();
+
+        if (token !== loadToken || !state.liveEnabled || !gl) return;
+
+        const atlas = assetManager.get(atlasUrl);
+        const skelBytes = assetManager.get(skelUrl);
+        if (!atlas || !skelBytes) throw new Error("Missing classroom data");
+
+        isPma = Boolean(atlas.pages && atlas.pages.some((p) => p.pma));
+        const loader = new sp.AtlasAttachmentLoader(atlas);
+        const binary = new sp.SkeletonBinary(loader);
+        const skelData = binary.readSkeletonData(skelBytes);
+
+        skeleton = new sp.Skeleton(skelData);
+        const stateData = new sp.AnimationStateData(skelData);
+        stateData.defaultMix = 0.2;
+        animState = new sp.AnimationState(stateData);
+        animState.addListener({ complete: onClassroomIdleLoopComplete });
+
+        const bgAnim = skelData.findAnimation("Idle_background_00") ? "Idle_background_00" : null;
+        idleAnim = pickIdleForTheme(themeName, skelData);
+        resolveTouchAnims(skelData, idleAnim);
+
+        skeleton.setToSetupPose();
+        if (bgAnim) animState.setAnimation(0, bgAnim, true);
+        if (idleAnim && skelData.findAnimation(idleAnim)) animState.setAnimation(1, idleAnim, true);
+        rollCompanionIdle(themeName, skelData);
+        animState.apply(skeleton);
+        skeleton.updateWorldTransform(sp.Physics.reset);
+
+        bounds = CLASSROOM_STAGE_BOUNDS;
+        charFocus = computeCharFocus(sp, skelData, idleAnim);
+        camAnchorX = getStageCenterNorm();
+
+        ready = true;
+        backdrop.classList.add("live-active");
+        updateStageHint();
+        renderFrame(0);
+        syncLoop();
+        scheduleClassroomIdleVoices();
+        onStateChanged();
+      } catch (err) {
+        if (token !== loadToken) return;
+        destroy();
+        state.liveEnabled = false;
+        updateLiveToggleUi();
+        const reason = err && err.message ? err.message : (typeof err === "object" ? JSON.stringify(err) : String(err || "unknown"));
+        showToast("Live classroom fallback: " + reason, "info");
+      }
+    }
+
+)HTML";
+
+  html += R"HTML(    async function ensureCloseUpLoaded(themeName) {
+      if (closeSkeleton && closeThemeLoaded === themeName) return true;
+      if (closeFailed) return false;
+      if (closeLoadPromise) return closeLoadPromise;
+
+      const token = ++closeToken;
+      const myLoadToken = loadToken;
+      const cfg = SHITTIM_THEMES[themeName] || SHITTIM_THEMES.arona;
+
+      closeLoadPromise = (async () => {
+        try {
+          const sp = await ensureRuntime();
+          if (token !== closeToken || myLoadToken !== loadToken || !state.liveEnabled || !gl) return false;
+          if (closeAssetManager) {
+            try { closeAssetManager.dispose(); } catch (_) {}
+          }
+          closeAssetManager = new sp.AssetManager(gl);
+          const skelUrl = SHITTIM_BASE + cfg.closeup + ".skel";
+          const atlasUrl = SHITTIM_BASE + cfg.closeup + ".atlas";
+          closeAssetManager.loadBinary(skelUrl);
+          closeAssetManager.loadTextureAtlas(atlasUrl);
+          await closeAssetManager.loadAll();
+
+          if (token !== closeToken || myLoadToken !== loadToken || !state.liveEnabled || !gl) return false;
+          const atlas = closeAssetManager.get(atlasUrl);
+          const skelBytes = closeAssetManager.get(skelUrl);
+          if (!atlas || !skelBytes) throw new Error("Missing close-up data");
+
+          closeIsPma = Boolean(atlas.pages && atlas.pages.some((p) => p.pma));
+          const skelData = new sp.SkeletonBinary(new sp.AtlasAttachmentLoader(atlas)).readSkeletonData(skelBytes);
+          closeSkeleton = new sp.Skeleton(skelData);
+          const stData = new sp.AnimationStateData(skelData);
+          stData.defaultMix = 0.16;
+          closeAnimState = new sp.AnimationState(stData);
+
+          closeSkeleton.setToSetupPose();
+          if (skelData.findAnimation("Idle_01")) closeAnimState.setAnimation(0, "Idle_01", true);
+          closeAnimState.apply(closeSkeleton);
+          closeSkeleton.updateWorldTransform(sp.Physics.reset);
+
+          const off = new sp.Vector2();
+          const sz = new sp.Vector2();
+          closeSkeleton.getBounds(off, sz, []);
+          if (sz.x > 100 && sz.y > 100) {
+            closeBounds = { x: off.x, y: off.y, w: sz.x, h: sz.y };
+          }
+          touchEyeBone = closeSkeleton.findBone("Touch_Eye") || null;
+          touchPointBone = closeSkeleton.findBone("Touch_Point") || null;
+          initCloseUpLipSync(closeSkeleton, themeName);
+          closeThemeLoaded = themeName;
+          return true;
+        } catch (_) {
+          closeFailed = true;
+          return false;
+        } finally {
+          closeLoadPromise = null;
+        }
+      })();
+      return closeLoadPromise;
+    }
+
+    function playGuarded(st, data, track, name, loop) {
+      if (st && data && name && data.findAnimation(name)) {
+        st.setAnimation(track, name, loop);
+        return true;
+      }
+      return false;
+    }
+
+    function playClassroomTouch() {
+      if (!ready || !animState || !skeleton) return;
+      const data = skeleton.data;
+      if (touchAAnim && data.findAnimation(touchAAnim)) {
+        animState.setAnimation(2, touchAAnim, false);
+        animState.addEmptyAnimation(2, 0.25, 0);
+      }
+      if (touchMAnim && data.findAnimation(touchMAnim)) {
+        animState.setAnimation(3, touchMAnim, false);
+        animState.addEmptyAnimation(3, 0.25, 0);
+      }
+      if (companionIdleAnim) {
+        const cA = companionIdleAnim + "_Touch_A";
+        const cM = companionIdleAnim + "_Touch_M";
+        if (data.findAnimation(cA)) { animState.setAnimation(5, cA, false); animState.addEmptyAnimation(5, 0.25, 0); }
+        if (data.findAnimation(cM)) { animState.setAnimation(6, cM, false); animState.addEmptyAnimation(6, 0.25, 0); }
+      }
+    }
+
+    // Blue Archive 3-beat hologram teleport: React -> Dematerialize seated -> Materialize _spr
+    async function enterCloseUp() {
+      if (!ready || !animState || closeMode !== "idle") return;
+      const myLoadToken = loadToken;
+      const totalMs = Math.max(400, Number(getDevCfg().stage.holoDurationMs) || 1000);
+      const reactMs = Math.max(120, Math.round(totalMs * 0.30));
+      const dematMs = Math.max(120, Math.round(totalMs * 0.28));
+      const tCfg = SHITTIM_THEMES[state.theme] || SHITTIM_THEMES.arona;
+
+      // Beat 1: React (~300ms) with static classroom behind
+      clearIdleVoiceTimers();
+      closeMode = "react";
+      seatedHoloMix = 0;
+      seatedHoloGlow = 0;
+      seatedAlpha = 1;
+      playClassroomTouch();
+      const idleProf = tCfg.idleVoices && tCfg.idleVoices[idleAnim];
+      const activeComp = (companionProfile && companionIdleAnim === companionProfile.anim) ? companionProfile : null;
+      const exitPool = (activeComp && Array.isArray(activeComp.exitPool) && activeComp.exitPool.length)
+        ? activeComp.exitPool
+        : (idleProf && Array.isArray(idleProf.exitPool) && idleProf.exitPool.length ? idleProf.exitPool : null);
+      const exitVoice = exitPool ? pickIdleVoiceFrom(exitPool) : tCfg.sitExitVoice;
+      let exitDone = false;
+      let pendingWorkIn = null;
+      const buildWorkInGroups = (items) => {
+        const groups = [];
+        const byGroup = new Map();
+        for (const item of items) {
+          if (!item) continue;
+          const g = item.group ? String(item.group) : "";
+          const step = { voice: item.voice, voiceNext: item.voiceNext || "", expression: item.expression, text: item.text, lipSync: true };
+          if (g) {
+            if (!byGroup.has(g)) {
+              const arr = [];
+              byGroup.set(g, arr);
+              groups.push({ sequence: arr });
+            }
+            byGroup.get(g).push(step);
+          } else {
+            groups.push(step);
+          }
+        }
+        return groups;
+      };
+      const playWorkInNow = () => {
+        workInPending = false;
+        if (myLoadToken !== loadToken || !ready || !state.liveEnabled || (closeMode !== "mat" && closeMode !== "active")) return;
+        const devWorkIns = getDevCfg().workIns;
+        const pool = (Array.isArray(devWorkIns) && devWorkIns.length) ? buildWorkInGroups(devWorkIns) : tCfg.workInVoices;
+        if (pool && pool.length) {
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          playCloseUpVoiceEntry(pick, 3200);
+        }
+      };
+      const exitStarted = exitVoice ? ShittimVoice.play(exitVoice, () => {
+        exitDone = true;
+        if (pendingWorkIn) {
+          const fn = pendingWorkIn;
+          pendingWorkIn = null;
+          fn();
+        } else {
+          hideSpeech(350);
+        }
+      }) : false;
+      if (exitStarted) {
+        if (!setClassroomVoiceSpeech(exitVoice)) setSpeech(tCfg.reactLine || "Oh!");
+      } else {
+        exitDone = true;
+        hideSpeech(0);
+      }
+      const loadTask = ensureCloseUpLoaded(state.theme);
+
+      await new Promise((r) => { transitionTimer = setTimeout(r, reactMs); });
+      transitionTimer = 0;
+      if (myLoadToken !== loadToken || !ready || !state.liveEnabled || closeMode !== "react") return;
+
+      // Beat 2: Dematerialize seated character (~280ms)
+      closeMode = "demat";
+      holoPhaseStart = performance.now();
+      await new Promise((r) => { transitionTimer = setTimeout(r, dematMs); });
+      transitionTimer = 0;
+      const ok = await loadTask;
+
+      if (myLoadToken !== loadToken || !ready || !state.liveEnabled || closeMode !== "demat") return;
+      if (!ok || !closeSkeleton || !closeAnimState) {
+        closeMode = "idle";
+        seatedHoloMix = 0;
+        seatedHoloGlow = 0;
+        seatedAlpha = 1;
+        const b = el("speechBubble");
+        if (b) b.style.opacity = "";
+        setDefaultSpeech();
+        return;
+      }
+
+      // Hide seated character cleanly while keeping Idle_background_00 static behind
+      animState.clearTrack(2);
+      animState.clearTrack(3);
+      animState.clearTrack(4);
+      animState.clearTrack(5);
+      animState.clearTrack(6);
+      animState.setEmptyAnimation(1, 0.04);
+      seatedHoloMix = 0;
+      seatedHoloGlow = 0;
+      seatedAlpha = 0;
+
+      // Beat 3: Materialize _spr (~420ms) white-core + neon pink/cyan bloom -> full color
+      const cData = closeSkeleton.data;
+      closeAnimState.clearTracks();
+      closeSkeleton.setToSetupPose();
+      activeExpr = "";
+      playGuarded(closeAnimState, cData, 0, "Idle_01", true);
+
+      closeAlpha = 0.05;
+      holoMix = 1.0;
+      holoGlowAmt = 1.0;
+      closeMode = "mat";
+      holoPhaseStart = performance.now();
+      setDefaultSpeech();
+      if (exitDone) playWorkInNow();
+      else { workInPending = true; pendingWorkIn = playWorkInNow; }
+      updateStageHint();
+      onStateChanged();
+    }
+
+    function replayTransition() {
+      if (!ready || !animState) return;
+      clearCloseTimers();
+      closeSpeaking = false;
+      workInPending = false;
+      ShittimVoice.stop();
+      patting = false;
+      patPointerId = -1;
+      looking = false;
+      lookPointerId = -1;
+      closeAlpha = 0;
+      holoMix = 0;
+      holoGlowAmt = 0;
+      closeMode = "idle";
+      if (skeleton && idleAnim && skeleton.data.findAnimation(idleAnim)) {
+        animState.setAnimation(1, idleAnim, true);
+      }
+      enterCloseUp();
+    }
+
+    let voiceCueTimers = [];
+
+    function clearVoiceCues() {
+      for (const tid of voiceCueTimers) clearTimeout(tid);
+      voiceCueTimers = [];
+    }
+
+    function applyExpressionLayers(spec, mixOut = 0.25, fromTalk = true) {
+      if (!closeSkeleton || !closeAnimState || !spec) return false;
+      const d = closeSkeleton.data;
+      let applied = false;
+      if (spec.expression != null && spec.expression !== "") {
+        if (setExpression(spec.expression, mixOut, fromTalk)) applied = true;
+      }
+      if (spec.overlay && d.findAnimation(String(spec.overlay))) {
+        closeAnimState.setAnimation(4, String(spec.overlay), false);
+        const holdSec = Math.max(0.05, (Number(spec.overlayHoldMs) || 260) / 1000);
+        closeAnimState.addEmptyAnimation(4, 0.2, holdSec);
+        applied = true;
+      }
+      if (Array.isArray(spec.layers)) {
+        let nextTrack = 5;
+        for (const layer of spec.layers) {
+          if (!layer || !layer.anim || !d.findAnimation(String(layer.anim))) continue;
+          const tr = Number.isInteger(layer.track) ? layer.track : nextTrack++;
+          closeAnimState.setAnimation(tr, String(layer.anim), Boolean(layer.loop));
+          if (!layer.loop && layer.holdMs != null) {
+            closeAnimState.addEmptyAnimation(tr, Number(layer.mixOut) || 0.22, Math.max(0, Number(layer.holdMs) / 1000));
+          }
+          applied = true;
+        }
+      }
+      return applied;
+    }
+
+    let blinkClearTimer = 0;
+    let blinkOpenTimer = 0;
+
+    function clearBlinkTimer() {
+      if (blinkClearTimer) { clearTimeout(blinkClearTimer); blinkClearTimer = 0; }
+      if (blinkOpenTimer) { clearTimeout(blinkOpenTimer); blinkOpenTimer = 0; }
+    }
+
+    function setExpression(code, mixOut = 0.55, fromTalk = false) {
+      if (!closeSkeleton || !closeAnimState) return false;
+      const hadPendingBlink = Boolean(blinkClearTimer || blinkOpenTimer);
+      clearBlinkTimer();
+      if (hadPendingBlink && code) {
+        closeAnimState.setEmptyAnimation(4, 0.12);
+      }
+      if (!fromTalk) {
+        talkToken++;
+        clearVoiceCues();
+        if (talkResetTimer) { clearTimeout(talkResetTimer); talkResetTimer = 0; }
+      }
+      if (!code) {
+        const hadExpr = Boolean(activeExpr);
+        const blinkAnim = (fromTalk && hadExpr) ? closeSkeleton.data.findAnimation("Eye_Close_01") : null;
+        if (blinkAnim) {
+          const myTok = talkToken;
+          const rawDur = Number(blinkAnim.duration) || 0;
+          const blink = closeAnimState.setAnimation(4, "Eye_Close_01", false);
+          if (blink) {
+            blink.mixDuration = 0.08;
+            if (rawDur > 0.04) {
+              blink.timeScale = Math.min(1.0, Math.max(0.45, rawDur / 0.16));
+            }
+          }
+          closeAnimState.setEmptyAnimation(5, Math.max(0.28, mixOut * 0.85));
+          closeAnimState.setEmptyAnimation(6, Math.max(0.28, mixOut * 0.85));
+          blinkClearTimer = setTimeout(() => {
+            blinkClearTimer = 0;
+            if (myTok !== talkToken || !closeSkeleton || !closeAnimState) return;
+            closeAnimState.setEmptyAnimation(3, 0.06);
+          }, 110);
+          blinkOpenTimer = setTimeout(() => {
+            blinkOpenTimer = 0;
+            if (myTok !== talkToken || !closeSkeleton || !closeAnimState) return;
+            closeAnimState.setEmptyAnimation(4, 0.18);
+          }, 240);
+        } else {
+          closeAnimState.setEmptyAnimation(3, Math.max(0.25, mixOut));
+          closeAnimState.setEmptyAnimation(5, Math.max(0.25, mixOut * 0.85));
+          closeAnimState.setEmptyAnimation(6, Math.max(0.25, mixOut * 0.85));
+        }
+        activeExpr = "";
+        onStateChanged();
+        return true;
+      }
+      const animName = String(code);
+      if (closeSkeleton.data.findAnimation(animName)) {
+        const entry = closeAnimState.setAnimation(3, animName, false);
+        if (entry) entry.mixDuration = 0.28;
+        activeExpr = animName;
+        onStateChanged();
+        return true;
+      }
+      return false;
+    }
+
+    function updatePointerNorm(clientX, clientY) {
+      const cx = closeScreenRect ? (closeScreenRect.x0 + closeScreenRect.x1) * 0.5 : window.innerWidth * getStageCenterNorm();
+      const cy = closeScreenRect ? (closeScreenRect.y0 + (closeScreenRect.y1 - closeScreenRect.y0) * 0.34) : window.innerHeight * 0.38;
+      pointerNormX = Math.max(-1, Math.min(1, (clientX - cx) / Math.max(160, window.innerWidth * 0.22)));
+      pointerNormY = Math.max(-1, Math.min(1, (cy - clientY) / Math.max(140, window.innerHeight * 0.28)));
+    }
+
+    // Pat & Look strictly stay on tracks 1-2 + bone tracking (never touch track 3 expression)
+)HTML";
+
+  html += R"HTML(    function startPat() {
+      if (!closeSkeleton || !closeAnimState || patting || closeSpeaking || workInPending) return;
+      patting = true;
+      const cData = closeSkeleton.data;
+      playGuarded(closeAnimState, cData, 1, "Pat_01_A", true);
+      playGuarded(closeAnimState, cData, 2, "Pat_01_M", true);
+    }
+
+    function endPat() {
+      if (!patting) return;
+      patting = false;
+      patPointerId = -1;
+      if (!closeSkeleton || !closeAnimState) return;
+      const cData = closeSkeleton.data;
+      if (playGuarded(closeAnimState, cData, 1, "PatEnd_01_A", false)) {
+        closeAnimState.addEmptyAnimation(1, 0.25, 0);
+      } else {
+        closeAnimState.setEmptyAnimation(1, 0.2);
+      }
+      if (playGuarded(closeAnimState, cData, 2, "PatEnd_01_M", false)) {
+        closeAnimState.addEmptyAnimation(2, 0.25, 0);
+      } else {
+        closeAnimState.setEmptyAnimation(2, 0.2);
+      }
+    }
+
+    function startLook(pid) {
+      clearPendingHold();
+      if (!closeSkeleton || !closeAnimState || looking || closeSpeaking || workInPending) return;
+      looking = true;
+      lookPointerId = pid;
+      const cData = closeSkeleton.data;
+      playGuarded(closeAnimState, cData, 1, "Look_01_A", false);
+      playGuarded(closeAnimState, cData, 2, "Look_01_M", false);
+    }
+
+    function endLook() {
+      if (!looking) return;
+      looking = false;
+      lookPointerId = -1;
+      if (!closeSkeleton || !closeAnimState) return;
+      const cData = closeSkeleton.data;
+      if (playGuarded(closeAnimState, cData, 1, "LookEnd_01_A", false)) {
+        closeAnimState.addEmptyAnimation(1, 0.25, 0);
+      } else {
+        closeAnimState.setEmptyAnimation(1, 0.2);
+      }
+      if (playGuarded(closeAnimState, cData, 2, "LookEnd_01_M", false)) {
+        closeAnimState.addEmptyAnimation(2, 0.25, 0);
+      } else {
+        closeAnimState.setEmptyAnimation(2, 0.2);
+      }
+    }
+
+    function playCloseUpVoiceEntry(rawEntry, fallbackResetMs = 2500) {
+      const entry = typeof rawEntry === "string" ? { voice: rawEntry, lipSync: true } : rawEntry;
+      if (!entry) return;
+      const steps = Array.isArray(entry.sequence) && entry.sequence.length
+        ? entry.sequence.map((s) => (typeof s === "string" ? { voice: s, lipSync: true } : s)).filter(Boolean)
+        : entry.voiceNext
+          ? [entry, { voice: entry.voiceNext, lipSync: entry.lipSync !== false }]
+          : [entry];
+      if (!steps.length) return;
+      const myTalkToken = ++talkToken;
+      clearPendingHold();
+      clearVoiceCues();
+      if (talkResetTimer) { clearTimeout(talkResetTimer); talkResetTimer = 0; }
+      closeSpeaking = true;
+      const resetWhenDone = () => {
+        if (myTalkToken !== talkToken) return;
+        closeSpeaking = false;
+        clearVoiceCues();
+        hideSpeech(420);
+        if (talkResetTimer) { clearTimeout(talkResetTimer); talkResetTimer = 0; }
+        talkResetTimer = setTimeout(() => {
+          talkResetTimer = 0;
+          if (myTalkToken !== talkToken) return;
+          if (closeSkeleton && closeAnimState) setExpression("", 0.55, true);
+        }, 260);
+      };
+
+      const playStep = (idx) => {
+        if (myTalkToken !== talkToken) return;
+        if (idx >= steps.length) { resetWhenDone(); return; }
+        const step = steps[idx];
+        clearVoiceCues();
+        if (step.text) setSpeech(step.text);
+        let hasVisual = false;
+        if (Array.isArray(step.cues) && step.cues.length && closeSkeleton && closeAnimState) {
+          hasVisual = true;
+          for (const cue of step.cues) {
+            if (!cue) continue;
+            const atMs = Math.max(0, Number(cue.atMs) || 0);
+            const runCue = () => {
+              if (myTalkToken !== talkToken || !closeSkeleton || !closeAnimState) return;
+              applyExpressionLayers(cue, 0.22, true);
+            };
+            if (atMs <= 0) runCue();
+            else voiceCueTimers.push(setTimeout(runCue, atMs));
+          }
+        } else if (closeSkeleton && closeAnimState && (step.expression || step.overlay || (Array.isArray(step.layers) && step.layers.length))) {
+          hasVisual = applyExpressionLayers(step, 0.25, true);
+        }
+        const onStepDone = () => {
+          if (myTalkToken !== talkToken) return;
+          if (idx + 1 < steps.length) playStep(idx + 1);
+          else resetWhenDone();
+        };
+        const startedAudio = step.voice
+          ? ShittimVoice.play(step.voice, onStepDone, { lipSync: step.lipSync !== false })
+          : false;
+        if (!startedAudio) {
+          if (hasVisual || step.text) {
+            talkResetTimer = setTimeout(() => {
+              talkResetTimer = 0;
+              onStepDone();
+            }, fallbackResetMs);
+          } else {
+            onStepDone();
+          }
+        }
+      };
+      playStep(0);
+    }
+
+    function triggerTalk(entryOverride = null) {
+      if (!entryOverride && (closeSpeaking || workInPending)) return;
+      const talks = getDevCfg().talks;
+      const entry = entryOverride || (talks && talks.length ? talks[talkIdx++ % talks.length] : null);
+      if (!entry) return;
+      playCloseUpVoiceEntry(entry, 2500);
+    }
+
+    function triggerTestAnim(name) {
+      if (!closeSkeleton || !closeAnimState) return false;
+      const d = closeSkeleton.data;
+      if (name === "Idle_01") return playGuarded(closeAnimState, d, 0, "Idle_01", true);
+      if (name === "Eye_Close_01") {
+        if (playGuarded(closeAnimState, d, 4, "Eye_Close_01", false)) {
+          closeAnimState.addEmptyAnimation(4, 0.2, 0.25);
+          return true;
+        }
+        return false;
+      }
+      const a = playGuarded(closeAnimState, d, 1, name + "_A", false);
+      const m = playGuarded(closeAnimState, d, 2, name + "_M", false);
+      return a || m;
+    }
+
+    function hasCloseAnim(name) {
+      if (!closeSkeleton) return false;
+      const d = closeSkeleton.data;
+      if (name === "Idle_01" || name === "Eye_Close_01") return Boolean(d.findAnimation(name));
+      return Boolean(d.findAnimation(name + "_A") || d.findAnimation(name + "_M"));
+    }
+
+    function backToClassroom() {
+      clearCloseTimers();
+      talkToken++;
+      closeSpeaking = false;
+      workInPending = false;
+      ShittimVoice.stop();
+      patting = false;
+      patPointerId = -1;
+      looking = false;
+      lookPointerId = -1;
+      holoMix = 0;
+      holoGlowAmt = 0;
+      seatedHoloMix = 0;
+      seatedHoloGlow = 0;
+      seatedAlpha = 1;
+      const b = el("speechBubble");
+      if (b) b.style.opacity = "";
+      if (closeMode === "idle") return;
+
+      const restoreSeated = () => {
+        if (ready && animState && skeleton && idleAnim && skeleton.data.findAnimation(idleAnim)) {
+          animState.setAnimation(1, idleAnim, true);
+          if (companionIdleAnim && skeleton.data.findAnimation(companionIdleAnim)) {
+            animState.setAnimation(4, companionIdleAnim, true);
+          } else {
+            animState.clearTrack(4);
+          }
+        }
+      };
+
+      if (!closeSkeleton || !closeAnimState) {
+        closeMode = "idle";
+        closeAlpha = 0;
+        closeScreenRect = null;
+        restoreSeated();
+        updateStageHint();
+        updateHitboxOverlay();
+        scheduleClassroomIdleVoices();
+        onStateChanged();
+        return;
+      }
+
+      const cData = closeSkeleton.data;
+      const playedA = playGuarded(closeAnimState, cData, 1, "LookEnd_01_A", false);
+      const playedM = playGuarded(closeAnimState, cData, 2, "LookEnd_01_M", false);
+      closeExitTimer = setTimeout(() => {
+        closeExitTimer = 0;
+        closeMode = "exiting";
+        restoreSeated();
+        updateStageHint();
+        onStateChanged();
+      }, (playedA || playedM) ? 180 : 0);
+    }
+
+    function applyClassroomIdle(wanted) {
+      if (!ready || !skeleton || !animState) return;
+      const next = (wanted === "random" || !wanted)
+        ? pickIdleForTheme(state.theme, skeleton.data)
+        : (skeleton.data.findAnimation(wanted) ? wanted : idleAnim);
+      if (!next) return;
+      idleAnim = next;
+      resolveTouchAnims(skeleton.data, idleAnim);
+      rollCompanionIdle(state.theme, skeleton.data);
+      if (closeMode === "idle") {
+        animState.setAnimation(1, idleAnim, true);
+        scheduleClassroomIdleVoices();
+      }
+      if (window.spine) charFocus = computeCharFocus(window.spine, skeleton.data, idleAnim);
+      if (gl) renderFrame(0);
+    }
+
+    function handleStagePointerDown(e) {
+      if (!ready || e.button !== 0) return;
+      if (closeMode === "idle") {
+        enterCloseUp();
+        return;
+      }
+      if (closeMode !== "active" || closeSpeaking || workInPending) return;
+      updatePointerNorm(e.clientX, e.clientY);
+      const hbs = getDevCfg().hitboxes;
+      if (pointInRect(e.clientX, e.clientY, getHitboxRect(hbs.pat))) {
+        clearPendingHold();
+        patPointerId = e.pointerId;
+        try { stageInteract.setPointerCapture(e.pointerId); } catch (_) {}
+        startPat();
+        return;
+      }
+      clearPendingHold();
+      const inTalk = pointInRect(e.clientX, e.clientY, getHitboxRect(hbs.talk));
+      try { stageInteract.setPointerCapture(e.pointerId); } catch (_) {}
+      pendingHold = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        inTalk,
+        timer: setTimeout(() => startLook(e.pointerId), LOOK_HOLD_MS),
+      };
+    }
+
+    function handleStagePointerMove(e) {
+      if (patting && (patPointerId === -1 || e.pointerId === patPointerId)) {
+        updatePointerNorm(e.clientX, e.clientY);
+        return;
+      }
+      if (looking && (lookPointerId === -1 || e.pointerId === lookPointerId)) {
+        updatePointerNorm(e.clientX, e.clientY);
+        return;
+      }
+      if (pendingHold && e.pointerId === pendingHold.pointerId) {
+        updatePointerNorm(e.clientX, e.clientY);
+        if (Math.hypot(e.clientX - pendingHold.startX, e.clientY - pendingHold.startY) >= LOOK_DRAG_PX) {
+          startLook(pendingHold.pointerId);
+        }
+      }
+    }
+
+    function handleStagePointerUp(e) {
+      if (patting && (patPointerId === -1 || e.pointerId === patPointerId)) {
+        try { stageInteract.releasePointerCapture(e.pointerId); } catch (_) {}
+        endPat();
+        return;
+      }
+      if (looking && (lookPointerId === -1 || e.pointerId === lookPointerId)) {
+        try { stageInteract.releasePointerCapture(e.pointerId); } catch (_) {}
+        endLook();
+        return;
+      }
+      if (pendingHold && e.pointerId === pendingHold.pointerId) {
+        const wasTalk = pendingHold.inTalk;
+        clearPendingHold();
+        try { stageInteract.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (wasTalk) triggerTalk();
+      }
+    }
+
+    function handleKeyboardInteract() {
+      if (!ready) return;
+      if (closeMode === "idle") enterCloseUp();
+      else if (closeMode === "active") triggerTalk();
+    }
+
+    function triggerReaction() {
+      if (!ready || !animState) return;
+      if (closeMode === "active") triggerTalk();
+      else if (closeMode === "idle") playClassroomTouch();
+    }
+
+    function onLayoutChange() {
+      if (ready && gl) renderFrame(0);
+      else updateHitboxOverlay();
+    }
+
+    function pauseForStudio() {
+      studioPaused = true;
+      closeSpeaking = false;
+      workInPending = false;
+      ShittimVoice.stop();
+      ShittimBgm.pauseForStudio();
+      syncLoop();
+    }
+
+    function getStatus() {
+      return {
+        ready,
+        inCloseUp: closeMode === "active" || closeMode === "mat",
+        closeMode,
+        activeExpr,
+        idleAnim,
+        looking,
+        patting,
+        holoMix,
+        seatedHoloMix,
+      };
+    }
+
+    document.addEventListener("visibilitychange", syncLoop);
+    window.addEventListener("blur", () => { windowFocused = false; endPat(); endLook(); clearPendingHold(); syncLoop(); });
+    window.addEventListener("focus", () => { windowFocused = true; studioPaused = false; ShittimBgm.resumeFromStudio(); syncLoop(); });
+    window.addEventListener("resize", () => { if (ready && gl) renderFrame(0); });
+
+    return {
+      loadTheme, destroy, triggerReaction,
+      handleStagePointerDown, handleStagePointerMove, handleStagePointerUp,
+      handleKeyboardInteract, backToClassroom, replayTransition,
+      setExpression, triggerTalk, triggerTestAnim,
+      hasCloseAnim, applyClassroomIdle, onLayoutChange, pauseForStudio, syncLoop,
+      getStatus, updateHitboxOverlay, setStateListener: (fn) => { onStateChanged = fn; },
+    };
+  })();
+)HTML";
+
+  html += R"HTML(  function updateLiveToggleUi() {
+    const sel = el("setLiveMode");
+    if (sel) sel.value = state.liveMode || "off";
+    if (!state.liveEnabled) updateLiveStatus("");
+  }
+
+  function clampPanelWidth(px) {
+    const maxByStage = Math.max(420, Math.round(window.innerWidth - 366));
+    const maxW = Math.max(420, Math.min(Math.round(window.innerWidth * 0.76), maxByStage));
+    return Math.max(420, Math.min(maxW, Math.round(px)));
+  }
+
+  function applyPanelWidth(px, persist = false) {
+    if (px > 0) {
+      const clamped = clampPanelWidth(px);
+      state.panelWidthPx = clamped;
+      workspacePanel.style.setProperty("--panel-w", clamped + "px");
+      if (persist) localStorage.setItem("shittim_panel_width", String(clamped));
+    } else {
+      workspacePanel.style.removeProperty("--panel-w");
+    }
+    ShittimSpine.onLayoutChange();
+  }
+
+  function setPanelCollapsed(collapsed) {
+    state.panelCollapsed = Boolean(collapsed);
+    stageLayout.classList.toggle("panel-collapsed", state.panelCollapsed);
+    ShittimSpine.onLayoutChange();
+  }
+
+  if (state.panelWidthPx >= 420) applyPanelWidth(state.panelWidthPx, false);
+
+  (() => {
+    let dragging = false;
+    panelResizer.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || window.innerWidth <= 960) return;
+      dragging = true;
+      panelResizer.classList.add("dragging");
+      panelResizer.setPointerCapture(e.pointerId);
+      document.body.style.cursor = "ew-resize";
+      e.preventDefault();
+    });
+    panelResizer.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      applyPanelWidth(window.innerWidth - e.clientX - 16, false);
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      panelResizer.classList.remove("dragging");
+      document.body.style.cursor = "";
+      if (state.panelWidthPx >= 420) localStorage.setItem("shittim_panel_width", String(state.panelWidthPx));
+      try { panelResizer.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    panelResizer.addEventListener("pointerup", endDrag);
+    panelResizer.addEventListener("pointercancel", endDrag);
+    window.addEventListener("resize", () => {
+      if (state.panelWidthPx >= 420) applyPanelWidth(state.panelWidthPx, false);
+    });
+  })();
+
+  el("btnCollapsePanel").addEventListener("click", () => setPanelCollapsed(true));
+  el("btnExpandPanel").addEventListener("click", () => setPanelCollapsed(false));
+
+  function setLiveClassroom(modeOrBool, persist = true) {
+    let mode = "off";
+    if (modeOrBool === "always" || modeOrBool === "focus" || modeOrBool === "off") mode = modeOrBool;
+    else if (modeOrBool === "on" || modeOrBool === true) mode = "focus";
+    const wasEnabled = state.liveEnabled;
+    state.liveMode = mode;
+    state.liveEnabled = mode !== "off";
+    if (persist) localStorage.setItem("shittim_live_classroom", mode);
+    updateLiveToggleUi();
+    if (state.liveEnabled) {
+      if (!wasEnabled) ShittimSpine.loadTheme(state.theme);
+      else ShittimSpine.syncLoop();
+    } else {
+      ShittimSpine.destroy();
+    }
+  }
+
+  function applyTheme(themeName, persist = true) {
+    state.theme = themeName === "plana" ? "plana" : "arona";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    if (persist) localStorage.setItem("shittim_theme", state.theme);
+    document.querySelectorAll(".theme-btn[data-theme-pick]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.themePick === state.theme);
+    });
+    ShittimVoice.stop();
+    setDefaultSpeech();
+    if (typeof syncDevToolsUi === "function") syncDevToolsUi();
+    if (state.liveEnabled) {
+      ShittimSpine.loadTheme(state.theme);
+    }
+  }
+
+)HTML";
+
+  html += R"HTML(  function setDrawerOpen(open) {
+    state.drawerOpen = Boolean(open);
+    drawer.classList.toggle("closed", !state.drawerOpen);
+    el("btnToggleInspector").classList.toggle("active-tool", state.drawerOpen);
+  }
+  setDrawerOpen(state.drawerOpen);
+
+  function openModal(id) { el(id).classList.add("open"); }
+  function closeModal(id) { el(id).classList.remove("open"); }
+  function closeSettingsView() {
+    workspacePanel.classList.remove("settings-active");
+    const btn = el("btnSettings");
+    if (btn) btn.classList.remove("on");
+    dtOpen = false;
+  }
+  function closeAllModals() {
+    document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+    closeSettingsView();
+  }
+  document.querySelectorAll("[data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+    bd.addEventListener("click", (e) => { if (e.target === bd) closeModal(bd.id); });
+  });
+
+  function applyDensity(d) {
+    if (!DENS_MAP[d]) d = "md";
+    state.density = d;
+    localStorage.setItem("ba_grid_dens", d);
+    document.documentElement.style.setProperty("--card-min", DENS_MAP[d]);
+    document.querySelectorAll(".dens-btn").forEach((b) => b.classList.toggle("active", b.dataset.dens === d));
+    document.querySelectorAll("[data-chk]").forEach((s) => { s.textContent = s.dataset.chk === d ? "✓" : ""; });
+  }
+  applyDensity(state.density);
+
+  function weColorToHex(s) {
+    if (!s || typeof s !== "string") return "#ffffff";
+    const parts = s.trim().split(/\s+/).map(Number);
+    if (parts.length < 3 || parts.some((n) => Number.isNaN(n))) return "#ffffff";
+    const toByte = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
+    return "#" + [parts[0], parts[1], parts[2]].map((v) => toByte(v).toString(16).padStart(2, "0")).join("");
+  }
+
+  function hexToWeColor(hex) {
+    const h = hex.replace("#", "");
+    if (h.length !== 6) return "1 1 1";
+    const r = parseInt(h.slice(0, 2), 16) / 255;
+    const g = parseInt(h.slice(2, 4), 16) / 255;
+    const b = parseInt(h.slice(4, 6), 16) / 255;
+    return `${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)}`;
+  }
+
+  function evalCondition(cond, props) {
+    if (!cond) return true;
+    const m = cond.match(/^\s*([A-Za-z0-9_]+)\.value\s*(==|!=)\s*(true|false|-?\d+(?:\.\d+)?)\s*$/);
+    if (!m) return true;
+    const key = m[1], op = m[2], rhs = m[3];
+    const p = props.find((x) => x.key === key);
+    if (!p) return true;
+    const eq = (rhs === "true" || rhs === "false")
+      ? Boolean(p.currentValue) === (rhs === "true")
+      : Math.abs(Number(p.currentValue) - Number(rhs)) < 1e-4;
+    return op === "==" ? eq : !eq;
+  }
+
+  function isLiveChar(c) {
+    if (!c || !state.wallpaper.running || !state.wallpaper.charDir) return false;
+    const p = c.fullPath || c.dir || "";
+    return p.toLowerCase() === String(state.wallpaper.charDir).toLowerCase();
+  }
+
+  function getFilteredChars() {
+    const q = state.search.trim().toLowerCase();
+    let list = state.chars.filter((c) => {
+      if (state.filter === "workshop" && !c.workshopId) return false;
+      if (state.filter === "live" && !isLiveChar(c)) return false;
+      if (!q) return true;
+      return c.title.toLowerCase().includes(q)
+        || c.folderName.toLowerCase().includes(q)
+        || (c.sid && c.sid.toLowerCase().includes(q))
+        || (c.workshopId && c.workshopId.toLowerCase().includes(q));
+    });
+    list = list.slice();
+    if (state.sort === "title-desc") {
+      list.sort((a, b) => b.title.localeCompare(a.title));
+    } else if (state.sort === "workshop") {
+      list.sort((a, b) => (b.workshopId ? 1 : 0) - (a.workshopId ? 1 : 0) || a.title.localeCompare(b.title));
+    } else if (state.sort === "sid") {
+      list.sort((a, b) => (a.sid || "ZZZ").localeCompare(b.sid || "ZZZ") || a.title.localeCompare(b.title));
+    } else {
+      list.sort((a, b) => a.title.localeCompare(b.title));
+    }
+    return list;
+  }
+
+  function renderTopWallpaperPill() {
+    const wp = state.wallpaper;
+    const pill = el("wpPill");
+    pill.classList.toggle("active", !!wp.running);
+    if (!wp.running) return;
+    el("wpDot").classList.toggle("paused", !!wp.paused);
+    el("wpName").textContent = wp.title || "Desktop wallpaper";
+    el("wpPauseBtn").textContent = wp.paused ? "Resume" : "Pause";
+    el("wpMuteBtn").textContent = wp.muted ? "Unmute" : "Mute";
+    el("wpFpsBtn").textContent = wp.fps > 0 ? `${wp.fps} FPS` : "Unlimited";
+  }
+
+  function hideCtxMenu() {
+    ctxMenu.classList.remove("open");
+    state.ctxIdx = -1;
+  }
+
+  function showCtxMenu(x, y, charObj) {
+    state.ctxIdx = charObj.index;
+    const live = isLiveChar(charObj);
+    el("ctxToggleWpLabel").textContent = live ? "Stop wallpaper" : "Use as wallpaper";
+    ctxMenu.style.left = "0px";
+    ctxMenu.style.top = "0px";
+    ctxMenu.classList.add("open");
+    const rect = ctxMenu.getBoundingClientRect();
+    let left = x, top = y;
+    if (left + rect.width > window.innerWidth - 8) left = Math.max(8, window.innerWidth - rect.width - 8);
+    if (top + rect.height > window.innerHeight - 8) top = Math.max(8, window.innerHeight - rect.height - 8);
+    ctxMenu.style.left = left + "px";
+    ctxMenu.style.top = top + "px";
+    ctxViewSub.classList.toggle("left", left + rect.width + 165 > window.innerWidth);
+  }
+
+  function openDeleteModalFor(idx) {
+    const c = state.chars.find((x) => x.index === idx);
+    if (!c) return;
+    state.deleteIdx = idx;
+    el("delSummary").textContent = `Move "${c.title}" to the Recycle Bin?`;
+    el("delPath").textContent = c.fullPath || "";
+    el("delErr").textContent = "";
+    openModal("deleteModal");
+  }
+
+  function applyWallpaperWithReaction(idx) {
+    post({ type: "setWallpaper", index: idx });
+  }
+
+  function launchStudioFor(idx) {
+    if (idx < 0) return;
+    ShittimSpine.pauseForStudio();
+    post({ type: "openStudio", index: idx });
+  }
+
+  function renderGrid() {
+    const list = getFilteredChars();
+    if (countPill) {
+      countPill.textContent = list.length === state.chars.length
+        ? `${state.chars.length}`
+        : `${list.length} / ${state.chars.length}`;
+    }
+
+    grid.innerHTML = "";
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty-state">
+        <h3>No lobbies found</h3>
+        <div>Clear your search or filter, or select Import character to add one.</div>
+      </div>`;
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const c of list) {
+      const card = document.createElement("div");
+      card.className = "card" + (c.index === state.selectedIndex ? " selected" : "");
+      card.dataset.index = c.index;
+      card.title = `${c.title} (${c.folderName})`;
+
+      const live = isLiveChar(c);
+      const thumbUrl = `https://ba-studio.local/__thumb/${c.index}?v=${state.thumbRev}`;
+      card.innerHTML = `
+        <div class="thumb-fallback"${c.hasPreview ? ' style="display:none"' : ""}>${NO_IMG_SVG}</div>
+        ${c.hasPreview ? `<img src="${thumbUrl}" loading="lazy" alt="" onerror="this.previousElementSibling.style.display='flex';this.remove()">` : ""}
+        ${live ? `<span class="badge-live">Live</span>` : ""}
+        <div class="card-caption">${esc(c.title)}</div>
+      `;
+
+      card.addEventListener("click", () => {
+        hideCtxMenu();
+        const changed = state.selectedIndex !== c.index;
+        state.selectedIndex = c.index;
+        if (changed) {
+          renderGrid();
+          renderSelectedHero();
+          post({ type: "selectChar", index: c.index });
+        }
+        if (!isLiveChar(c)) applyWallpaperWithReaction(c.index);
+      });
+
+      card.addEventListener("dblclick", () => {
+        hideCtxMenu();
+        state.selectedIndex = c.index;
+        launchStudioFor(c.index);
+      });
+
+      card.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (state.selectedIndex !== c.index) {
+          state.selectedIndex = c.index;
+          renderGrid();
+          renderSelectedHero();
+          post({ type: "selectChar", index: c.index });
+        }
+        showCtxMenu(e.clientX, e.clientY, c);
+      });
+
+      frag.appendChild(card);
+    }
+    grid.appendChild(frag);
+  }
+
+  function renderSelectedHero() {
+    const c = state.chars.find((x) => x.index === state.selectedIndex);
+    const empty = el("heroEmpty");
+    const body = el("heroBody");
+    if (!c) {
+      empty.style.display = "block";
+      body.style.display = "none";
+      return;
+    }
+    empty.style.display = "none";
+    body.style.display = "flex";
+
+    const thumbUrl = `https://ba-studio.local/__thumb/${c.index}?v=${state.thumbRev}`;
+    el("heroPreview").innerHTML = `
+      <div class="thumb-fallback"${c.hasPreview ? ' style="display:none"' : ""}>${NO_IMG_SVG}</div>
+      ${c.hasPreview ? `<img src="${thumbUrl}" alt="" onerror="this.previousElementSibling.style.display='flex';this.remove()">` : ""}
+    `;
+    el("heroTitle").textContent = c.title;
+
+    const metaParts = [`<span class="meta-chip" title="Folder: ${esc(c.folderName)}"><b>Folder</b> ${esc(c.folderName)}</span>`];
+    if (c.sid) metaParts.push(`<span class="meta-chip"><b>SID</b> ${esc(c.sid)}</span>`);
+    if (c.workshopId) metaParts.push(`<span class="meta-chip"><b>Workshop</b> ${esc(c.workshopId)}</span>`);
+    el("heroMeta").innerHTML = metaParts.join("");
+
+    const wpBtn = el("btnWallpaper");
+    const live = isLiveChar(c);
+    wpBtn.classList.toggle("live-stop", live);
+    wpBtn.querySelector("span").textContent = live ? "Stop wallpaper" : "Use as wallpaper";
+  }
+
+  const KEEP_ACRONYMS = new Set(["FPS", "BGM", "URP", "WE", "BA", "SID", "GPU", "RGB", "HDR", "UI"]);
+  function cleanSectionLabel(raw) {
+    const stripped = String(raw || "").replace(/^[\s─—–\-=]+|[\s─—–\-=]+$/g, "").trim();
+    if (!stripped) return "";
+    if (/^note:/i.test(stripped)) return stripped;
+    return stripped.split(/\s+/).map((w, idx) => {
+      const upper = w.toUpperCase();
+      if (KEEP_ACRONYMS.has(upper)) return upper;
+      if (idx === 0) return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+      return w.toLowerCase();
+    }).join(" ");
+  }
+
+  function renderProperties() {
+    const list = el("propList");
+    list.innerHTML = "";
+    if (!state.props || !state.props.length) {
+      list.innerHTML = `<div style="color:var(--muted);font-size:13px;">No configurable properties in project.json.</div>`;
+      return;
+    }
+    for (const p of state.props) {
+      if (!evalCondition(p.condition, state.props)) continue;
+
+      if (p.type === "text") {
+        const clean = cleanSectionLabel(p.text || p.key);
+        if (!clean) continue;
+        const sec = document.createElement("div");
+        sec.className = /^note:/i.test(clean) ? "prop-note" : "prop-section";
+        sec.textContent = clean;
+        list.appendChild(sec);
+        continue;
+      }
+      if (p.type === "bool") {
+        const row = document.createElement("div");
+        row.className = "prop-row-inline";
+        row.innerHTML = `
+          <span class="prop-label">${esc(p.text || p.key)}</span>
+          <label class="we-check"><input type="checkbox" ${p.currentValue ? "checked" : ""}></label>
+        `;
+        const inp = row.querySelector("input");
+        inp.addEventListener("change", () => {
+          p.currentValue = inp.checked;
+          post({ type: "setProp", index: state.selectedIndex, key: p.key, value: p.currentValue });
+          renderProperties();
+        });
+        list.appendChild(row);
+        continue;
+      }
+      if (p.type === "slider") {
+        const row = document.createElement("div");
+        row.className = "prop-row";
+        const val = typeof p.currentValue === "number" ? p.currentValue : Number(p.currentValue || 0);
+        const step = p.step > 0 ? p.step : 1;
+        const decimals = step < 1 ? Math.min(3, String(step).split(".")[1]?.length || 2) : 0;
+        row.innerHTML = `
+          <span class="prop-label">${esc(p.text || p.key)}</span>
+          <div class="slider-row">
+            <input class="prop-range" type="range" min="${p.minVal}" max="${p.maxVal}" step="${step}" value="${val}">
+            <span class="prop-val">${val.toFixed(decimals)}</span>
+          </div>
+        `;
+        const range = row.querySelector("input");
+        const valLbl = row.querySelector(".prop-val");
+        range.addEventListener("input", () => {
+          const num = Number(range.value);
+          p.currentValue = num;
+          valLbl.textContent = num.toFixed(decimals);
+          post({ type: "setProp", index: state.selectedIndex, key: p.key, value: num });
+        });
+        list.appendChild(row);
+        continue;
+      }
+      if (p.type === "color") {
+        const row = document.createElement("div");
+        row.className = "prop-row-inline";
+        const hex = weColorToHex(p.currentValue);
+        row.innerHTML = `
+          <span class="prop-label">${esc(p.text || p.key)}</span>
+          <div class="color-wrap">
+            <span class="prop-val">${hex}</span>
+            <input class="prop-color" type="color" value="${hex}">
+          </div>
+        `;
+        const col = row.querySelector("input");
+        const valLbl = row.querySelector(".prop-val");
+        col.addEventListener("input", () => {
+          const we = hexToWeColor(col.value);
+          p.currentValue = we;
+          valLbl.textContent = col.value;
+          post({ type: "setProp", index: state.selectedIndex, key: p.key, value: we });
+        });
+        list.appendChild(row);
+      }
+    }
+  }
+)HTML";
+
+  html += R"HTML(  function openExportModalFor(idx) {
+    const c = state.chars.find((x) => x.index === idx);
+    if (!c) { showToast("Select a lobby first.", "error"); return; }
+    state.exportIdx = c.index;
+    el("expFolder").value = c.folderName;
+    el("expTitle").value = c.title;
+    el("expPreview").value = "";
+    el("expPreserve").checked = true;
+    el("expErr").textContent = "";
+    openModal("exportModal");
+    el("expFolder").focus();
+  }
+
+  let importMode = "extract";
+  let importBusy = false;
+  let savedBaadDir = "";
+  let savedCliPath = "";
+  let impAutoSyncedFolder = "";
+  let impAutoSyncedTitle = "";
+
+  function setImportMode(mode) {
+    importMode = mode === "raw" ? "raw" : "extract";
+    document.querySelectorAll(".imp-tab[data-imp-mode]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.impMode === importMode);
+    });
+    el("impExtractPane").style.display = importMode === "extract" ? "flex" : "none";
+    el("impRawPane").style.display = importMode === "raw" ? "flex" : "none";
+    el("impSubmit").textContent = importBusy
+      ? "Extracting..."
+      : (importMode === "extract" ? "Extract and import" : "Import character");
+    el("impErr").textContent = "";
+  }
+
+  function setImportBusy(busy) {
+    importBusy = !!busy;
+    el("impSubmit").disabled = importBusy;
+    el("impSubmit").textContent = importBusy
+      ? "Extracting..."
+      : (importMode === "extract" ? "Extract and import" : "Import character");
+  }
+
+  function openImportModal() {
+    el("impRawDir").value = "";
+    el("impBaadDir").value = savedBaadDir;
+    el("impCliPath").value = savedCliPath;
+    el("impCharId").value = "";
+    el("impBgmTrack").value = "";
+    el("impBundleDir").value = "";
+    el("impFolder").value = "";
+    el("impTitle").value = "";
+    impAutoSyncedFolder = "";
+    impAutoSyncedTitle = "";
+    el("impErr").textContent = "";
+    el("impLog").textContent = "";
+    el("impLog").classList.remove("show");
+    setImportBusy(false);
+    setImportMode("extract");
+    openModal("importModal");
+  }
+
+  // Stage interaction (Arona / Plana)
+  function cycleSpeech() {
+    const talks = getDevCfg().talks;
+    if (talks && talks.length) {
+      const entry = talks[state.speechIdx % talks.length];
+      state.speechIdx = (state.speechIdx + 1) % talks.length;
+      setSpeech(entry.text);
+      if (entry.voice) ShittimVoice.play(entry.voice);
+      return;
+    }
+    const lines = SPEECH_LINES[state.theme] || SPEECH_LINES.arona;
+    state.speechIdx = (state.speechIdx + 1) % lines.length;
+    setSpeech(lines[state.speechIdx]);
+  }
+  stageInteract.addEventListener("pointerdown", (e) => {
+    if (!state.liveEnabled) { if (e.button === 0) cycleSpeech(); return; }
+    ShittimSpine.handleStagePointerDown(e);
+  });
+  stageInteract.addEventListener("pointermove", (e) => {
+    if (state.liveEnabled) ShittimSpine.handleStagePointerMove(e);
+  });
+  stageInteract.addEventListener("pointerup", (e) => {
+    if (state.liveEnabled) ShittimSpine.handleStagePointerUp(e);
+  });
+  stageInteract.addEventListener("pointercancel", (e) => {
+    if (state.liveEnabled) ShittimSpine.handleStagePointerUp(e);
+  });
+  stageInteract.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (!state.liveEnabled) { cycleSpeech(); return; }
+      ShittimSpine.handleKeyboardInteract();
+    }
+  });
+)HTML";
+
+  html += R"HTML(  // Shittim Chest Settings + DevTools View mounted inside #workspacePanel
+  if (el("settingsView") && workspacePanel) workspacePanel.appendChild(el("settingsView"));
+  let dtOpen = false;
+  let dtTab = "stage";
+  let settingsTab = "general";
+
+  function setSettingsTab(tab) {
+    settingsTab = tab === "devtools" ? "devtools" : "general";
+    const isDt = settingsTab === "devtools";
+    document.querySelectorAll(".dt-tab[data-settings-tab]").forEach((b) => b.classList.toggle("active", b.dataset.settingsTab === settingsTab));
+    el("settingsPaneGeneral").classList.toggle("is-hidden", isDt);
+    el("settingsFootGeneral").classList.toggle("is-hidden", isDt);
+    el("settingsPaneDevtools").classList.toggle("is-hidden", !isDt);
+    dtOpen = isDt && workspacePanel.classList.contains("settings-active");
+    if (dtOpen) syncDevToolsUi();
+    else syncSettingsAudioUi();
+  }
+
+  function setDevToolsOpen(open) {
+    if (open) {
+      openSettingsModal("devtools");
+    } else {
+      closeSettingsView();
+    }
+  }
+
+  function setDevToolsTab(tab) {
+    dtTab = tab;
+    document.querySelectorAll(".dt-tab[data-dt-tab]").forEach((b) => b.classList.toggle("active", b.dataset.dtTab === tab));
+    document.querySelectorAll(".dt-pane[data-dt-pane]").forEach((p) => p.classList.toggle("active", p.dataset.dtPane === tab));
+  }
+
+  function renderVoiceCardList(listEl, items, onDelete) {
+    if (!listEl) return;
+    const tCfg = SHITTIM_THEMES[state.theme] || SHITTIM_THEMES.arona;
+    listEl.innerHTML = "";
+    items.forEach((t, idx) => {
+      const card = document.createElement("div");
+      card.className = "dt-talk-card";
+      const voiceOpts = [`<option value="">(No voice)</option>`]
+        .concat(tCfg.voices.map((v) => `<option value="${esc(v)}"${v === t.voice ? " selected" : ""}>${esc(v)}</option>`))
+        .join("");
+      const exprOpts = [`<option value="">—</option>`]
+        .concat(tCfg.expressions.map((c) => `<option value="${c}"${c === t.expression ? " selected" : ""}>${c}</option>`))
+        .join("");
+      card.innerHTML = `
+        <div class="dt-talk-top">
+          <select class="sel dt-voice-sel" title="Voice file">${voiceOpts}</select>
+          <select class="sel dt-expr-sel" title="Expression">${exprOpts}</select>
+          <button type="button" class="btn sm dt-play-btn" title="Preview voice & expression">Play</button>
+          <button type="button" class="icon-close dt-del-btn" title="Remove entry">&times;</button>
+        </div>
+        <div class="dt-talk-bot">
+          <input type="text" class="dt-input" value="${esc(t.text)}" placeholder="Speech bubble text">
+        </div>
+      `;
+      card.querySelector(".dt-voice-sel").addEventListener("change", (e) => { t.voice = e.target.value; saveDevConfigs(); });
+      card.querySelector(".dt-expr-sel").addEventListener("change", (e) => { t.expression = e.target.value; saveDevConfigs(); });
+      card.querySelector(".dt-input").addEventListener("input", (e) => { t.text = e.target.value; saveDevConfigs(); });
+      card.querySelector(".dt-play-btn").addEventListener("click", () => ShittimSpine.triggerTalk(t));
+      card.querySelector(".dt-del-btn").addEventListener("click", () => onDelete(idx));
+      listEl.appendChild(card);
+    });
+  }
+
+  function renderTalksEditor() {
+    const cfg = getDevCfg();
+    renderVoiceCardList(el("dtWorkInList"), cfg.workIns, (idx) => {
+      cfg.workIns.splice(idx, 1);
+      saveDevConfigs();
+      renderTalksEditor();
+    });
+    renderVoiceCardList(el("dtTalkList"), cfg.talks, (idx) => {
+      cfg.talks.splice(idx, 1);
+      saveDevConfigs();
+      renderTalksEditor();
+    });
+  }
+
+  function syncDevToolsUi() {
+    const cfg = getDevCfg();
+    const tCfg = SHITTIM_THEMES[state.theme] || SHITTIM_THEMES.arona;
+    const st = ShittimSpine.getStatus();
+    el("dtCharBadge").textContent = state.theme === "plana" ? "Plana" : "Arona";
+    el("dtBackClassroom").disabled = !st.inCloseUp;
+
+    const idleSel = el("dtIdleSel");
+    idleSel.innerHTML = `<option value="random">Random (6 poses)</option>`
+      + tCfg.idles.map((n) => `<option value="${n}">${n}</option>`).join("");
+    idleSel.value = cfg.stage.idle || "random";
+
+    const bindVal = (id, valId, val, fmt) => {
+      el(id).value = val;
+      el(valId).textContent = fmt(val);
+    };
+    bindVal("dtStageZoom", "dtStageZoomVal", cfg.stage.zoom, (v) => Number(v).toFixed(2));
+    bindVal("dtTimeScale", "dtTimeScaleVal", cfg.stage.timeScale, (v) => Number(v).toFixed(2));
+    bindVal("dtStageOffX", "dtStageOffXVal", cfg.stage.offsetX, (v) => String(Math.round(v)));
+    bindVal("dtStageOffY", "dtStageOffYVal", cfg.stage.offsetY, (v) => String(Math.round(v)));
+    bindVal("dtTargetFps", "dtTargetFpsVal", cfg.stage.targetFps, (v) => String(Math.round(v)));
+    bindVal("dtHoloDur", "dtHoloDurVal", cfg.stage.holoDurationMs, (v) => String(Math.round(v)));
+    bindVal("dtHoloGlow", "dtHoloGlowVal", cfg.stage.holoGlow, (v) => Number(v).toFixed(2));
+    bindVal("dtSprScale", "dtSprScaleVal", cfg.closeup.scale, (v) => Number(v).toFixed(2));
+    bindVal("dtEyeStr", "dtEyeStrVal", cfg.closeup.eyeStrength, (v) => Number(v).toFixed(2));
+    bindVal("dtPatStr", "dtPatStrVal", cfg.closeup.patStrength, (v) => Number(v).toFixed(2));
+    bindVal("dtSprOffX", "dtSprOffXVal", cfg.closeup.offsetX, (v) => String(Math.round(v)));
+    bindVal("dtSprOffY", "dtSprOffYVal", cfg.closeup.offsetY, (v) => String(Math.round(v)));
+    bindVal("dtBubX", "dtBubXVal", cfg.closeup.bubbleX, (v) => String(Math.round(v)));
+    bindVal("dtBubY", "dtBubYVal", cfg.closeup.bubbleY, (v) => String(Math.round(v)));
+    el("dtShowBubble").checked = Boolean(cfg.closeup.showBubble);
+    el("dtShowHb").checked = Boolean(cfg.hitboxes.show);
+    bindVal("dtPatX", "dtPatXVal", cfg.hitboxes.pat.x, (v) => Number(v).toFixed(2));
+    bindVal("dtPatY", "dtPatYVal", cfg.hitboxes.pat.y, (v) => Number(v).toFixed(2));
+    bindVal("dtPatW", "dtPatWVal", cfg.hitboxes.pat.w, (v) => Number(v).toFixed(2));
+    bindVal("dtPatH", "dtPatHVal", cfg.hitboxes.pat.h, (v) => Number(v).toFixed(2));
+    bindVal("dtTalkX", "dtTalkXVal", cfg.hitboxes.talk.x, (v) => Number(v).toFixed(2));
+    bindVal("dtTalkY", "dtTalkYVal", cfg.hitboxes.talk.y, (v) => Number(v).toFixed(2));
+    bindVal("dtTalkW", "dtTalkWVal", cfg.hitboxes.talk.w, (v) => Number(v).toFixed(2));
+    bindVal("dtTalkH", "dtTalkHVal", cfg.hitboxes.talk.h, (v) => Number(v).toFixed(2));
+
+    // Tab 2: Expressions grid + animation quick buttons
+    el("dtExprHint").style.display = st.inCloseUp ? "none" : "";
+    const exprGrid = el("dtExprGrid");
+    exprGrid.innerHTML = "";
+    tCfg.expressions.forEach((code) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "dt-expr-btn" + (st.activeExpr === code ? " active" : "");
+      b.textContent = code;
+      b.disabled = !st.inCloseUp;
+      b.addEventListener("click", () => ShittimSpine.setExpression(code));
+      exprGrid.appendChild(b);
+    });
+    el("dtClearExpr").disabled = !st.inCloseUp;
+    document.querySelectorAll("[data-dt-anim]").forEach((b) => {
+      b.disabled = !st.inCloseUp || !ShittimSpine.hasCloseAnim(b.dataset.dtAnim);
+    });
+
+    renderTalksEditor();
+    applyBubbleConfig();
+    ShittimSpine.updateHitboxOverlay();
+  }
+
+  ShittimSpine.setStateListener(() => { if (dtOpen) syncDevToolsUi(); });
+
+  document.querySelectorAll(".dt-tab[data-settings-tab]").forEach((b) => {
+    b.addEventListener("click", () => setSettingsTab(b.dataset.settingsTab));
+  });
+  document.querySelectorAll(".dt-tab[data-dt-tab]").forEach((b) => {
+    b.addEventListener("click", () => setDevToolsTab(b.dataset.dtTab));
+  });
+
+  function wireSlider(id, valId, fmt, onSet) {
+    el(id).addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      el(valId).textContent = fmt(v);
+      onSet(v);
+      saveDevConfigs();
+      ShittimSpine.onLayoutChange();
+    });
+  }
+  el("dtIdleSel").addEventListener("change", (e) => {
+    getDevCfg().stage.idle = e.target.value;
+    saveDevConfigs();
+    ShittimSpine.applyClassroomIdle(e.target.value);
+  });
+  wireSlider("dtStageZoom", "dtStageZoomVal", (v) => v.toFixed(2), (v) => { getDevCfg().stage.zoom = v; });
+  wireSlider("dtTimeScale", "dtTimeScaleVal", (v) => v.toFixed(2), (v) => { getDevCfg().stage.timeScale = v; });
+  wireSlider("dtStageOffX", "dtStageOffXVal", (v) => String(Math.round(v)), (v) => { getDevCfg().stage.offsetX = v; });
+  wireSlider("dtStageOffY", "dtStageOffYVal", (v) => String(Math.round(v)), (v) => { getDevCfg().stage.offsetY = v; });
+  wireSlider("dtTargetFps", "dtTargetFpsVal", (v) => String(Math.round(v)), (v) => {
+    getDevCfg().stage.targetFps = Math.round(v);
+    ShittimSpine.syncLoop();
+  });
+  wireSlider("dtHoloDur", "dtHoloDurVal", (v) => String(Math.round(v)), (v) => { getDevCfg().stage.holoDurationMs = Math.round(v); });
+  wireSlider("dtHoloGlow", "dtHoloGlowVal", (v) => v.toFixed(2), (v) => { getDevCfg().stage.holoGlow = v; });
+  el("dtReplayHolo").addEventListener("click", () => ShittimSpine.replayTransition());
+  wireSlider("dtSprScale", "dtSprScaleVal", (v) => v.toFixed(2), (v) => { getDevCfg().closeup.scale = v; });
+  wireSlider("dtEyeStr", "dtEyeStrVal", (v) => v.toFixed(2), (v) => { getDevCfg().closeup.eyeStrength = v; });
+  wireSlider("dtPatStr", "dtPatStrVal", (v) => v.toFixed(2), (v) => { getDevCfg().closeup.patStrength = v; });
+  wireSlider("dtSprOffX", "dtSprOffXVal", (v) => String(Math.round(v)), (v) => { getDevCfg().closeup.offsetX = v; });
+  wireSlider("dtSprOffY", "dtSprOffYVal", (v) => String(Math.round(v)), (v) => { getDevCfg().closeup.offsetY = v; });
+  wireSlider("dtBubX", "dtBubXVal", (v) => String(Math.round(v)), (v) => { getDevCfg().closeup.bubbleX = v; applyBubbleConfig(); });
+  wireSlider("dtBubY", "dtBubYVal", (v) => String(Math.round(v)), (v) => { getDevCfg().closeup.bubbleY = v; applyBubbleConfig(); });
+  el("dtShowBubble").addEventListener("change", (e) => {
+    getDevCfg().closeup.showBubble = e.target.checked;
+    saveDevConfigs();
+    applyBubbleConfig();
+  });
+  el("dtShowHb").addEventListener("change", (e) => {
+    getDevCfg().hitboxes.show = e.target.checked;
+    saveDevConfigs();
+    ShittimSpine.updateHitboxOverlay();
+  });
+  wireSlider("dtPatX", "dtPatXVal", (v) => v.toFixed(2), (v) => { getDevCfg().hitboxes.pat.x = v; });
+  wireSlider("dtPatY", "dtPatYVal", (v) => v.toFixed(2), (v) => { getDevCfg().hitboxes.pat.y = v; });
+  wireSlider("dtPatW", "dtPatWVal", (v) => v.toFixed(2), (v) => { getDevCfg().hitboxes.pat.w = v; });
+  wireSlider("dtPatH", "dtPatHVal", (v) => v.toFixed(2), (v) => { getDevCfg().hitboxes.pat.h = v; });
+  wireSlider("dtTalkX", "dtTalkXVal", (v) => v.toFixed(2), (v) => { getDevCfg().hitboxes.talk.x = v; });
+  wireSlider("dtTalkY", "dtTalkYVal", (v) => v.toFixed(2), (v) => { getDevCfg().hitboxes.talk.y = v; });
+  wireSlider("dtTalkW", "dtTalkWVal", (v) => v.toFixed(2), (v) => { getDevCfg().hitboxes.talk.w = v; });
+  wireSlider("dtTalkH", "dtTalkHVal", (v) => v.toFixed(2), (v) => { getDevCfg().hitboxes.talk.h = v; });
+
+  el("dtClearExpr").addEventListener("click", () => ShittimSpine.setExpression(""));
+  document.querySelectorAll("[data-dt-anim]").forEach((b) => {
+    b.addEventListener("click", () => ShittimSpine.triggerTestAnim(b.dataset.dtAnim));
+  });
+
+  el("dtAddWorkIn").addEventListener("click", () => {
+    const tCfg = SHITTIM_THEMES[state.theme] || SHITTIM_THEMES.arona;
+    getDevCfg().workIns.push({ voice: tCfg.voices[0] || "", expression: "01", text: "New greeting...", group: "" });
+    saveDevConfigs();
+    renderTalksEditor();
+  });
+  el("dtAddTalk").addEventListener("click", () => {
+    const tCfg = SHITTIM_THEMES[state.theme] || SHITTIM_THEMES.arona;
+    getDevCfg().talks.push({ voice: tCfg.voices[0] || "", expression: "01", text: "New talk line..." });
+    saveDevConfigs();
+    renderTalksEditor();
+  });
+
+  el("dtBackClassroom").addEventListener("click", () => ShittimSpine.backToClassroom());
+  el("dtSaveConfig").addEventListener("click", () => {
+    saveDevConfigs();
+    ShittimSpine.syncLoop();
+    ShittimSpine.onLayoutChange();
+    showToast("Shittim config saved.", "success");
+  });
+  el("dtReset").addEventListener("click", () => {
+    devConfigs[state.theme] = makeDefaultDevConfig(state.theme);
+    saveDevConfigs();
+    syncDevToolsUi();
+    ShittimSpine.applyClassroomIdle("random");
+    ShittimSpine.syncLoop();
+    ShittimSpine.onLayoutChange();
+    showToast("DevTools reset to defaults.", "info");
+  });
+)HTML";
+
+  html += R"HTML(
+
+  // Top bar controls
+  document.querySelectorAll(".theme-btn[data-theme-pick]").forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.themePick, true));
+  });
+  el("btnShittimBgm").addEventListener("click", () => ShittimBgm.setEnabled(!state.bgmEnabled, true));
+  el("setLiveMode").addEventListener("change", (e) => setLiveClassroom(e.target.value, true));
+  ShittimBgm.syncUi();
+  ShittimBgm.loadTrack(state.bgmTrack);
+
+  function syncSettingsAudioUi() {
+    const vCfg = getDevCfg().voice;
+    el("setVoiceVol").value = String(vCfg.volume);
+    el("setVoiceVolVal").textContent = Math.round(vCfg.volume * 100) + "%";
+    el("setVoiceMute").checked = Boolean(vCfg.muted);
+    ShittimBgm.syncUi();
+  }
+  function openSettingsModal(initialTab = "general") {
+    el("setGpu").value = state.gpuPreference === "dgpu" ? "dgpu" : "igpu";
+    el("setLiveMode").value = state.liveMode || "off";
+    el("setStartFullscreen").checked = state.startFullscreen !== false;
+    el("setLaunchOnStartup").checked = Boolean(state.launchOnStartup);
+    el("setPbFocused").value = state.playbackOtherFocused || "keep_running";
+    el("setPbMaximized").value = state.playbackOtherMaximized || "pause";
+    el("setPbFullscreen").value = state.playbackOtherFullscreen || "pause";
+    el("setPbPlayingAudio").value = state.playbackOtherPlayingAudio || "keep_running";
+    el("setPbDisplayAsleep").value = state.playbackDisplayAsleep || "stop";
+    el("setPbOnBattery").value = state.playbackOnBattery || "keep_running";
+    el("setProjectsDir").value = state.weMyProjectsDir || "";
+    el("setWorkshopDir").value = state.weWorkshopDir || "";
+    syncSettingsAudioUi();
+    if (state.panelCollapsed) setPanelCollapsed(false);
+    workspacePanel.classList.add("settings-active");
+    el("btnSettings").classList.add("on");
+    setSettingsTab(initialTab);
+  }
+  el("btnSettings").addEventListener("click", () => {
+    if (workspacePanel.classList.contains("settings-active")) closeSettingsView();
+    else openSettingsModal("general");
+  });
+  el("btnCloseSettingsView").addEventListener("click", closeSettingsView);
+  el("btnCancelSettings").addEventListener("click", closeSettingsView);
+  el("setBrowseProjects").addEventListener("click", () => post({ type: "browseSettingsFolder", target: "projects" }));
+  el("setClearProjects").addEventListener("click", () => { el("setProjectsDir").value = ""; });
+  el("setBrowseWorkshop").addEventListener("click", () => post({ type: "browseSettingsFolder", target: "workshop" }));
+  el("setClearWorkshop").addEventListener("click", () => { el("setWorkshopDir").value = ""; });
+  el("setBgmTrack").addEventListener("change", (e) => ShittimBgm.setTrack(e.target.value, true));
+  el("setBgmVol").addEventListener("input", (e) => ShittimBgm.setVolume(Number(e.target.value), true));
+  el("setBgmEnabled").addEventListener("change", (e) => ShittimBgm.setEnabled(e.target.checked, true));
+  el("setVoiceVol").addEventListener("input", (e) => {
+    const v = Number(e.target.value);
+    devConfigs.arona.voice.volume = v;
+    devConfigs.plana.voice.volume = v;
+    saveDevConfigs();
+    el("setVoiceVolVal").textContent = Math.round(v * 100) + "%";
+    ShittimVoice.sync();
+    if (dtOpen) syncDevToolsUi();
+  });
+  el("setVoiceMute").addEventListener("change", (e) => {
+    const muted = Boolean(e.target.checked);
+    devConfigs.arona.voice.muted = muted;
+    devConfigs.plana.voice.muted = muted;
+    saveDevConfigs();
+    ShittimVoice.sync();
+    if (dtOpen) syncDevToolsUi();
+  });
+  el("setSave").addEventListener("click", () => {
+    const nextGpu = el("setGpu").value === "dgpu" ? "dgpu" : "igpu";
+    const nextProj = el("setProjectsDir").value.trim();
+    const nextWork = el("setWorkshopDir").value.trim();
+    const nextFs = Boolean(el("setStartFullscreen").checked);
+    const nextStartup = Boolean(el("setLaunchOnStartup").checked);
+    const nextPbFocused = el("setPbFocused").value || "keep_running";
+    const nextPbMaximized = el("setPbMaximized").value || "pause";
+    const nextPbFullscreen = el("setPbFullscreen").value || "pause";
+    const nextPbPlayingAudio = el("setPbPlayingAudio").value || "keep_running";
+    const nextPbDisplayAsleep = el("setPbDisplayAsleep").value || "stop";
+    const nextPbOnBattery = el("setPbOnBattery").value || "keep_running";
+    state.gpuPreference = nextGpu;
+    state.weMyProjectsDir = nextProj;
+    state.weWorkshopDir = nextWork;
+    state.startFullscreen = nextFs;
+    state.launchOnStartup = nextStartup;
+    state.playbackOtherFocused = nextPbFocused;
+    state.playbackOtherMaximized = nextPbMaximized;
+    state.playbackOtherFullscreen = nextPbFullscreen;
+    state.playbackOtherPlayingAudio = nextPbPlayingAudio;
+    state.playbackDisplayAsleep = nextPbDisplayAsleep;
+    state.playbackOnBattery = nextPbOnBattery;
+    closeSettingsView();
+    post({
+      type: "saveStudioSettings",
+      gpuPreference: nextGpu,
+      weMyProjectsDir: nextProj,
+      weWorkshopDir: nextWork,
+      startFullscreen: nextFs,
+      launchOnStartup: nextStartup,
+      playbackOtherFocused: nextPbFocused,
+      playbackOtherMaximized: nextPbMaximized,
+      playbackOtherFullscreen: nextPbFullscreen,
+      playbackOtherPlayingAudio: nextPbPlayingAudio,
+      playbackDisplayAsleep: nextPbDisplayAsleep,
+      playbackOnBattery: nextPbOnBattery,
+    });
+  });
+  el("btnRefresh").addEventListener("click", () => {
+    post({ type: "refreshLibrary" });
+    showToast("Library refreshed.", "info");
+  });
+  function syncFullscreenUi(isFs) {
+    const btn = el("btnCloseToTray");
+    if (btn) btn.classList.toggle("is-hidden", !isFs);
+  }
+  el("btnCloseToTray").addEventListener("click", () => post({ type: "hideToTray" }));
+  el("btnImport").addEventListener("click", openImportModal);
+  el("btnUpdateAll").addEventListener("click", () => {
+    if (!state.chars.length) { showToast("No lobbies in library.", "error"); return; }
+    el("updSummary").textContent = `Update production engine files for all ${state.chars.length} lobbies?`;
+    openModal("updateModal");
+  });
+  el("updConfirm").addEventListener("click", () => {
+    closeModal("updateModal");
+    post({ type: "updateAllConfirm" });
+  });
+
+  // Selected hero + drawer actions
+  el("btnWallpaper").addEventListener("click", () => {
+    if (state.selectedIndex < 0) return;
+    const c = state.chars.find((x) => x.index === state.selectedIndex);
+    if (isLiveChar(c)) {
+      post({ type: "stopWallpaper" });
+      setDefaultSpeech();
+    } else {
+      applyWallpaperWithReaction(state.selectedIndex);
+    }
+  });
+  el("btnStudio").addEventListener("click", () => launchStudioFor(state.selectedIndex));
+  el("btnToggleInspector").addEventListener("click", () => setDrawerOpen(!state.drawerOpen));
+  el("btnCloseDrawer").addEventListener("click", () => setDrawerOpen(false));
+  el("btnExport").addEventListener("click", () => openExportModalFor(state.selectedIndex));
+  el("btnFolder").addEventListener("click", () => {
+    if (state.selectedIndex >= 0) post({ type: "openFolder", index: state.selectedIndex });
+  });
+  el("btnDelete").addEventListener("click", () => openDeleteModalFor(state.selectedIndex));
+  el("btnResetProps").addEventListener("click", () => {
+    if (state.selectedIndex >= 0) {
+      post({ type: "resetProps", index: state.selectedIndex });
+      showToast("Settings reset to defaults.", "info");
+    }
+  });
+
+  // Search, filter, sort, density
+  searchInput.addEventListener("input", () => {
+    state.search = searchInput.value;
+    searchClear.classList.toggle("show", state.search.length > 0);
+    renderGrid();
+  });
+  searchClear.addEventListener("click", () => {
+    searchInput.value = "";
+    state.search = "";
+    searchClear.classList.remove("show");
+    renderGrid();
+    searchInput.focus();
+  });
+  sortSelect.addEventListener("change", () => { state.sort = sortSelect.value; renderGrid(); });
+  document.querySelectorAll(".filter-btn[data-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.filter = btn.dataset.filter;
+      document.querySelectorAll(".filter-btn[data-filter]").forEach((x) => x.classList.toggle("active", x === btn));
+      renderGrid();
+    });
+  });
+  document.querySelectorAll(".dens-btn[data-dens]").forEach((b) => {
+    b.addEventListener("click", () => applyDensity(b.dataset.dens));
+  });
+
+  // Context menu wiring
+  window.addEventListener("click", (e) => { if (!ctxMenu.contains(e.target)) hideCtxMenu(); });
+  window.addEventListener("blur", hideCtxMenu);
+  el("gridPane").addEventListener("scroll", hideCtxMenu);
+  document.addEventListener("contextmenu", (e) => {
+    if (!e.target.closest(".card") && e.target.tagName !== "INPUT") {
+      e.preventDefault();
+      hideCtxMenu();
+    }
+  });
+  el("ctxToggleWp").addEventListener("click", () => {
+    const idx = state.ctxIdx;
+    hideCtxMenu();
+    if (idx < 0) return;
+    const c = state.chars.find((x) => x.index === idx);
+    if (isLiveChar(c)) post({ type: "stopWallpaper" });
+    else applyWallpaperWithReaction(idx);
+  });
+  el("ctxOpenStudio").addEventListener("click", () => {
+    const idx = state.ctxIdx;
+    hideCtxMenu();
+    if (idx >= 0) { state.selectedIndex = idx; launchStudioFor(idx); }
+  });
+  el("ctxOpenFolder").addEventListener("click", () => {
+    const idx = state.ctxIdx;
+    hideCtxMenu();
+    if (idx >= 0) post({ type: "openFolder", index: idx });
+  });
+  el("ctxExportWe").addEventListener("click", () => {
+    const idx = state.ctxIdx;
+    hideCtxMenu();
+    if (idx >= 0) openExportModalFor(idx);
+  });
+  el("ctxResetProps").addEventListener("click", () => {
+    const idx = state.ctxIdx;
+    hideCtxMenu();
+    if (idx >= 0) { post({ type: "resetProps", index: idx }); showToast("Settings reset to defaults.", "info"); }
+  });
+  el("ctxDeleteWp").addEventListener("click", () => {
+    const idx = state.ctxIdx;
+    hideCtxMenu();
+    if (idx >= 0) openDeleteModalFor(idx);
+  });
+  document.querySelectorAll("[data-ctx-dens]").forEach((item) => {
+    item.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyDensity(item.dataset.ctxDens);
+      hideCtxMenu();
+    });
+  });
+
+  // Delete / Export / Import modal actions
+)HTML";
+
+  html += R"HTML(  el("delConfirm").addEventListener("click", () => {
+    if (state.deleteIdx < 0) return;
+    el("delErr").textContent = "";
+    post({ type: "deleteCharacterConfirm", index: state.deleteIdx });
+  });
+  el("expBrowse").addEventListener("click", () => post({ type: "browsePreview" }));
+  el("expSubmit").addEventListener("click", () => {
+    const folderName = el("expFolder").value.trim();
+    const title = el("expTitle").value.trim();
+    if (!folderName) { el("expErr").textContent = "Folder name is required."; return; }
+    el("expErr").textContent = "";
+    post({
+      type: "exportWESubmit",
+      index: state.exportIdx,
+      folderName,
+      title: title || folderName,
+      previewPath: el("expPreview").value.trim(),
+      preserveWorkshopId: el("expPreserve").checked,
+    });
+  });
+
+  document.querySelectorAll(".imp-tab[data-imp-mode]").forEach((b) => {
+    b.addEventListener("click", () => { if (!importBusy) setImportMode(b.dataset.impMode); });
+  });
+  el("impBrowse").addEventListener("click", () => post({ type: "browseRawFolder" }));
+  el("impBrowseBaad").addEventListener("click", () => post({ type: "browseBaadDir" }));
+  el("impBrowseCli").addEventListener("click", () => post({ type: "browseAssetStudioCli" }));
+  el("impBrowseBundle").addEventListener("click", () => post({ type: "browseBundleFolder" }));
+  el("impCharId").addEventListener("input", () => {
+    const id = el("impCharId").value.trim();
+    const lower = id.toLowerCase();
+    if (!el("impFolder").value || el("impFolder").value === impAutoSyncedFolder) {
+      el("impFolder").value = lower;
+      impAutoSyncedFolder = lower;
+    }
+    if (!el("impTitle").value || el("impTitle").value === impAutoSyncedTitle) {
+      el("impTitle").value = id;
+      impAutoSyncedTitle = id;
+    }
+  });
+  el("impSubmit").addEventListener("click", () => {
+    if (importBusy) return;
+    const folderName = el("impFolder").value.trim();
+    const title = el("impTitle").value.trim();
+    if (!folderName) { el("impErr").textContent = "Target folder name is required."; return; }
+    el("impErr").textContent = "";
+    if (importMode === "raw") {
+      const rawDir = el("impRawDir").value.trim();
+      if (!rawDir) { el("impErr").textContent = "Select a raw extracted character folder."; return; }
+      post({ type: "importNewSubmit", rawDir, folderName, title: title || folderName });
+      return;
+    }
+    const baadDir = el("impBaadDir").value.trim();
+    const assetStudioCliPath = el("impCliPath").value.trim();
+    const charId = el("impCharId").value.trim();
+    const bgmTrack = el("impBgmTrack").value.trim();
+    const bundleDir = el("impBundleDir").value.trim();
+    if (!charId && !bgmTrack && !bundleDir) {
+      el("impErr").textContent = "Enter a character ID, BGM track, or select a local .bundle folder.";
+      return;
+    }
+    if ((charId || bgmTrack) && !baadDir) {
+      el("impErr").textContent = "Locate your BAAD folder (baad.exe and baax.exe).";
+      return;
+    }
+    if ((charId || bundleDir) && !assetStudioCliPath) {
+      el("impErr").textContent = "Locate AssetStudio.CLI.exe.";
+      return;
+    }
+    el("impLog").textContent = "Starting extraction...\n";
+    el("impLog").classList.add("show");
+    setImportBusy(true);
+    post({
+      type: "importExtractSubmit",
+      baadDir,
+      assetStudioCliPath,
+      charId,
+      bgmTrack,
+      bundleDir,
+      server: el("impServer").value,
+      platform: el("impPlatform").value,
+      folderName,
+      title: title || charId || folderName,
+    });
+  });
+
+  // Top wallpaper controls
+  el("wpPauseBtn").addEventListener("click", () => post({ type: "togglePause" }));
+  el("wpMuteBtn").addEventListener("click", () => post({ type: "toggleMute" }));
+  el("wpFpsBtn").addEventListener("click", () => {
+    const next = state.wallpaper.fps === 30 ? 60 : (state.wallpaper.fps === 60 ? 0 : 30);
+    post({ type: "setFps", fps: next });
+  });
+  el("wpStopBtn").addEventListener("click", () => post({ type: "stopWallpaper" }));
+
+  // Keyboard shortcuts
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "F11") {
+      e.preventDefault();
+      post({ type: "toggleFullscreen" });
+      return;
+    }
+    if (e.altKey && (e.key === "d" || e.key === "D")) {
+      e.preventDefault();
+      setDevToolsOpen(!dtOpen);
+      return;
+    }
+    if (e.key === "Escape") { hideCtxMenu(); closeAllModals(); return; }
+    if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+      e.preventDefault();
+      searchInput.focus();
+    }
+  });
+
+  // C++ <-> WebView2 bridge listener
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener("message", (ev) => {
+      const msg = ev && ev.data;
+      if (!msg || !msg.type) return;
+      if (msg.type === "libraryData") {
+        state.chars = Array.isArray(msg.chars) ? msg.chars : [];
+        if (typeof msg.selectedIndex === "number") state.selectedIndex = msg.selectedIndex;
+        if (typeof msg.gpuPreference === "string") {
+          state.gpuPreference = msg.gpuPreference;
+          const sGpu = el("setGpu");
+          if (sGpu) sGpu.value = msg.gpuPreference;
+        }
+        if (typeof msg.weMyProjectsDir === "string") state.weMyProjectsDir = msg.weMyProjectsDir;
+        if (typeof msg.weWorkshopDir === "string") state.weWorkshopDir = msg.weWorkshopDir;
+        if (typeof msg.startFullscreen === "boolean") state.startFullscreen = msg.startFullscreen;
+        if (typeof msg.isFullscreen === "boolean") syncFullscreenUi(msg.isFullscreen);
+        if (typeof msg.launchOnStartup === "boolean") state.launchOnStartup = msg.launchOnStartup;
+        if (typeof msg.playbackOtherFocused === "string") state.playbackOtherFocused = msg.playbackOtherFocused;
+        if (typeof msg.playbackOtherMaximized === "string") state.playbackOtherMaximized = msg.playbackOtherMaximized;
+        if (typeof msg.playbackOtherFullscreen === "string") state.playbackOtherFullscreen = msg.playbackOtherFullscreen;
+        if (typeof msg.playbackOtherPlayingAudio === "string") state.playbackOtherPlayingAudio = msg.playbackOtherPlayingAudio;
+        if (typeof msg.playbackDisplayAsleep === "string") state.playbackDisplayAsleep = msg.playbackDisplayAsleep;
+        if (typeof msg.playbackOnBattery === "string") state.playbackOnBattery = msg.playbackOnBattery;
+        if (typeof msg.baadDir === "string") savedBaadDir = msg.baadDir;
+        if (typeof msg.assetStudioCliPath === "string") savedCliPath = msg.assetStudioCliPath;
+        state.thumbRev++;
+        renderGrid();
+        renderSelectedHero();
+
+        // Mandatory iGPU guard: Live classroom defaults OFF when gpuPreference === 'igpu'
+        if (!state.liveInitialized) {
+          state.liveInitialized = true;
+          const savedLive = localStorage.getItem("shittim_live_classroom");
+          let initMode = "off";
+          if (!REDUCED_MOTION) {
+            if (savedLive === "always" || savedLive === "focus" || savedLive === "off") initMode = savedLive;
+            else if (savedLive === "on") initMode = "focus";
+            else initMode = state.gpuPreference === "dgpu" ? "focus" : "off";
+          }
+          setLiveClassroom(initMode, false);
+        }
+
+        if (msg.openExportModal && state.selectedIndex >= 0) {
+          openExportModalFor(state.selectedIndex);
+        }
+        if (msg.openShittimSettings) {
+          openSettingsModal("general");
+        }
+      } else if (msg.type === "openShittimSettings") {
+        openSettingsModal("general");
+      } else if (msg.type === "fullscreenState") {
+        if (typeof msg.isFullscreen === "boolean") syncFullscreenUi(msg.isFullscreen);
+      } else if (msg.type === "wallpaperState") {
+        state.wallpaper = Object.assign(state.wallpaper, msg.state || {});
+        renderTopWallpaperPill();
+        renderGrid();
+        renderSelectedHero();
+        setDefaultSpeech();
+      } else if (msg.type === "charProperties") {
+        if (msg.index === state.selectedIndex) {
+          state.props = Array.isArray(msg.props) ? msg.props : [];
+          renderProperties();
+        }
+      } else if (msg.type === "previewPicked") {
+        if (msg.path) el("expPreview").value = msg.path;
+      } else if (msg.type === "rawFolderPicked") {
+        if (msg.path) {
+          el("impRawDir").value = msg.path;
+          if (!el("impFolder").value && msg.folderName) el("impFolder").value = msg.folderName;
+          if (!el("impTitle").value && msg.folderName) el("impTitle").value = msg.folderName;
+        }
+      } else if (msg.type === "settingsFolderPicked") {
+        if (msg.path) {
+          if (msg.target === "workshop") el("setWorkshopDir").value = msg.path;
+          else el("setProjectsDir").value = msg.path;
+        }
+      } else if (msg.type === "toolPathPicked") {
+        if (msg.path) {
+          if (msg.target === "baadDir") { savedBaadDir = msg.path; el("impBaadDir").value = msg.path; }
+          if (msg.target === "assetStudioCli") { savedCliPath = msg.path; el("impCliPath").value = msg.path; }
+          if (msg.target === "bundleDir") {
+            el("impBundleDir").value = msg.path;
+            if (!el("impFolder").value && msg.folderName) el("impFolder").value = msg.folderName;
+            if (!el("impTitle").value && msg.folderName) el("impTitle").value = msg.folderName;
+          }
+        }
+      } else if (msg.type === "importLog") {
+        if (msg.line) {
+          const box = el("impLog");
+          box.classList.add("show");
+          box.textContent += msg.line + "\n";
+          box.scrollTop = box.scrollHeight;
+        }
+      } else if (msg.type === "modalError") {
+        if (msg.modal === "export") el("expErr").textContent = msg.error || "Export failed.";
+        if (msg.modal === "import") { setImportBusy(false); el("impErr").textContent = msg.error || "Import failed."; }
+        if (msg.modal === "delete") el("delErr").textContent = msg.error || "Delete failed.";
+      } else if (msg.type === "modalSuccess") {
+        if (msg.modal === "export" || msg.openDir) closeModal("exportModal");
+        if (msg.modal === "import") { setImportBusy(false); closeModal("importModal"); }
+        if (msg.modal === "delete") closeModal("deleteModal");
+        if (msg.message) showToast(msg.message, "success", msg.actionPath || msg.openDir || "");
+      } else if (msg.type === "toast") {
+        if (msg.message) showToast(msg.message, msg.kind || "info", msg.actionPath || "");
+      }
+    });
+  }
+
+  applyTheme(state.theme, false);
+  updateLiveToggleUi();
+  post({ type: "uiReady" });
+})();
+</script>
+</body>
+</html>
+)HTML";
+
+  return html;
+}

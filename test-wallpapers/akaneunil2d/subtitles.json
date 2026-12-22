@@ -1,0 +1,82 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0307_memoriallobby_1_1.ogg",
+      "subtitle": "Heh..."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0307_memoriallobby_1_2.ogg",
+      "subtitle": "This is more embarrassing than I expected.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0307_memoriallobby_2_1.ogg",
+      "subtitle": "Being honest with myself..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0307_memoriallobby_2_2.ogg",
+      "subtitle": "It's a feeling I just can't get used to.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0307_memoriallobby_3_1.ogg",
+      "subtitle": "Yes, you're right."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0307_memoriallobby_3_2.ogg",
+      "subtitle": "I think it was something I truly needed.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0307_memoriallobby_4_1.ogg",
+      "subtitle": "I've caused you so much trouble, Sensei."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0307_memoriallobby_4_2.ogg",
+      "subtitle": "Even so, getting to meet you...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0307_memoriallobby_4_3.ogg",
+      "subtitle": "Yes, I really do consider myself fortunate.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0307_memoriallobby_5_1.ogg",
+      "subtitle": "Everything flows onward, destined to be forgotten eventually."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0307_memoriallobby_5_2.ogg",
+      "subtitle": "Even this very moment... someday...",
+      "append": true
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0307_memoriallobby_6_1.ogg",
+      "subtitle": "Still, I will remember."
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0307_memoriallobby_6_2.ogg",
+      "subtitle": "Even if you should forget, Sensei...",
+      "append": true
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0307_memoriallobby_6_3.ogg",
+      "subtitle": "Because what truly matters is never lost.",
+      "append": true
+    }
+  ]
+}

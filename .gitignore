@@ -1,0 +1,43 @@
+# Build outputs
+build/
+**/build/
+build-*/
+**/build-*/
+release/
+**/release/
+out/
+
+# Node / Web FX
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-studio/
+**/dist-studio/
+
+# Internal development notes, specs & local scripts
+memori.md
+**/memori.md
+docs/CROSS_OS_ROADMAP.md
+player/PORTING_SPEC.md
+scripts/rebuild.sh
+
+# Local configs, IDE & runtime artifacts
+.env
+.env.local
+imgui.ini
+**/imgui.ini
+*.user
+*.suo
+*.log
+*.bak
+studio/Microsoft/
+
+# Local toolchains
+player/tools/dxc/
+player/tools/linux_dxc/
+
+# Backups & archives
+_backups/
+studio/backups/
+*.zip

@@ -1,0 +1,65 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0186_memoriallobby_1_1.ogg",
+      "subtitle": "Haa... haa... I'm sorry, Sensei."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0186_memoriallobby_1_2.ogg",
+      "subtitle": "I never meant to let you see me like this...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0186_memoriallobby_2_1.ogg",
+      "subtitle": "I'm sorry. Let me catch my breath first, and then..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0186_memoriallobby_2_2.ogg",
+      "subtitle": "Haa... haa...",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0186_memoriallobby_3_1.ogg",
+      "subtitle": "Huh? Oh, um, I didn't mean it like that..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0186_memoriallobby_3_2.ogg",
+      "subtitle": "J-Just hearing you say that means so much to me. Phew...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0186_memoriallobby_4_1.ogg",
+      "subtitle": "To think that you care about me like this, Sensei..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0186_memoriallobby_4_2.ogg",
+      "subtitle": "I never would have imagined it.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0186_memoriallobby_5_1.ogg",
+      "subtitle": "Um, I'm not sure if I should say this out loud, but..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0186_memoriallobby_5_2.ogg",
+      "subtitle": "It feels like I'm hogging you all to myself—I might be punished for this. Still...",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0186_memoriallobby_5_3.ogg",
+      "subtitle": "I'm so happy to spend this time with you.",
+      "append": true
+    }
+  ]
+}

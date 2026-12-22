@@ -1,0 +1,91 @@
+{
+  "default": {
+    "sid": "CH0307",
+    "resourceId": "CH0307",
+    "bgm": "Track_216.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "1_All_camera",
+    "panBone": "",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro_1",
+        "start": 0,
+        "end": 2.833
+      },
+      {
+        "name": "FX_intro_2",
+        "start": 2.833,
+        "end": 5
+      },
+      {
+        "name": "FX_intro_3",
+        "start": 5,
+        "end": 7.167
+      },
+      {
+        "name": "FX_intro_4",
+        "start": 7.167,
+        "end": 9.833
+      },
+      {
+        "name": "FX_intro_5",
+        "start": 9.833,
+        "end": 12.5
+      },
+      {
+        "name": "FX_intro_4",
+        "start": 12.5,
+        "end": 16.667
+      }
+    ],
+    "bones": {
+      "talk": "body_B",
+      "look": "Touch_Eye_Key",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      }
+    },
+    "pat1Bounds": [
+      0.0654,
+      0.0929,
+      0.0254,
+      -0.031,
+      0.6555
+    ],
+    "talkBounds": [
+      0.1204,
+      0.2839,
+      -0.1344,
+      0.1155,
+      0.5978
+    ]
+  }
+}

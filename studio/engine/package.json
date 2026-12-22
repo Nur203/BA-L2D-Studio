@@ -1,0 +1,30 @@
+{
+  "name": "ba-memoriallobby-fx",
+  "description": "Interactive Blue Archive Memorial Lobby WebGL FX engine for Wallpaper Engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/init-char.mjs --auto",
+    "dev": "vite",
+    "sync:project": "node scripts/sync-project-json.mjs",
+    "validate:dist": "node scripts/validate-dist.mjs",
+    "sync:engine": "node scripts/sync-engine.mjs",
+    "build": "node scripts/sync-project-json.mjs && vite build && node scripts/validate-dist.mjs",
+    "build:studio": "vite build --mode studio",
+    "preview": "vite preview",
+    "inspect:skel": "node scripts/inspect-skel.mjs",
+    "init-char": "node scripts/init-char.mjs",
+    "extract:bundle": "node scripts/extract-bundle.mjs",
+    "fix:bgm": "python scripts/fix-bgm.py"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans": "^5.3.0",
+    "ba-click-fx": "^1.3.15",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.3",
+    "vite": "^6.2.4"
+  }
+}
