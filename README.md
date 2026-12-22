@@ -22,7 +22,7 @@ Cross-platform (**Windows 11 & Linux**) native Memorial Lobby Live2D / Spine 4.2
 1. Clone the repository and run the automated setup & build script:
 
 ```bash
-git clone <YOUR_REPO_URL>
+git clone https://github.com/Nur203/BA-L2D-Studio.git
 cd BA-L2D-Studio-Final
 bash scripts/setup_and_build_linux.sh
 ```
