@@ -1,0 +1,74 @@
+{
+  "default": {
+    "resourceId": "CH0322",
+    "postProcessFiles": [
+      "./effects/CH0322/LiftGammaGain.json",
+      "./effects/CH0322/ColorAdjustments.json",
+      "./effects/CH0322/ChromaticAberration.json",
+      "./effects/CH0322/DepthOfField.json",
+      "./effects/CH0322/PaniniProjection.json"
+    ],
+    "bgm": "Track_372.ogg",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1.0
+      },
+      "duringZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1.0
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1.0
+      }
+    },
+    "slotOverrides": {
+      "fx*": {
+        "alphaMult": 0.25
+      }
+    },
+    "scale": 1,
+    "cameraBone": "00_Main_Camera",
+    "panBone": "01_All_Layer",
+    "bones": {
+      "pat1": {
+        "hitbox": "Touch_Point_key",
+        "control": "Touch_Point_Rot"
+      },
+      "pat2": {
+        "hitbox": "Hair_Rot_02",
+        "control": "Touch_Point_Rot"
+      },
+      "look": "Touch_Eye",
+      "talk": "Spine_02"
+    },
+    "pat1Bounds": [
+      0.0982,
+      0.0411,
+      0.0142,
+      -0.0226,
+      -0.2855
+    ],
+    "pat2Bounds": [
+      0.0992,
+      0.0718,
+      0.0125,
+      0.0472,
+      -0.2911
+    ],
+    "talkBounds": [
+      0.0975,
+      0.2428,
+      0.0443,
+      -0.105,
+      0.4348
+    ]
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "default": {
+    "sid": "CH0344",
+    "resourceId": "CH0344",
+    "bgm": "Track_358.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro1",
+        "start": 0,
+        "end": 2.333
+      },
+      {
+        "name": "FX_intro2",
+        "start": 2.333,
+        "end": 4
+      },
+      {
+        "name": "FX_intro3",
+        "start": 4,
+        "end": 5.667
+      },
+      {
+        "name": "FX_intro4",
+        "start": 5.667,
+        "end": 7.667
+      },
+      {
+        "name": "FX_intro5",
+        "start": 7.667,
+        "end": 15
+      }
+    ],
+    "bones": {
+      "talk": "Spine_02_Rot",
+      "look": "Touch_Eye_Key",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      }
+    },
+    "pat1Bounds": [
+      0.0733,
+      0.0904,
+      -0.0026,
+      -0.0726,
+      0.202
+    ],
+    "slotOverrides": {
+      "FX_bloom_01": 0.25,
+      "FX_bloom_010": 0.25,
+      "FX_bloom_02": 0.25,
+      "FX_bloom_011": 0.25,
+      "FX_bloom_03": 0.25,
+      "FX_bloom_012": 0.25,
+      "FX_bloom_04": 0.25,
+      "FX_bloom_019": 0.25,
+      "FX_bloom_013": 0.25,
+      "FX_bloom_05": 0.25,
+      "FX_bloom_014": 0.25,
+      "FX_bloom_06": 0.25,
+      "FX_bloom_015": 0.25,
+      "FX_bloom_07": 0.25,
+      "FX_bloom_016": 0.25,
+      "FX_bloom_08": 0.25,
+      "FX_bloom_017": 0.25,
+      "FX_bloom_09": 0.25,
+      "FX_bloom_018": 0.25,
+      "FX_bloom_10": 0.25,
+      "FX_bloom_22": 0.25,
+      "FX_bloom_11": 0.25,
+      "FX_bloom_12": 0.25,
+      "FX_bloom_24": 0.25,
+      "FX_bloom_13": 0.25,
+      "FX_bloom_25": 0.25,
+      "FX_bloom_14": 0.25,
+      "FX_bloom_26": 0.25,
+      "FX_bloom_15": 0.25,
+      "FX_bloom_27": 0.25,
+      "FX_bloom_16": 0.25,
+      "FX_bloom_34": 0.25,
+      "FX_bloom_28": 0.25,
+      "FX_bloom_17": 0.25,
+      "FX_bloom_29": 0.25,
+      "FX_bloom_18": 0.25,
+      "FX_bloom_30": 0.25,
+      "FX_bloom_19": 0.25,
+      "FX_bloom_31": 0.25,
+      "FX_bloom_20": 0.25,
+      "FX_bloom_23": 0.25,
+      "FX_bloom_32": 0.25,
+      "FX_bloom_21": 0.25,
+      "FX_bloom_33": 0.25,
+      "building_bloom": 0.25,
+      "lamp_bloom_b": 0.25,
+      "lamp_bloom_a": 0.25,
+      "water_bloom_01": 0.25,
+      "water_bloom_02": 0.25,
+      "water_bloom_03": 0.25,
+      "water_bloom_04": 0.25
+    },
+    "cameraBone": "All_Layer",
+    "talkBounds": [
+      0.0989,
+      0.2927,
+      0.0622,
+      -0.1119,
+      0.6343
+    ]
+  }
+}

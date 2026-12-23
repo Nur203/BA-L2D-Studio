@@ -24,7 +24,7 @@ class StudioApp {
   StudioApp() = default;
   ~StudioApp();
 
-  int Run(HINSTANCE hInstance, int nCmdShow);
+  int Run(HINSTANCE hInstance, int nCmdShow, bool launchedOnStartup = false);
 
  private:
   enum class ViewMode { Library, Studio };
@@ -76,6 +76,7 @@ class StudioApp {
   void ShowStudioWindow();
   void ApplyFullscreen(bool enabled);
   void RefreshFullscreenDwm();
+  void SyncFullscreenWallpaperPause();
   void DestroyStudioWebView();
   void SyncPlaybackPolicyToHost();
   void ExitApp();
@@ -87,10 +88,13 @@ class StudioApp {
 
   NOTIFYICONDATAW m_trayIcon{};
   bool m_trayAdded = false;
+  UINT m_wmTaskbarCreated = 0;
   bool m_exiting = false;
   bool m_openExportOnLibraryReady = false;
   bool m_openSettingsOnLibraryReady = false;
   bool m_isFullscreen = false;
+  bool m_fullscreenPauseApplied = false;
+  bool m_pausedByFullscreen = false;
   WINDOWPLACEMENT m_savedPlacement{sizeof(WINDOWPLACEMENT)};
   ViewMode m_viewMode = ViewMode::Library;
   WallpaperHost m_wallpaperHost;
@@ -155,7 +159,10 @@ class StudioApp {
   bool m_displayAsleep = false;
   bool m_sessionLocked = false;
   std::atomic<bool> m_importRunning{false};
+  std::atomic<bool> m_importCancel{false};
   std::thread m_importThread;
+  std::atomic<bool> m_updaterRunning{false};
+  std::thread m_updaterThread;
 
   struct DevIpcJob {
     nlohmann::json idVal;

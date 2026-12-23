@@ -1,0 +1,142 @@
+{
+  "default": {
+    "sid": "CH0345",
+    "resourceId": "CH0345",
+    "bgm": "Track_340.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "Main_Camera",
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro_1",
+        "start": 0,
+        "end": 2.333
+      },
+      {
+        "name": "FX_intro_2",
+        "start": 2.333,
+        "end": 5
+      },
+      {
+        "name": "FX_intro_3",
+        "start": 5,
+        "end": 6.667
+      },
+      {
+        "name": "FX_intro_4",
+        "start": 6.667,
+        "end": 8
+      },
+      {
+        "name": "FX_intro_5",
+        "start": 8,
+        "end": 12.633
+      },
+      {
+        "name": "FX_intro_6",
+        "start": 12.633,
+        "end": 17.667
+      }
+    ],
+    "bones": {
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      },
+      "look": "Touch_Eye_Key",
+      "talk": "Body_Front"
+    },
+    "pat1Bounds": [
+      0.0873,
+      0.1077,
+      0.0228,
+      -0.0881,
+      0.4693
+    ],
+    "talkBounds": [
+      0.1324,
+      0.3917,
+      -0.0548,
+      0.1952,
+      0.52
+    ],
+    "slotOverrides": {
+      "Intro_FX": 0.2,
+      "FX_B_reflection2": 0.2,
+      "FX_B_reflection3": 0.2,
+      "FX_B_reflection4": 0.2,
+      "FX_halo_screen": 0.2,
+      "FX_B_hair_3": 0.2,
+      "FX_B_hair_14": 0.2,
+      "FX_B_hair_7": 0.2,
+      "FX_B_hair_10": 0.2,
+      "FX_Shadow": 0.2,
+      "FX_L_arm_1": 0.2,
+      "FX_L_arm_4": 0.2,
+      "FX_L_arm_2": 0.2,
+      "FX_L_arm_3": 0.2,
+      "FX_R_arm_2": 0.2,
+      "FX_R_arm_5": 0.2,
+      "FX_R_arm_3": 0.2,
+      "FX_R_arm_4": 0.2,
+      "FX_R_shoulder": 0.2,
+      "FX_R_shoulder3": 0.2,
+      "FX_R_shoulder2": 0.2,
+      "FX_R_shoulder4": 0.2,
+      "FX_F_hair": 0.2,
+      "FX_F_hair4": 0.2,
+      "FX_F_hair2": 0.2,
+      "FX_F_hair3": 0.2,
+      "FX_B_hair_1": 0.2,
+      "FX_B_hair_16": 0.2,
+      "FX_B_hair_5": 0.2,
+      "FX_B_hair_12": 0.2,
+      "FX_B_hair_2": 0.2,
+      "FX_B_hair_15": 0.2,
+      "FX_B_hair_6": 0.2,
+      "FX_B_hair_11": 0.2,
+      "FX_B_hair_4": 0.2,
+      "FX_B_hair_13": 0.2,
+      "FX_B_hair_8": 0.2,
+      "FX_B_hair_9": 0.2,
+      "FX_Sunlight": 0.2,
+      "FX_Sunlight2": 0.2,
+      "FX_Bracelet": 0.2,
+      "FX_Bracelet4": 0.2,
+      "FX_Bracelet2": 0.2,
+      "FX_Bracelet3": 0.2,
+      "FX_L_Earring_2": 0.2,
+      "FX_L_Earring_1": 0.2,
+      "FX_R_Earring_3": 0.2,
+      "FX_R_Earring_2": 0.2,
+      "FX_R_Earring_1": 0.2
+    }
+  }
+}

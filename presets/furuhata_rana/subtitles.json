@@ -1,0 +1,88 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0322_memoriallobby_1_1.ogg",
+      "subtitle": "...Thank you for everything, Sensei. "
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0322_memoriallobby_1_2.ogg",
+      "subtitle": "That’s a familiar ceiling...",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0322_memoriallobby_1_3.ogg",
+      "subtitle": "I’m glad we managed to see each other.",
+      "reset": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0322_memoriallobby_2_1.ogg",
+      "subtitle": "Huh? Why am I in a delivery package? “Because I fit.”"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0322_memoriallobby_2_2.ogg",
+      "subtitle": "I bought a train ticket, and then I couldn’t afford to buy any souvenirs...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0322_memoriallobby_2_3.ogg",
+      "subtitle": "Then I noticed there was a box addressed to you at Schale. So I decided to become your souvenir.",
+      "reset": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0322_memoriallobby_3_1.ogg",
+      "subtitle": "No problem. I’m good at keeping myself occupied"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0322_memoriallobby_3_2.ogg",
+      "subtitle": "The packing material was nice and soft, and you were careful when opening it, so I’m unscathed.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0322_memoriallobby_3_3.ogg",
+      "subtitle": "Hehe...",
+      "reset": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0322_memoriallobby_4_1.ogg",
+      "subtitle": "I’m so happy to see your face again."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0322_memoriallobby_4_2.ogg",
+      "subtitle": "I’ve really missed you, Sensei.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0322_memoriallobby_4_3.ogg",
+      "subtitle": "Mm...",
+      "reset": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0322_memoriallobby_5_1.ogg",
+      "subtitle": "Yaaawn..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0322_memoriallobby_5_2.ogg",
+      "subtitle": "Well then, good night.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0322_memoriallobby_5_3.ogg",
+      "subtitle": "Zzz..."
+    }
+  ]
+}

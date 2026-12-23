@@ -8,11 +8,12 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $EngineDir = Join-Path $RepoRoot "engine"
 if ([string]::IsNullOrWhiteSpace($OutDir)) {
-  $OutDir = Join-Path $RepoRoot "release\BA-L2D-Studio-portable"
+  $OutDir = Join-Path $RepoRoot "release\Shittim-Chest-Studio-portable"
 }
 
 function Invoke-Checked {
@@ -58,15 +59,15 @@ try {
   if (-not (Test-Path (Join-Path $RepoRoot "build\CMakeCache.txt"))) {
     Invoke-Checked "cmake --preset release" { & $CmakeExe --preset release }
   }
-  Invoke-Checked "cmake --build --preset release (BA-L2D-Studio)" {
-    & $CmakeExe --build --preset release --target BA-L2D-Studio
+  Invoke-Checked "cmake --build --preset release (Shittim-Chest-Studio)" {
+    & $CmakeExe --build --preset release --target Shittim-Chest-Studio
   }
 } finally {
   Pop-Location
 }
 
 # 3. Assemble standalone portable release folder (no Node.js / no OneDrive required)
-$ExeSrc = Join-Path $RepoRoot "build\Release\BA-L2D-Studio.exe"
+$ExeSrc = Join-Path $RepoRoot "build\Release\Shittim-Chest-Studio.exe"
 $DistSrc = Join-Path $EngineDir "dist"
 $DistStudioSrc = Join-Path $EngineDir "dist-studio"
 $DistHybridSrc = Join-Path $EngineDir "dist-hybrid"
@@ -110,7 +111,7 @@ $OutDistHybrid = Join-Path $OutEngine "dist-hybrid"
 $OutTemplates = Join-Path $OutEngine "templates"
 New-Item -ItemType Directory -Force -Path $OutDist, $OutDistStudio, $OutDistHybrid, $OutTemplates | Out-Null
 
-Copy-Item -Path $ExeSrc -Destination (Join-Path $OutDir "BA-L2D-Studio.exe") -Force
+Copy-Item -Path $ExeSrc -Destination (Join-Path $OutDir "Shittim-Chest-Studio.exe") -Force
 
 foreach ($item in @("index.html", "project.json", "assets", "css", "js")) {
   $p = Join-Path $DistSrc $item
@@ -158,11 +159,29 @@ $OutShittimAssets = Join-Path $OutDir "assets\shittim"
 New-Item -ItemType Directory -Force -Path $OutShittimAssets | Out-Null
 Copy-Item -Path (Join-Path $ShittimAssetsSrc "*") -Destination $OutShittimAssets -Recurse -Force
 
+$MonorepoRoot = Split-Path -Parent $RepoRoot
+$PresetsSrc = Join-Path $MonorepoRoot "presets"
+if (-not (Test-Path (Join-Path $PresetsSrc "index.json"))) {
+  $PresetsSrc = Join-Path $RepoRoot "presets"
+}
+if (Test-Path (Join-Path $PresetsSrc "index.json")) {
+  $OutPresets = Join-Path $OutDir "presets"
+  New-Item -ItemType Directory -Force -Path $OutPresets | Out-Null
+  Copy-Item -Path (Join-Path $PresetsSrc "*") -Destination $OutPresets -Recurse -Force
+  Write-Host "  Included curated presets from $PresetsSrc" -ForegroundColor Gray
+}
+
 if ($CreateZip) {
   $ZipPath = "$OutDir.zip"
   if (Test-Path $ZipPath) { Remove-Item -Path $ZipPath -Force }
-  Compress-Archive -Path (Join-Path $OutDir "*") -DestinationPath $ZipPath -CompressionLevel Optimal
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  [System.IO.Compression.ZipFile]::CreateFromDirectory($OutDir, $ZipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+  $ZipHash = (Get-FileHash -LiteralPath $ZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+  $ZipName = Split-Path -Leaf $ZipPath
+  $ShaPath = "$ZipPath.sha256"
+  [System.IO.File]::WriteAllText($ShaPath, "$ZipHash  $ZipName`n", (New-Object System.Text.UTF8Encoding($false)))
   Write-Host "ZIP created: $ZipPath" -ForegroundColor Green
+  Write-Host "SHA-256 written: $ShaPath ($ZipHash)" -ForegroundColor Green
 }
 
 $files = Get-ChildItem -Path $OutDir -Recurse -File

@@ -1,0 +1,41 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0267_memoriallobby_1_1.ogg",
+      "subtitle": "I've taken tons of photos, but this is my first time having mine taken."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0267_memoriallobby_1_2.ogg",
+      "subtitle": "I'm not really sure what to do at times like this.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0267_memoriallobby_2_1.ogg",
+      "subtitle": "Should I smile like this?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0267_memoriallobby_2_2.ogg",
+      "subtitle": "Move closer to the flowers? Got it.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0267_memoriallobby_3.ogg",
+      "subtitle": "These flowers... they smell so nice."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0267_memoriallobby_4.ogg",
+      "subtitle": "I found this place by chance, but thanks to you, Sensei, I got to come here."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0267_memoriallobby_5.ogg",
+      "subtitle": "Thank you, Sensei. This became a wonderful memory."
+    }
+  ]
+}

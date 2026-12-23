@@ -24,6 +24,16 @@ docs/CROSS_OS_ROADMAP.md
 player/PORTING_SPEC.md
 scripts/rebuild.sh
 
+# Linux (deferred to v0.2.0)
+.github/workflows/linux-build.yml
+player/src/linux/
+player/src/main_linux.cpp
+studio/src/linux/
+studio/src/main_linux.cpp
+scripts/setup_and_build_linux.sh
+studio/scripts/package-portable-linux.sh
+*.tar.gz
+
 # Local configs, IDE & runtime artifacts
 .env
 .env.local

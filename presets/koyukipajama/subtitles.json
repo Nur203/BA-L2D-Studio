@@ -1,0 +1,65 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0310_memoriallobby_1_1.ogg",
+      "subtitle": "Ahh! Why would you use that then?!"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0310_memoriallobby_1_2.ogg",
+      "subtitle": "I told you to do it AFTER I went!",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0310_memoriallobby_2_1.ogg",
+      "subtitle": "Are you trying to undermine my flawless plan?!"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0310_memoriallobby_2_2.ogg",
+      "subtitle": "When I even got up early and saved a spot just for you, Sensei!!",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0310_memoriallobby_3_1.ogg",
+      "subtitle": "...Huh? That's a different issue entirely?"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0310_memoriallobby_3_2.ogg",
+      "subtitle": "If I really want to go there... Sensei's the one who spent more coins...?",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0310_memoriallobby_4_1.ogg",
+      "subtitle": "Hmm... Well, that IS true, but..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0310_memoriallobby_4_2.ogg",
+      "subtitle": "All righty, let's call it even! Temporary truce!",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0310_memoriallobby_5_1.ogg",
+      "subtitle": "Right! This next run is going to be the one! I just feel it!!"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0310_memoriallobby_5_2.ogg",
+      "subtitle": "...Nihaha!",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0310_memoriallobby_5_3.ogg",
+      "subtitle": "...Nihahaha...",
+      "append": true
+    }
+  ]
+}

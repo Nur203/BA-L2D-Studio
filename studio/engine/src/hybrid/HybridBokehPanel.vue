@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onUnmounted } from "vue";
-import { devSetVfx } from "./nativeBridge.js";
+import { devSetVfx, devSetVfxQueued } from "./nativeBridge.js";
 import "./hybridPanel.css";
 
 const PHASES = [
@@ -50,7 +50,45 @@ const hexToRgb = (hex) => {
 };
 const colorHex = computed(() => rgbToHex(b.value.color));
 
+const applyOptimistic = (patch) => {
+  if (!props.vfx || typeof props.vfx !== "object") return;
+  const curBokeh = props.vfx.bokeh || {};
+  const curEdit = props.vfx.edit || {};
+  const nextBokeh = { ...curBokeh };
+  const nextEdit = { ...curEdit };
+  if (typeof patch.opacity === "number") nextBokeh.opacity = patch.opacity;
+  if (typeof patch.crossLayerMinDist === "number") nextBokeh.crossLayerMinDist = patch.crossLayerMinDist;
+  if (typeof patch.brushRadius === "number") nextEdit.brushRadius = patch.brushRadius;
+  if (patch.cfg && typeof patch.cfg === "object" && Array.isArray(curBokeh.layers)) {
+    const layers = curBokeh.layers.map((l) => (Array.isArray(l) ? [...l] : l));
+    const li = activeLayer.value;
+    const pi = editPhase.value;
+    if (Array.isArray(layers[li])) {
+      layers[li][pi] = { ...(layers[li][pi] || {}), ...patch.cfg };
+    }
+    nextBokeh.layers = layers;
+  }
+  emit("update:vfx", { ...props.vfx, bokeh: nextBokeh, edit: nextEdit });
+};
+
 const send = async (patch, okMsg = "") => {
+  const isSliderPatch = !okMsg && (
+    typeof patch.opacity === "number" ||
+    typeof patch.brushRadius === "number" ||
+    typeof patch.crossLayerMinDist === "number" ||
+    (patch.cfg && typeof patch.cfg === "object")
+  );
+  if (isSliderPatch) {
+    applyOptimistic(patch);
+    devSetVfxQueued(
+      { target: "bokeh", mode: "bokeh", phase: editPhase.value, layer: activeLayer.value, ...patch },
+      (res) => {
+        if (res?.ok) emit("update:vfx", res);
+        else if (res?.error) flash(res.error, true);
+      },
+    );
+    return;
+  }
   const res = await devSetVfx({ target: "bokeh", mode: "bokeh", phase: editPhase.value, layer: activeLayer.value, ...patch });
   if (res?.ok) {
     emit("update:vfx", res);

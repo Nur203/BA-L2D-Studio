@@ -1,0 +1,60 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0345_memoriallobby_1_1.ogg",
+      "subtitle": "Looking back, it's always been like this."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0345_memoriallobby_1_2.ogg",
+      "subtitle": "You've always walked right beside me, Sensei.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0345_memoriallobby_2_1.ogg",
+      "subtitle": "No matter how selfish I was..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0345_memoriallobby_2_2.ogg",
+      "subtitle": "Even when I tortured you or tried to hypnotize you...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0345_memoriallobby_2_3.ogg",
+      "subtitle": "You went along with everything without a single complaint.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0345_memoriallobby_3_1.ogg",
+      "subtitle": "Thank you for promising to protect me."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0345_memoriallobby_3_2.ogg",
+      "subtitle": "Thank you for holding my hand when I was scared.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0345_memoriallobby_3_3.ogg",
+      "subtitle": "And thank you for always rushing to my side.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0345_memoriallobby_4_1.ogg",
+      "subtitle": "So..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0345_memoriallobby_4_2.ogg",
+      "subtitle": "I'm counting on you from now on, too, Sensei.",
+      "append": true
+    }
+  ]
+}

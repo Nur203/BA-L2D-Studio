@@ -1,0 +1,79 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0326_memoriallobby_1_1.ogg",
+      "subtitle": "Safe!"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0326_memoriallobby_1_2.ogg",
+      "subtitle": "Fufu... And the kite's peace has been preserved!",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0326_memoriallobby_1_3.ogg",
+      "subtitle": "Just before it fell into the water! I caught it!"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0326_memoriallobby_2_1.ogg",
+      "subtitle": "The Vigilante Crew never hesitates to help another!"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0326_memoriallobby_2_2.ogg",
+      "subtitle": "Fire or water, wherever it may be, we'll jump in!",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0326_memoriallobby_2_3.ogg",
+      "subtitle": "Eheehee..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0326_memoriallobby_3_1.ogg",
+      "subtitle": "A hero's outfit..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0326_memoriallobby_3_2.ogg",
+      "subtitle": "...only shines when doing a hero's work!",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0326_memoriallobby_3_3.ogg",
+      "subtitle": "Also, this outfit is machine washable!"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0326_memoriallobby_4_1.ogg",
+      "subtitle": "And I...learned something from you."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0326_memoriallobby_4_2.ogg",
+      "subtitle": "That only those who act can protect the innocent! Eheehee!",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0326_memoriallobby_5_1.ogg",
+      "subtitle": "Heehee, a-a..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0326_memoriallobby_5_2.ogg",
+      "subtitle": "Achoo!!!",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0326_memoriallobby_5_3.ogg",
+      "subtitle": "Ugh..."
+    }
+  ]
+}

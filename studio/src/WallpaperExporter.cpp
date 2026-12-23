@@ -16,6 +16,10 @@
 
 #include <nlohmann/json.hpp>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 namespace fs = std::filesystem;
 using json = nlohmann::ordered_json;
 
@@ -580,10 +584,12 @@ ImportResult extractBundleAndImport(const ExtractBundleOptions& opts) {
     if (!bgmTrack.empty()) {
       std::smatch m;
       std::string bgmFilter;
-      if (std::regex_search(bgmTrack, m, std::regex("(\\d+)"))) {
-        bgmFilter = "Theme_" + m[1].str() + ".ogg";
-      } else if (ToLowerAscii(bgmTrack).ends_with(".ogg")) {
+      if (ToLowerAscii(bgmTrack).ends_with(".ogg")) {
         bgmFilter = bgmTrack;
+      } else if (std::regex_search(bgmTrack, m, std::regex("(\\d+)"))) {
+        std::string digits = m[1].str();
+        if (digits.size() == 1) digits = "0" + digits;
+        bgmFilter = "Theme_" + digits + ".ogg";
       } else {
         bgmFilter = bgmTrack + ".ogg";
       }
@@ -833,8 +839,857 @@ ImportResult extractBundleAndImport(const ExtractBundleOptions& opts) {
        " (skipped=" + std::to_string(skipped) + ")");
   emit("[Install] Copying assets & installing production engine to " + WideToUtf8(opts.targetDir.filename().wstring()) + "...");
 
-  return importNewCharacter(stagedDir, opts.targetDir, opts.title, opts.engineProdDir, opts.templateDir,
-                            opts.nativePlayerExe, opts.onLog);
+  ImportResult res = importNewCharacter(stagedDir, opts.targetDir, opts.title, opts.engineProdDir, opts.templateDir,
+                                        opts.nativePlayerExe, opts.onLog);
+  if (!res.ok) return res;
+
+  if (!opts.presetDir.empty() && fs::is_directory(opts.presetDir, ec)) {
+    emit("[Preset] Applying curated preset overlay from " + WideToUtf8(opts.presetDir.filename().wstring()) + "...");
+    const std::vector<std::wstring> topFiles = {
+        L"info.json", L"playRule.json", L"subtitles.json", L"bokeh.json", L"glitter.json", L"preview.gif",
+    };
+    bool copiedPreviewGif = false;
+    for (const auto& f : topFiles) {
+      const fs::path src = opts.presetDir / f;
+      if (fs::is_regular_file(src, ec)) {
+        fs::copy_file(src, res.targetDir / f, fs::copy_options::overwrite_existing, ec);
+        if (!ec && f == L"preview.gif") copiedPreviewGif = true;
+      }
+    }
+    const std::vector<std::pair<std::wstring, std::string>> subDirs = {
+        {L"effects", ".json"},
+        {L"masks", ".png"},
+        {L"bgm", ".ogg"},
+    };
+    for (const auto& [sub, wantExt] : subDirs) {
+      const fs::path srcDir = opts.presetDir / sub;
+      if (!fs::is_directory(srcDir, ec)) continue;
+      const fs::path dstDir = res.targetDir / sub;
+      fs::create_directories(dstDir, ec);
+      for (const auto& entry : fs::directory_iterator(srcDir, ec)) {
+        if (!entry.is_regular_file(ec)) continue;
+        const std::string ext = ToLowerAscii(WideToUtf8(entry.path().extension().wstring()));
+        if (ext != wantExt) continue;
+        fs::copy_file(entry.path(), dstDir / entry.path().filename(), fs::copy_options::overwrite_existing, ec);
+      }
+    }
+
+    // Auto-reconcile BGM filename (e.g. BAAD's Theme_216.ogg -> preset info.json's Track_216.ogg)
+    json infoObj;
+    if (ReadJsonObject(res.targetDir / L"info.json", infoObj) &&
+        infoObj.contains("default") && infoObj["default"].is_object() &&
+        infoObj["default"].contains("bgm") && infoObj["default"]["bgm"].is_string()) {
+      const std::string expectedBgm = TrimAscii(infoObj["default"]["bgm"].get<std::string>());
+      if (!expectedBgm.empty()) {
+        const fs::path bgmDir = res.targetDir / L"bgm";
+        const fs::path expectedPath = bgmDir / Utf8ToWide(expectedBgm);
+        if (!fs::is_regular_file(expectedPath, ec) && fs::is_directory(bgmDir, ec)) {
+          for (const auto& entry : fs::directory_iterator(bgmDir, ec)) {
+            if (!entry.is_regular_file(ec)) continue;
+            if (ToLowerAscii(WideToUtf8(entry.path().extension().wstring())) == ".ogg") {
+              fs::rename(entry.path(), expectedPath, ec);
+              if (!ec) {
+                emit("[Preset] Mapped BGM " + WideToUtf8(entry.path().filename().wstring()) + " -> " + expectedBgm);
+              }
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    if (copiedPreviewGif) {
+      json projObj;
+      const fs::path projPath = res.targetDir / L"project.json";
+      if (ReadJsonObject(projPath, projObj)) {
+        projObj["preview"] = "preview.gif";
+        std::ofstream outProj(projPath, std::ios::binary | std::ios::trunc);
+        if (outProj) outProj << projObj.dump(2);
+      }
+    }
+  }
+
+  return res;
+}
+
+DownloadToolsResult downloadImportTools(const fs::path& toolsRoot,
+                                        const std::function<void(const std::string&)>& onLog) {
+  auto emit = [&](const std::string& line) {
+    if (onLog) onLog(line);
+  };
+#ifdef _WIN32
+  std::error_code ec;
+  if (toolsRoot.empty()) {
+    return {false, {}, {}, "Could not resolve local tools directory."};
+  }
+  const fs::path baadDir = toolsRoot / L"BAAD";
+  const fs::path cliDir = toolsRoot / L"AssetStudioCLI";
+  fs::create_directories(baadDir, ec);
+  fs::create_directories(cliDir, ec);
+  if (ec) {
+    return {false, {}, {}, "Failed to create tools directory: " + ec.message()};
+  }
+
+  const fs::path tempRoot = fs::temp_directory_path(ec) /
+                            (L"ba-studio-tools-" + studio::platform::MakeUniqueTempSuffix());
+  fs::create_directories(tempRoot, ec);
+  if (ec) {
+    return {false, {}, {}, "Failed to create temporary directory: " + ec.message()};
+  }
+  struct TempCleanup {
+    fs::path dir;
+    ~TempCleanup() {
+      std::error_code e;
+      fs::remove_all(dir, e);
+    }
+  } cleanup{tempRoot};
+
+  const fs::path psScript = tempRoot / L"download_tools.ps1";
+  {
+    std::ofstream out(psScript, std::ios::binary);
+    if (!out) {
+      return {false, {}, {}, "Failed to write temporary downloader script."};
+    }
+    out << R"PS1(
+param(
+  [Parameter(Mandatory=$true)][string]$BaadDir,
+  [Parameter(Mandatory=$true)][string]$CliDir,
+  [Parameter(Mandatory=$true)][string]$TempDir
+)
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$Headers = @{ 'User-Agent' = 'Shittim-Chest-Studio/0.1'; 'Accept' = 'application/vnd.github+json' }
+$ApiBase = ('https', '://api.github.com/repos/') -join ''
+
+function Get-LatestRelease([string]$repo) {
+  $uri = $ApiBase + $repo + '/releases/latest'
+  return Invoke-RestMethod -Uri $uri -Headers $Headers
+}
+
+function Pick-WinAsset($assets) {
+  $candidates = @($assets | Where-Object {
+    $n = $_.name.ToLowerInvariant()
+    ($n -match 'win' -or $n -match '\.exe$') -and
+    ($n -notmatch 'arm64|aarch64|linux|macos|darwin|osx|ffi|lib|pdb|sha256|sig')
+  })
+  if ($candidates.Count -eq 0) {
+    $candidates = @($assets | Where-Object {
+      $n = $_.name.ToLowerInvariant()
+      ($n -match 'x86_64|x64|amd64') -and ($n -notmatch 'linux|macos|darwin|osx|ffi|lib')
+    })
+  }
+  $exact = @($candidates | Where-Object { $_.name.ToLowerInvariant() -match 'x86_64|x64|amd64|msvc|windows' })
+  if ($exact.Count -gt 0) { $candidates = $exact }
+  $zip = @($candidates | Where-Object { $_.name.ToLowerInvariant().EndsWith('.zip') })
+  if ($zip.Count -gt 0) { return $zip[0] }
+  $exe = @($candidates | Where-Object { $_.name.ToLowerInvariant().EndsWith('.exe') })
+  if ($exe.Count -gt 0) { return $exe[0] }
+  return $candidates | Select-Object -First 1
+}
+
+function Install-SingleTool([string]$repo, [string]$exeName, [string]$destDir) {
+  Write-Output "[Tools] Checking latest release of $repo..."
+  $rel = Get-LatestRelease $repo
+  $asset = Pick-WinAsset $rel.assets
+  if (-not $asset) { throw "No Windows x64 release asset found for $repo ($($rel.tag_name))." }
+  Write-Output "[Tools] Downloading $($asset.name) ($($rel.tag_name))..."
+  $dlPath = Join-Path $TempDir $asset.name
+  Invoke-WebRequest -Uri $asset.browser_download_url -Headers $Headers -OutFile $dlPath
+  if ($asset.name.ToLowerInvariant().EndsWith('.zip')) {
+    $extDir = Join-Path $TempDir ($exeName + '_extract')
+    if (Test-Path $extDir) { Remove-Item -Recurse -Force $extDir }
+    Expand-Archive -Path $dlPath -DestinationPath $extDir -Force
+    $found = Get-ChildItem -Path $extDir -Recurse -File -Filter $exeName | Select-Object -First 1
+    if (-not $found) { throw "$exeName was not found inside $($asset.name)." }
+    Copy-Item -Path $found.FullName -Destination (Join-Path $destDir $exeName) -Force
+  } else {
+    Copy-Item -Path $dlPath -Destination (Join-Path $destDir $exeName) -Force
+  }
+  Write-Output "[Tools] Installed $exeName -> $destDir"
+}
+
+Install-SingleTool 'Deathemonic/BA-AD' 'baad.exe' $BaadDir
+Install-SingleTool 'Deathemonic/BA-AX' 'baax.exe' $BaadDir
+
+Write-Output "[Tools] Checking latest release of Razviar/assetstudio..."
+$asRel = Get-LatestRelease 'Razviar/assetstudio'
+$hasNet10 = $false
+$hasNet8 = $false
+try {
+  $rt = & dotnet --list-runtimes 2>$null
+  if ($rt -match 'Microsoft\.WindowsDesktop\.App\s+10\.') { $hasNet10 = $true }
+  if ($rt -match 'Microsoft\.WindowsDesktop\.App\s+8\.') { $hasNet8 = $true }
+} catch {}
+
+$asAsset = $null
+if ($hasNet10) {
+  $asAsset = $asRel.assets | Where-Object { $_.name -match 'net10.*win.*\.zip$' } | Select-Object -First 1
+} elseif ($hasNet8) {
+  $asAsset = $asRel.assets | Where-Object { $_.name -match 'net8.*win.*\.zip$' } | Select-Object -First 1
+}
+if (-not $asAsset) {
+  $asAsset = $asRel.assets | Where-Object { $_.name -match 'net10.*win.*\.zip$' } | Select-Object -First 1
+}
+if (-not $asAsset) {
+  $asAsset = $asRel.assets | Where-Object { $_.name -match 'win.*\.zip$' } | Select-Object -First 1
+}
+if (-not $asAsset) { throw "No Windows release zip found for Razviar/assetstudio ($($asRel.tag_name))." }
+
+Write-Output "[Tools] Downloading $($asAsset.name) ($($asRel.tag_name))..."
+$asZip = Join-Path $TempDir $asAsset.name
+Invoke-WebRequest -Uri $asAsset.browser_download_url -Headers $Headers -OutFile $asZip
+Get-ChildItem -Path $CliDir -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+Expand-Archive -Path $asZip -DestinationPath $CliDir -Force
+$cliFound = Get-ChildItem -Path $CliDir -Recurse -File -Filter 'AssetStudio.CLI.exe' | Select-Object -First 1
+if (-not $cliFound) { throw "AssetStudio.CLI.exe was not found inside $($asAsset.name)." }
+Write-Output "[Tools] Installed AssetStudio.CLI.exe -> $($cliFound.FullName)"
+if (-not $hasNet10 -and -not $hasNet8) {
+  Write-Output "[Tools] Note: AssetStudio.CLI requires the .NET Desktop Runtime if not already installed."
+}
+Write-Output "[Tools] All tools ready!"
+)PS1";
+  }
+
+  emit("[Tools] Target folder: " + WideToUtf8(toolsRoot.wstring()));
+  uint32_t exitCode = 0;
+  std::string runErr;
+  const std::vector<std::wstring> args = {
+      L"-NoProfile",
+      L"-NonInteractive",
+      L"-ExecutionPolicy",
+      L"Bypass",
+      L"-File",
+      psScript.wstring(),
+      L"-BaadDir",
+      baadDir.wstring(),
+      L"-CliDir",
+      cliDir.wstring(),
+      L"-TempDir",
+      tempRoot.wstring(),
+  };
+  const wchar_t* sysRootEnv = _wgetenv(L"SystemRoot");
+  const fs::path psExe = fs::path(sysRootEnv && *sysRootEnv ? sysRootEnv : L"C:\\Windows") /
+                         L"System32" / L"WindowsPowerShell" / L"v1.0" / L"powershell.exe";
+  if (!studio::platform::RunProcessCaptured(psExe, args, toolsRoot, emit, exitCode, runErr)) {
+    return {false, {}, {}, runErr.empty() ? "Tool download failed." : runErr};
+  }
+
+  if (!fs::is_regular_file(baadDir / L"baad.exe", ec) || !fs::is_regular_file(baadDir / L"baax.exe", ec)) {
+    return {false, {}, {}, "Download completed, but baad.exe or baax.exe is missing."};
+  }
+
+  fs::path cliExe = cliDir / L"AssetStudio.CLI.exe";
+  if (!fs::is_regular_file(cliExe, ec)) {
+    for (const auto& entry : fs::recursive_directory_iterator(cliDir, ec)) {
+      if (entry.is_regular_file(ec) &&
+          ToLowerAscii(WideToUtf8(entry.path().filename().wstring())) == "assetstudio.cli.exe") {
+        cliExe = entry.path();
+        break;
+      }
+    }
+  }
+  if (!fs::is_regular_file(cliExe, ec)) {
+    return {false, {}, {}, "Download completed, but AssetStudio.CLI.exe was not found."};
+  }
+
+  return {true, baadDir, cliExe, ""};
+#else
+  (void)toolsRoot;
+  emit("[Tools] Automatic tool download is currently available on Windows.");
+  return {false, {}, {}, "Automatic tool download is currently available on Windows (Linux support planned for v0.2)."};
+#endif
+}
+
+SyncPresetsResult syncPresetsFromGitHub(const fs::path& presetsDir,
+                                        const std::function<void(const std::string&)>& onLog) {
+  auto emit = [&](const std::string& line) {
+    if (onLog) onLog(line);
+  };
+#ifdef _WIN32
+  std::error_code ec;
+  if (presetsDir.empty()) {
+    return {false, 0, 0, 0, "Could not resolve local presets directory."};
+  }
+  fs::create_directories(presetsDir, ec);
+  if (ec) {
+    return {false, 0, 0, 0, "Failed to create presets directory: " + ec.message()};
+  }
+
+  const fs::path tempRoot = fs::temp_directory_path(ec) /
+                            (L"ba-studio-presets-sync-" + studio::platform::MakeUniqueTempSuffix());
+  fs::create_directories(tempRoot, ec);
+  if (ec) {
+    return {false, 0, 0, 0, "Failed to create temporary directory: " + ec.message()};
+  }
+  struct TempCleanup {
+    fs::path dir;
+    ~TempCleanup() {
+      std::error_code e;
+      fs::remove_all(dir, e);
+    }
+  } cleanup{tempRoot};
+
+  const fs::path psScript = tempRoot / L"sync_presets.ps1";
+  {
+    std::ofstream out(psScript, std::ios::binary);
+    if (!out) return {false, 0, 0, 0, "Failed to write temporary preset sync script."};
+    out << R"PS1(
+param(
+  [Parameter(Mandatory=$true)][string]$PresetsDir,
+  [Parameter(Mandatory=$true)][string]$Repo,
+  [Parameter(Mandatory=$true)][string]$Branch,
+  [Parameter(Mandatory=$true)][string]$TempDir
+)
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$Headers = @{ 'User-Agent' = 'Shittim-Chest-Studio/0.1' }
+$RawBase = (('https', '://raw.githubusercontent.com/') -join '') + $Repo + '/' + $Branch + '/presets'
+
+function Encode-RelPath([string]$rel) {
+  $parts = $rel -split '/'
+  return (($parts | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/')
+}
+
+Write-Output "[Presets] Fetching latest index from $Repo ($Branch)..."
+$indexUrl = $RawBase + '/index.json'
+$indexTmp = Join-Path $TempDir 'index.json'
+try {
+  Invoke-WebRequest -UseBasicParsing -Uri $indexUrl -Headers $Headers -OutFile $indexTmp
+} catch {
+  $code = 0
+  try { $code = [int]$_.Exception.Response.StatusCode } catch {}
+  if ($code -eq 404) {
+    Write-Output "SYNC_ERROR:Remote presets/index.json not found on GitHub yet (HTTP 404)."
+    exit 1
+  }
+  Write-Output ("SYNC_ERROR:" + $_.Exception.Message)
+  exit 1
+}
+$indexText = [System.IO.File]::ReadAllText($indexTmp, [System.Text.Encoding]::UTF8)
+$indexObj = $indexText | ConvertFrom-Json
+if (-not $indexObj.presets) {
+  throw 'Remote presets/index.json is missing presets array.'
+}
+
+$totalPresets = @($indexObj.presets).Count
+$newPresets = 0
+$updatedFiles = 0
+$idx = 0
+
+foreach ($p in $indexObj.presets) {
+  $idx++
+  $id = [string]$p.id
+  if (-not $id) { continue }
+  $destCharDir = Join-Path $PresetsDir $id
+  $isNew = -not (Test-Path (Join-Path $destCharDir 'info.json'))
+  if (-not (Test-Path $destCharDir)) {
+    New-Item -ItemType Directory -Path $destCharDir -Force | Out-Null
+  }
+
+  $fileList = @()
+  if ($p.files -and @($p.files).Count -gt 0) {
+    $fileList = @($p.files)
+  } else {
+    $fileList = @([PSCustomObject]@{ path = 'info.json'; sha256 = '' })
+  }
+
+  $charUpdated = 0
+  foreach ($f in $fileList) {
+    $rel = ([string]$f.path) -replace '\\', '/'
+    if (-not $rel -or $rel.Contains('..') -or $rel.StartsWith('/')) { continue }
+    $localPath = Join-Path $destCharDir ($rel -replace '/', '\')
+    $wantHash = ([string]$f.sha256).ToLowerInvariant()
+    $needDownload = $true
+    if (Test-Path -LiteralPath $localPath) {
+      if ($wantHash) {
+        $curHash = (Get-FileHash -LiteralPath $localPath -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($curHash -eq $wantHash) { $needDownload = $false }
+      } else {
+        $needDownload = $false
+      }
+    }
+    if ($needDownload) {
+      $parentDir = Split-Path -Parent $localPath
+      if ($parentDir -and -not (Test-Path $parentDir)) {
+        New-Item -ItemType Directory -Path $parentDir -Force | Out-Null
+      }
+      $fileUrl = $RawBase + '/' + [Uri]::EscapeDataString($id) + '/' + (Encode-RelPath $rel)
+      $tmpFile = Join-Path $TempDir ('dl_' + [Guid]::NewGuid().ToString('N'))
+      Invoke-WebRequest -UseBasicParsing -Uri $fileUrl -Headers $Headers -OutFile $tmpFile
+      Move-Item -LiteralPath $tmpFile -Destination $localPath -Force
+      $updatedFiles++
+      $charUpdated++
+    }
+  }
+  if ($isNew -and $charUpdated -gt 0) {
+    $newPresets++
+    Write-Output ("[Presets] + Added new preset: {0} ({1} files)" -f $p.title, $charUpdated)
+  } elseif ($charUpdated -gt 0) {
+    Write-Output ("[Presets] * Updated preset: {0} ({1} files)" -f $p.title, $charUpdated)
+  }
+}
+
+$destIndex = Join-Path $PresetsDir 'index.json'
+Copy-Item -LiteralPath $indexTmp -Destination $destIndex -Force
+$summary = [PSCustomObject]@{
+  totalPresets = $totalPresets
+  newPresets   = $newPresets
+  updatedFiles = $updatedFiles
+} | ConvertTo-Json -Compress
+Write-Output ("SYNC_SUMMARY:" + $summary)
+)PS1";
+  }
+
+  SyncPresetsResult res;
+  std::string capturedErr;
+  auto lineHandler = [&](const std::string& line) {
+    constexpr const char* kPrefix = "SYNC_SUMMARY:";
+    constexpr const char* kErrPrefix = "SYNC_ERROR:";
+    if (line.rfind(kPrefix, 0) == 0) {
+      const auto j = nlohmann::json::parse(line.substr(std::strlen(kPrefix)), nullptr, false);
+      if (j.is_object()) {
+        res.totalPresets = j.value("totalPresets", 0);
+        res.newPresets = j.value("newPresets", 0);
+        res.updatedFiles = j.value("updatedFiles", 0);
+      }
+      return;
+    }
+    if (line.rfind(kErrPrefix, 0) == 0) {
+      capturedErr = line.substr(std::strlen(kErrPrefix));
+      return;
+    }
+    emit(line);
+  };
+
+  uint32_t exitCode = 0;
+  std::string runErr;
+  const std::vector<std::wstring> args = {
+      L"-NoProfile",
+      L"-NonInteractive",
+      L"-ExecutionPolicy",
+      L"Bypass",
+      L"-File",
+      psScript.wstring(),
+      L"-PresetsDir",
+      presetsDir.wstring(),
+      L"-Repo",
+      Utf8ToWide(kStudioGitHubRepo),
+      L"-Branch",
+      Utf8ToWide(kStudioPresetsBranch),
+      L"-TempDir",
+      tempRoot.wstring(),
+  };
+  const wchar_t* sysRootEnv = _wgetenv(L"SystemRoot");
+  const fs::path psExe = fs::path(sysRootEnv && *sysRootEnv ? sysRootEnv : L"C:\\Windows") /
+                         L"System32" / L"WindowsPowerShell" / L"v1.0" / L"powershell.exe";
+  if (!studio::platform::RunProcessCaptured(psExe, args, presetsDir, lineHandler, exitCode, runErr)) {
+    res.ok = false;
+    res.error = !capturedErr.empty() ? capturedErr : (runErr.empty() ? "Failed to sync presets from GitHub." : runErr);
+    return res;
+  }
+
+  res.ok = true;
+  return res;
+#else
+  (void)presetsDir;
+  emit("[Presets] Online preset sync is currently available on Windows.");
+  return {false, 0, 0, 0, "Online preset sync is currently available on Windows."};
+#endif
+}
+
+CheckAppUpdateResult checkAppUpdateFromGitHub() {
+  CheckAppUpdateResult res;
+  res.currentVersion = kStudioAppVersion;
+#ifdef _WIN32
+  std::error_code ec;
+  const fs::path tempRoot = fs::temp_directory_path(ec) /
+                            (L"ba-studio-updcheck-" + studio::platform::MakeUniqueTempSuffix());
+  fs::create_directories(tempRoot, ec);
+  if (ec) {
+    res.error = "Failed to create temporary directory: " + ec.message();
+    return res;
+  }
+  struct TempCleanup {
+    fs::path dir;
+    ~TempCleanup() {
+      std::error_code e;
+      fs::remove_all(dir, e);
+    }
+  } cleanup{tempRoot};
+
+  const fs::path psScript = tempRoot / L"check_update.ps1";
+  {
+    std::ofstream out(psScript, std::ios::binary);
+    if (!out) {
+      res.error = "Failed to write temporary update check script.";
+      return res;
+    }
+    out << R"PS1(
+param(
+  [Parameter(Mandatory=$true)][string]$Repo,
+  [Parameter(Mandatory=$true)][string]$CurrentVersion
+)
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$Headers = @{ 'User-Agent' = "Shittim-Chest-Studio/$CurrentVersion"; 'Accept' = 'application/vnd.github+json' }
+$ApiUrl = (('https', '://api.github.com/repos/') -join '') + $Repo + '/releases/latest'
+
+function Parse-Ver([string]$v) {
+  $clean = ($v -replace '^[vV]', '') -replace '-.*$', ''
+  try { return [Version]$clean } catch { return [Version]'0.0.0' }
+}
+
+try {
+  $rel = Invoke-RestMethod -Uri $ApiUrl -Headers $Headers
+} catch {
+  $statusCode = 0
+  try { $statusCode = [int]$_.Exception.Response.StatusCode } catch {}
+  if ($statusCode -eq 404) {
+    $outObj = [PSCustomObject]@{
+      ok = $true
+      updateAvailable = $false
+      currentVersion = $CurrentVersion
+      latestVersion = $CurrentVersion
+      error = ''
+      notes = 'No published GitHub release found yet.'
+    }
+    Write-Output ('CHECK_JSON:' + ($outObj | ConvertTo-Json -Compress))
+    exit 0
+  }
+  throw
+}
+
+$tag = ([string]$rel.tag_name).Trim()
+$latestVer = $tag -replace '^[vV]', ''
+$curV = Parse-Ver $CurrentVersion
+$newV = Parse-Ver $latestVer
+$avail = ($newV -gt $curV)
+
+$asset = $null
+$shaAsset = $null
+if ($rel.assets) {
+  $asset = @($rel.assets | Where-Object { $_.name -match '(?i)portable.*\.zip$' }) | Select-Object -First 1
+  if (-not $asset) {
+    $asset = @($rel.assets | Where-Object { $_.name -match '(?i)(win|x64).*\.zip$' }) | Select-Object -First 1
+  }
+  if (-not $asset) {
+    $asset = @($rel.assets | Where-Object { $_.name -match '(?i)\.zip$' }) | Select-Object -First 1
+  }
+  if ($asset) {
+    $exactSha = $asset.name + '.sha256'
+    $shaAsset = @($rel.assets | Where-Object { $_.name -ieq $exactSha }) | Select-Object -First 1
+    if (-not $shaAsset) {
+      $shaAsset = @($rel.assets | Where-Object { $_.name -match '(?i)\.sha256$' }) | Select-Object -First 1
+    }
+  }
+}
+
+$notes = [string]$rel.body
+if ($notes.Length -gt 600) { $notes = $notes.Substring(0, 600) + '...' }
+
+$outObj = [PSCustomObject]@{
+  ok              = $true
+  updateAvailable = $avail
+  currentVersion  = $CurrentVersion
+  latestVersion   = $latestVer
+  assetName       = if ($asset) { [string]$asset.name } else { '' }
+  assetUrl        = if ($asset) { [string]$asset.browser_download_url } else { '' }
+  sha256Url       = if ($shaAsset) { [string]$shaAsset.browser_download_url } else { '' }
+  assetSize       = if ($asset) { [int64]$asset.size } else { 0 }
+  htmlUrl         = [string]$rel.html_url
+  notes           = $notes
+  error           = ''
+}
+Write-Output ('CHECK_JSON:' + ($outObj | ConvertTo-Json -Compress))
+)PS1";
+  }
+
+  bool gotJson = false;
+  auto lineHandler = [&](const std::string& line) {
+    constexpr const char* kPrefix = "CHECK_JSON:";
+    if (line.rfind(kPrefix, 0) == 0) {
+      const auto j = nlohmann::json::parse(line.substr(std::strlen(kPrefix)), nullptr, false);
+      if (j.is_object()) {
+        res.ok = j.value("ok", false);
+        res.updateAvailable = j.value("updateAvailable", false);
+        res.currentVersion = j.value("currentVersion", std::string(kStudioAppVersion));
+        res.latestVersion = j.value("latestVersion", std::string(kStudioAppVersion));
+        res.assetName = j.value("assetName", std::string{});
+        res.assetUrl = j.value("assetUrl", std::string{});
+        res.sha256Url = j.value("sha256Url", std::string{});
+        res.assetSize = j.value("assetSize", int64_t{0});
+        res.htmlUrl = j.value("htmlUrl", std::string{});
+        res.notes = j.value("notes", std::string{});
+        res.error = j.value("error", std::string{});
+        gotJson = true;
+      }
+    }
+  };
+
+  uint32_t exitCode = 0;
+  std::string runErr;
+  const std::vector<std::wstring> args = {
+      L"-NoProfile",
+      L"-NonInteractive",
+      L"-ExecutionPolicy",
+      L"Bypass",
+      L"-File",
+      psScript.wstring(),
+      L"-Repo",
+      Utf8ToWide(kStudioGitHubRepo),
+      L"-CurrentVersion",
+      Utf8ToWide(kStudioAppVersion),
+  };
+  const wchar_t* sysRootEnv = _wgetenv(L"SystemRoot");
+  const fs::path psExe = fs::path(sysRootEnv && *sysRootEnv ? sysRootEnv : L"C:\\Windows") /
+                         L"System32" / L"WindowsPowerShell" / L"v1.0" / L"powershell.exe";
+  if (!studio::platform::RunProcessCaptured(psExe, args, tempRoot, lineHandler, exitCode, runErr) || !gotJson) {
+    res.ok = false;
+    res.error = runErr.empty() ? "Failed to check GitHub for updates." : runErr;
+    return res;
+  }
+  return res;
+#else
+  res.error = "App self-update is currently available on Windows.";
+  return res;
+#endif
+}
+
+StageAppUpdateResult downloadAndStageAppUpdate(const std::string& assetUrl,
+                                               const std::string& assetName,
+                                               const fs::path& appDir,
+                                               const std::function<void(const std::string&)>& onLog,
+                                               const std::string& sha256Url) {
+  auto emit = [&](const std::string& line) {
+    if (onLog) onLog(line);
+  };
+#ifdef _WIN32
+  std::error_code ec;
+  if (assetUrl.empty() || appDir.empty()) {
+    return {false, {}, {}, "Missing release download URL or app directory."};
+  }
+  const std::string allowedPrefix = std::string("https://github.com/") + kStudioGitHubRepo + "/releases/download/";
+  auto isAllowedReleaseUrl = [&](const std::string& url) {
+    if (url.rfind(allowedPrefix, 0) != 0) return false;
+    if (url.find("..") != std::string::npos || url.find('\\') != std::string::npos) return false;
+    for (unsigned char c : url) {
+      if (c <= 0x20 || c == '"' || c == '\'' || c == '`' || c == ';') return false;
+    }
+    return true;
+  };
+  if (!isAllowedReleaseUrl(assetUrl)) {
+    return {false, {}, {}, "Blocked untrusted update download URL."};
+  }
+  if (!sha256Url.empty() && !isAllowedReleaseUrl(sha256Url)) {
+    return {false, {}, {}, "Blocked untrusted checksum URL."};
+  }
+  const fs::path tempRoot = fs::temp_directory_path(ec) /
+                            (L"ba-studio-app-update-" + studio::platform::MakeUniqueTempSuffix());
+  const fs::path stagingDir = tempRoot / L"staging";
+  fs::create_directories(stagingDir, ec);
+  if (ec) {
+    return {false, {}, {}, "Failed to create temporary staging directory: " + ec.message()};
+  }
+
+  const fs::path dlScript = tempRoot / L"stage_update.ps1";
+  {
+    std::ofstream out(dlScript, std::ios::binary);
+    if (!out) return {false, {}, {}, "Failed to write temporary download script."};
+    out << R"PS1(
+param(
+  [Parameter(Mandatory=$true)][string]$Url,
+  [Parameter(Mandatory=$true)][string]$ZipPath,
+  [Parameter(Mandatory=$true)][string]$StagingDir,
+  [string]$Sha256Url = ''
+)
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$Headers = @{ 'User-Agent' = 'Shittim-Chest-Studio/0.1' }
+Write-Output "[Update] Downloading release package..."
+Invoke-WebRequest -UseBasicParsing -Uri $Url -Headers $Headers -OutFile $ZipPath
+if ($Sha256Url) {
+  Write-Output "[Update] Verifying SHA-256 checksum..."
+  $shaResp = Invoke-WebRequest -UseBasicParsing -Uri $Sha256Url -Headers $Headers
+  $shaContent = [string]$shaResp.Content
+  if ($shaContent -match '([0-9a-fA-F]{64})') {
+    $expected = $matches[1].ToLowerInvariant()
+    $actual = (Get-FileHash -LiteralPath $ZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($actual -ne $expected) {
+      Write-Output "STAGE_ERROR:SHA-256 checksum mismatch! Expected $expected, got $actual."
+      exit 1
+    }
+    Write-Output "[Update] SHA-256 verified ($actual)."
+  } else {
+    Write-Output "STAGE_ERROR:Invalid .sha256 checksum file format on GitHub Release."
+    exit 1
+  }
+}
+Write-Output "[Update] Extracting package..."
+Expand-Archive -Path $ZipPath -DestinationPath $StagingDir -Force
+$exe = Get-ChildItem -Path $StagingDir -Recurse -File -Filter 'Shittim-Chest-Studio.exe' | Select-Object -First 1
+if (-not $exe) {
+  Write-Output "STAGE_ERROR:Shittim-Chest-Studio.exe was not found inside the downloaded archive."
+  exit 1
+}
+Write-Output ('STAGING_ROOT:' + $exe.Directory.FullName)
+)PS1";
+  }
+
+  fs::path resolvedRoot;
+  std::string stageErr;
+  auto lineHandler = [&](const std::string& line) {
+    constexpr const char* kPrefix = "STAGING_ROOT:";
+    constexpr const char* kErrPrefix = "STAGE_ERROR:";
+    if (line.rfind(kPrefix, 0) == 0) {
+      resolvedRoot = Utf8ToWide(line.substr(std::strlen(kPrefix)));
+      return;
+    }
+    if (line.rfind(kErrPrefix, 0) == 0) {
+      stageErr = line.substr(std::strlen(kErrPrefix));
+      return;
+    }
+    emit(line);
+  };
+
+  const fs::path zipPath = tempRoot / (assetName.empty() ? std::wstring(L"update.zip") : Utf8ToWide(assetName));
+  uint32_t exitCode = 0;
+  std::string runErr;
+  const std::vector<std::wstring> args = {
+      L"-NoProfile",
+      L"-NonInteractive",
+      L"-ExecutionPolicy",
+      L"Bypass",
+      L"-File",
+      dlScript.wstring(),
+      L"-Url",
+      Utf8ToWide(assetUrl),
+      L"-ZipPath",
+      zipPath.wstring(),
+      L"-StagingDir",
+      stagingDir.wstring(),
+      L"-Sha256Url",
+      Utf8ToWide(sha256Url),
+  };
+  const wchar_t* sysRootEnv = _wgetenv(L"SystemRoot");
+  const fs::path psExe = fs::path(sysRootEnv && *sysRootEnv ? sysRootEnv : L"C:\\Windows") /
+                         L"System32" / L"WindowsPowerShell" / L"v1.0" / L"powershell.exe";
+  if (!studio::platform::RunProcessCaptured(psExe, args, tempRoot, lineHandler, exitCode, runErr) ||
+      resolvedRoot.empty() || !fs::is_regular_file(resolvedRoot / L"Shittim-Chest-Studio.exe", ec)) {
+    fs::remove_all(tempRoot, ec);
+    return {false, {}, {}, !stageErr.empty() ? stageErr : (runErr.empty() ? "Failed to download and extract update archive." : runErr)};
+  }
+
+  const fs::path applyScript = tempRoot / L"apply_update.ps1";
+  {
+    std::ofstream out(applyScript, std::ios::binary);
+    if (!out) {
+      fs::remove_all(tempRoot, ec);
+      return {false, {}, {}, "Failed to write self-update script."};
+    }
+    out << R"PS1(
+param(
+  [Parameter(Mandatory=$true)][int]$StudioPid,
+  [Parameter(Mandatory=$true)][string]$StagingRoot,
+  [Parameter(Mandatory=$true)][string]$AppDir,
+  [Parameter(Mandatory=$true)][string]$TempRoot
+)
+$ErrorActionPreference = 'SilentlyContinue'
+for ($i = 0; $i -lt 60; $i++) {
+  if (-not (Get-Process -Id $StudioPid -ErrorAction SilentlyContinue)) { break }
+  Start-Sleep -Milliseconds 250
+}
+Get-Process -Name 'ba_l2d_windows' -ErrorAction SilentlyContinue | ForEach-Object {
+  try {
+    if ($_.Path -and $_.Path.StartsWith($AppDir, [System.StringComparison]::OrdinalIgnoreCase)) {
+      Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+    }
+  } catch {}
+}
+Start-Sleep -Milliseconds 300
+
+$srcFiles = Get-ChildItem -Path $StagingRoot -Recurse -File
+foreach ($f in $srcFiles) {
+  $rel = $f.FullName.Substring($StagingRoot.Length).TrimStart('\', '/')
+  $dst = Join-Path $AppDir $rel
+  $dstDir = Split-Path -Parent $dst
+  if ($dstDir -and -not (Test-Path $dstDir)) {
+    New-Item -ItemType Directory -Path $dstDir -Force | Out-Null
+  }
+  for ($retry = 0; $retry -lt 8; $retry++) {
+    try {
+      Copy-Item -LiteralPath $f.FullName -Destination $dst -Force -ErrorAction Stop
+      break
+    } catch {
+      Start-Sleep -Milliseconds 250
+    }
+  }
+}
+
+$newExe = Join-Path $AppDir 'Shittim-Chest-Studio.exe'
+if (Test-Path $newExe) {
+  Start-Process -FilePath $newExe -WorkingDirectory $AppDir
+}
+Start-Sleep -Milliseconds 500
+Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue
+)PS1";
+  }
+
+  return {true, applyScript, resolvedRoot, ""};
+#else
+  (void)assetUrl;
+  (void)assetName;
+  (void)appDir;
+  emit("[Update] App self-update is currently available on Windows.");
+  return {false, {}, {}, "App self-update is currently available on Windows."};
+#endif
+}
+
+bool launchStagedAppUpdate(const fs::path& updaterScriptPath,
+                           const fs::path& stagingDir,
+                           const fs::path& appDir,
+                           uint32_t currentPid) {
+#ifdef _WIN32
+  if (updaterScriptPath.empty() || stagingDir.empty() || appDir.empty()) return false;
+  const wchar_t* sysRootEnv = _wgetenv(L"SystemRoot");
+  const fs::path psExe = fs::path(sysRootEnv && *sysRootEnv ? sysRootEnv : L"C:\\Windows") /
+                         L"System32" / L"WindowsPowerShell" / L"v1.0" / L"powershell.exe";
+  const fs::path tempRoot = updaterScriptPath.parent_path();
+  auto quote = [](const std::wstring& s) -> std::wstring {
+    return L"\"" + s + L"\"";
+  };
+  std::wstring cmdLine =
+      quote(psExe.wstring()) +
+      L" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File " + quote(updaterScriptPath.wstring()) +
+      L" -StudioPid " + std::to_wstring(currentPid) +
+      L" -StagingRoot " + quote(stagingDir.wstring()) +
+      L" -AppDir " + quote(appDir.wstring()) +
+      L" -TempRoot " + quote(tempRoot.wstring());
+
+  STARTUPINFOW si{};
+  si.cb = sizeof(si);
+  si.dwFlags = STARTF_USESHOWWINDOW;
+  si.wShowWindow = SW_HIDE;
+  PROCESS_INFORMATION pi{};
+  std::vector<wchar_t> cmdBuf(cmdLine.begin(), cmdLine.end());
+  cmdBuf.push_back(L'\0');
+  BOOL ok = CreateProcessW(
+      psExe.c_str(), cmdBuf.data(), nullptr, nullptr, FALSE,
+      CREATE_NO_WINDOW | DETACHED_PROCESS, nullptr, tempRoot.c_str(), &si, &pi);
+  if (!ok) return false;
+  CloseHandle(pi.hThread);
+  CloseHandle(pi.hProcess);
+  return true;
+#else
+  (void)updaterScriptPath;
+  (void)stagingDir;
+  (void)appDir;
+  (void)currentPid;
+  return false;
+#endif
 }
 
 namespace {

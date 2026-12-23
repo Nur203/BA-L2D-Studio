@@ -1,0 +1,89 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0321_memoriallobby_1_1.ogg",
+      "subtitle": "It's beautiful, isn't it?"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0321_memoriallobby_1_2.ogg",
+      "subtitle": "It's a snow crystal preserved in polyvinyl acetal.",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0321_memoriallobby_1_3.ogg",
+      "subtitle": "No matter how much time passes, it won't melt—even somewhere warm.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0321_memoriallobby_2_1.ogg",
+      "subtitle": "Since I was at it, I tried to find the biggest, prettiest one, and it ended up getting this late."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0321_memoriallobby_2_2.ogg",
+      "subtitle": "Sensei, I made it into an ever-shining snow crystal just for the occasion.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0321_memoriallobby_2_3.ogg",
+      "subtitle": "What do you think? Will you remember me every time you look at it?",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0321_memoriallobby_3_1.ogg",
+      "subtitle": "Yay! I'm so glad you like it."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0321_memoriallobby_3_2.ogg",
+      "subtitle": "Isn't it amazing? This, that—everything is all science.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0321_memoriallobby_3_3.ogg",
+      "subtitle": "Even you and I can be explained by science, Sensei.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0321_memoriallobby_4_1.ogg",
+      "subtitle": "Everything we see and process is nothing more than electrical signals. Yet they still react to one another."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0321_memoriallobby_4_2.ogg",
+      "subtitle": "Even though they're all just electrical signals, we ended up giving them a name like \"feelings.\"",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0321_memoriallobby_4_3.ogg",
+      "subtitle": "No, it's not that I dislike that or anything...",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0321_memoriallobby_5_1.ogg",
+      "subtitle": "If a reaction like this is going to happen, I thought it'd be nice if you felt the same."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0321_memoriallobby_5_2.ogg",
+      "subtitle": "Just kidding... Maybe this cold is making me say strange things.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0321_memoriallobby_5_3.ogg",
+      "subtitle": "Hehe...",
+      "append": true
+    }
+  ]
+}

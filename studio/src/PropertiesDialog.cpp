@@ -54,7 +54,7 @@ std::wstring GetPropsWebViewDataDir() {
   if (FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &localAppData)) || !localAppData) {
     return {};
   }
-  fs::path p = fs::path(localAppData) / L"BA-L2D-Studio" / L"WebView2Props";
+  fs::path p = fs::path(localAppData) / L"Shittim-Chest-Studio" / L"WebView2Props";
   CoTaskMemFree(localAppData);
   std::error_code ec;
   fs::create_directories(p, ec);

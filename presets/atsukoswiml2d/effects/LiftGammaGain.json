@@ -1,0 +1,40 @@
+{
+  "m_GameObject": {
+    "m_FileID": 0,
+    "m_PathID": 0
+  },
+  "m_Enabled": 1,
+  "m_Script": {
+    "m_FileID": 0,
+    "m_PathID": 6724838751570232000
+  },
+  "m_Name": "LiftGammaGain",
+  "active": 1,
+  "lift": {
+    "m_OverrideState": 1,
+    "m_Value": {
+      "x": 1,
+      "y": 1,
+      "z": 1,
+      "w": 0
+    }
+  },
+  "gamma": {
+    "m_OverrideState": 1,
+    "m_Value": {
+      "x": 1,
+      "y": 1,
+      "z": 1,
+      "w": 0
+    }
+  },
+  "gain": {
+    "m_OverrideState": 1,
+    "m_Value": {
+      "x": 1,
+      "y": 1,
+      "z": 1,
+      "w": 0
+    }
+  }
+}

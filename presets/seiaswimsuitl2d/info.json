@@ -1,0 +1,70 @@
+{
+  "default": {
+    "sid": "CH0295",
+    "resourceId": "CH0295",
+    "bgm": "Track_299.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "01_All_Layer",
+    "panBone": "All_Cha",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "bones": {
+      "talk": "Spine_02",
+      "look": "Touch_Eye",
+      "pat1": "Touch_Point"
+    },
+    "pat1Physics": {
+      "scaleX": 50,
+      "scaleY": 30,
+      "maxX": 50,
+      "maxY": 30
+    },
+    "lookClamp": {
+      "maxX": 70,
+      "maxY": 50
+    },
+    "pat1Bounds": [
+      0.0897,
+      0.0991,
+      0.0787,
+      -0.0928,
+      0
+    ],
+    "slotOverrides": {
+      "FX_SunFlare_01": 0.7,
+      "FX_SunFlare_02": 0.7
+    },
+    "talkBounds": [
+      0.0876,
+      0.2076,
+      0.025,
+      -0.0689,
+      0.17
+    ]
+  }
+}

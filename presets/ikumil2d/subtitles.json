@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0358_memoriallobby_1_1.ogg",
+      "subtitle": "Sensei..."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0358_memoriallobby_1_2.ogg",
+      "subtitle": "Hold me...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0358_memoriallobby_2_1.ogg",
+      "subtitle": "Hmm?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0358_memoriallobby_2_2.ogg",
+      "subtitle": "Sensei? Why aren't you moving?",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0358_memoriallobby_3_1.ogg",
+      "subtitle": "Come on, hurry up..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0358_memoriallobby_3_2.ogg",
+      "subtitle": "Hold me, please.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0358_memoriallobby_4_1.ogg",
+      "subtitle": "Mmm... I can't."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0358_memoriallobby_4_2.ogg",
+      "subtitle": "You're the one who woke me up, Sensei. You have to take responsibility and hold me properly.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0358_memoriallobby_5_1.ogg",
+      "subtitle": "Come on, please hurry up. Okay?"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0358_memoriallobby_5_2.ogg",
+      "subtitle": "Otherwise, my arms are going to get tired.",
+      "append": true
+    }
+  ]
+}

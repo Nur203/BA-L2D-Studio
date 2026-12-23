@@ -1,0 +1,196 @@
+{
+  "default": {
+    "start": [
+      {
+        "name": "Start_Idle_01",
+        "slot": 0,
+        "loop": false
+      }
+    ],
+    "additionalanim": [],
+    "idle": [
+      {
+        "name": "Idle_01",
+        "slot": 0,
+        "loop": true
+      }
+    ],
+    "pat": {
+      "main": [
+        {
+          "name": "Pat_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "Pat_01_M",
+          "slot": 2,
+          "loop": false
+        }
+      ],
+      "after": [
+        {
+          "name": "PatEnd_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "PatEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 1
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    },
+    "look": {
+      "main": [
+        {
+          "name": "Look_01_M",
+          "slot": 2,
+          "loop": false
+        }
+      ],
+      "after": [
+        {
+          "name": "LookEnd_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "LookEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 1
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    }
+  },
+  "CH0242": {
+    "start": [
+      {
+        "name": "Start_Idle_01",
+        "slot": 0,
+        "loop": false
+      }
+    ],
+    "additionalanim": [],
+    "idle": [
+      {
+        "name": "Idle_01",
+        "slot": 0,
+        "loop": true
+      }
+    ],
+    "pat": {
+      "main": [
+        {
+          "name": "Pat_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "Pat_01_M",
+          "slot": 2,
+          "loop": false
+        }
+      ],
+      "after": [
+        {
+          "name": "PatEnd_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "PatEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 1
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    },
+    "look": {
+      "main": [
+        {
+          "name": "Look_01_M",
+          "slot": 2,
+          "loop": false
+        }
+      ],
+      "after": [
+        {
+          "name": "LookEnd_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "LookEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 1
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    },
+    "cheek": {
+      "main": [
+        {
+          "name": "Pinch_01_A",
+          "slot": 1,
+          "loop": true
+        },
+        {
+          "name": "Pinch_01_M",
+          "slot": 2,
+          "loop": true
+        }
+      ],
+      "after": [
+        {
+          "name": "PinchEnd_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "PinchEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 1
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    }
+  }
+}

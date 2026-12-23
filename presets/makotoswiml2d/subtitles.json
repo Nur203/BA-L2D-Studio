@@ -1,0 +1,53 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0344_memoriallobby_1_1.ogg",
+      "subtitle": "I always stand as the representative of the Pandemonium Society and Gehenna."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0344_memoriallobby_1_2.ogg",
+      "subtitle": "Perhaps that is why I have never truly faced my own desires and feelings.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0344_memoriallobby_2_1.ogg",
+      "subtitle": "Yet, Sensei of Schale—this proposal comes not from the chairwoman, but from me personally."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0344_memoriallobby_2_2.ogg",
+      "subtitle": "I'll admit it. Perhaps you have become someone a little special to me.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0344_memoriallobby_3.ogg",
+      "subtitle": "Even if I must pay a price, you have become a prize I must claim."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0344_memoriallobby_4_1.ogg",
+      "subtitle": "No... secured? Captured?"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0344_memoriallobby_4_2.ogg",
+      "subtitle": "I do not know how I ought to put this feeling into words.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0344_memoriallobby_5_1.ogg",
+      "subtitle": "Indeed... if I had to say it..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0344_memoriallobby_5_2.ogg",
+      "subtitle": "Be mine.",
+      "append": true
+    }
+  ]
+}

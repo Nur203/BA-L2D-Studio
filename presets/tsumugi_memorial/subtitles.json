@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0252_memoriallobby_1_1.ogg",
+      "subtitle": "Darkness exists within everyone's heart."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0252_memoriallobby_1_2.ogg",
+      "subtitle": "We all carry our own worries, and walk our paths, uncertain and lost.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0252_memoriallobby_2_1.ogg",
+      "subtitle": "... I feel the same way."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0252_memoriallobby_2_2.ogg",
+      "subtitle": "Sometimes I wonder if this is the right path.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0252_memoriallobby_3_1.ogg",
+      "subtitle": "You told me, didn’t you, Sensei?"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0252_memoriallobby_3_2.ogg",
+      "subtitle": "That you would support me so I could live each day freely and without regrets.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0252_memoriallobby_4_1.ogg",
+      "subtitle": "So, you are... "
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0252_memoriallobby_4_2.ogg",
+      "subtitle": "“The light that illuminated my darkness.”",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0252_memoriallobby_5_1.ogg",
+      "subtitle": "To you, who are my light, I dedicate this song. "
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0252_memoriallobby_5_2.ogg",
+      "subtitle": "A melody filled with gratitude... Please listen.",
+      "append": true
+    }
+  ]
+}

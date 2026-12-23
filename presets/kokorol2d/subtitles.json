@@ -1,0 +1,75 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0368_memoriallobby_1_1.ogg",
+      "subtitle": "Ah... that warms me right up..."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0368_memoriallobby_1_2.ogg",
+      "subtitle": "A bowl like this after coming ashore is something special.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0368_memoriallobby_2_1.ogg",
+      "subtitle": "Oh, did it suit your taste, Sensei?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0368_memoriallobby_2_2.ogg",
+      "subtitle": "Is it not too salty, or too bland?",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0368_memoriallobby_3_1.ogg",
+      "subtitle": "Thank goodness. A secret ingredient?"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0368_memoriallobby_3_2.ogg",
+      "subtitle": "Nothing special—just a recipe I found online. Purging the clams, skimming the foam...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0368_memoriallobby_4_1.ogg",
+      "subtitle": "Oh, well... now that I think about it,"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0368_memoriallobby_4_2.ogg",
+      "subtitle": "I did make it with extra care, thinking of who'd be drinking it...",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0368_memoriallobby_5.ogg",
+      "subtitle": "H-ha... j-just kidding..."
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0368_memoriallobby_6_1.ogg",
+      "subtitle": "Huh? You want to drink my miso soup... every morning?"
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0368_memoriallobby_6_2.ogg",
+      "subtitle": "Sensei, does that mean...",
+      "append": true
+    },
+    {
+      "anim": "Talk_07",
+      "file": "ch0368_memoriallobby_7_1.ogg",
+      "subtitle": "O-oh, no, it's not that I mind...!"
+    },
+    {
+      "anim": "Talk_07",
+      "file": "ch0368_memoriallobby_7_2.ogg",
+      "subtitle": "Yes. If that's what you want, Sensei, I don't mind at all.",
+      "append": true
+    }
+  ]
+}

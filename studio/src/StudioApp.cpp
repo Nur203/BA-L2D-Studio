@@ -4,6 +4,7 @@
 #include "PropertiesDialog.h"
 #include "StudioUiHtml.h"
 #include "WallpaperExporter.h"
+#include "platform/StudioPlatform.h"
 
 #include <WebView2EnvironmentOptions.h>
 #include <commdlg.h>
@@ -32,9 +33,36 @@ constexpr UINT WM_APP_TRAY = WM_APP + 10;
 constexpr UINT WM_APP_IMPORT_LOG = WM_APP + 11;
 constexpr UINT WM_APP_IMPORT_DONE = WM_APP + 12;
 constexpr UINT WM_APP_HIDE_TO_TRAY = WM_APP + 13;
+constexpr UINT WM_APP_TOOLS_DONE = WM_APP + 16;
+constexpr UINT WM_APP_BATCH_PRESETS_DONE = WM_APP + 17;
+constexpr UINT WM_APP_BATCH_PROGRESS = WM_APP + 18;
+constexpr UINT WM_APP_PRESETS_SYNC_DONE = WM_APP + 19;
+constexpr UINT WM_APP_APP_UPDATE_CHECK_DONE = WM_APP + 20;
+constexpr UINT WM_APP_APP_UPDATE_STAGE_DONE = WM_APP + 21;
+constexpr UINT WM_APP_UPDATER_LOG = WM_APP + 22;
 constexpr UINT WM_APP_LIBRARY_SCAN_DONE = WM_APP + 14;
 constexpr UINT WM_APP_DEV_IPC_DONE = WM_APP + 15;
+
+struct BatchPresetsResult {
+  bool ok = false;
+  int imported = 0;
+  int skipped = 0;
+  int failed = 0;
+  bool cancelled = false;
+  std::string error;
+};
+
+struct BatchProgressInfo {
+  int current = 0;
+  int total = 0;
+  int imported = 0;
+  int skipped = 0;
+  int failed = 0;
+  std::string title;
+  std::string stage;
+};
 constexpr UINT_PTR kTimerPlaybackPolicy = 501;
+constexpr UINT_PTR kTimerTrayRetry = 502;
 constexpr int kTrayOpen = 301;
 constexpr int kTrayPause = 302;
 constexpr int kTrayMute = 303;
@@ -314,7 +342,7 @@ std::wstring GetWebViewUserDataDir(bool preferDiscreteGpu) {
   if (FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &local)) || !local) {
     return {};
   }
-  fs::path p = fs::path(local) / L"BA-L2D-Studio" / (preferDiscreteGpu ? L"WebView2_dgpu" : L"WebView2_igpu");
+  fs::path p = fs::path(local) / L"Shittim-Chest-Studio" / (preferDiscreteGpu ? L"WebView2_dgpu" : L"WebView2_igpu");
   CoTaskMemFree(local);
   return p.wstring();
 }
@@ -372,6 +400,7 @@ StudioApp::~StudioApp() {
   StopStudioViewport();
   if (m_scanThread.joinable()) m_scanThread.join();
   if (m_importThread.joinable()) m_importThread.join();
+  if (m_updaterThread.joinable()) m_updaterThread.join();
   if (m_bgBrush) DeleteObject(m_bgBrush);
 }
 
@@ -413,7 +442,8 @@ void StudioApp::StopDevIpcWorker() {
   }
 }
 
-int StudioApp::Run(HINSTANCE hInstance, int nCmdShow) {
+int StudioApp::Run(HINSTANCE hInstance, int nCmdShow, bool launchedOnStartup) {
+  studio::platform::UpgradeLaunchOnStartupIfMatchingExe();
   m_config = LoadConfig();
   m_uiTheme = (m_config.uiTheme == "plana") ? "plana" : "arona";
   m_bgBrush = CreateSolidBrush(kColBg);
@@ -482,10 +512,29 @@ int StudioApp::Run(HINSTANCE hInstance, int nCmdShow) {
   SyncPlaybackPolicyToHost();
   WTSRegisterSessionNotification(m_hwnd, NOTIFY_FOR_THIS_SESSION);
   m_powerNotify = RegisterPowerSettingNotification(m_hwnd, &GUID_CONSOLE_DISPLAY_STATE, DEVICE_NOTIFY_WINDOW_HANDLE);
+  m_wmTaskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
   InitTrayIcon();
-  InitWebView();
+  if (!m_trayAdded) {
+    SetTimer(m_hwnd, kTimerTrayRetry, 1500, nullptr);
+  }
   StartInitialLibraryScanAsync();
-  SetTimer(m_hwnd, kTimerBootShowFallback, 3000, nullptr);
+
+  bool showStudioOnBoot = true;
+  if (launchedOnStartup) {
+    const bool wantWallpaper = (m_config.startupAction == "wallpaper" || m_config.startupAction == "both");
+    const bool wantShittim = (m_config.startupAction == "shittim" || m_config.startupAction == "both");
+    if (wantWallpaper && !m_config.lastWallpaperDir.empty()) {
+      std::error_code ec;
+      if (fs::is_directory(fs::path(m_config.lastWallpaperDir), ec) && !ec) {
+        StartWallpaperForIndex(-1);
+      }
+    }
+    showStudioOnBoot = wantShittim || !m_wallpaperHost.IsRunning();
+  }
+  if (showStudioOnBoot) {
+    InitWebView();
+    SetTimer(m_hwnd, kTimerBootShowFallback, 3000, nullptr);
+  }
 
   MSG msg;
   while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
@@ -509,6 +558,14 @@ LRESULT CALLBACK StudioApp::WndProcStatic(HWND hwnd, UINT msg, WPARAM wp, LPARAM
 }
 
 LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+  if (m_wmTaskbarCreated != 0 && msg == m_wmTaskbarCreated) {
+    m_trayAdded = false;
+    InitTrayIcon();
+    if (!m_trayAdded) {
+      SetTimer(m_hwnd, kTimerTrayRetry, 1500, nullptr);
+    }
+    return 0;
+  }
   switch (msg) {
     case WM_GETMINMAXINFO: {
       auto* mmi = reinterpret_cast<MINMAXINFO*>(lp);
@@ -580,6 +637,7 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
           json unused;
           SendViewportIpc({{"cmd", "dev.setPaused"}, {"paused", true}}, unused, 10u, 80u);
         }
+        SyncFullscreenWallpaperPause();
       } else if (wp == SIZE_RESTORED || wp == SIZE_MAXIMIZED) {
         if (m_viewMode == ViewMode::Library) {
           if (m_webviewSuspended && m_webview && m_controller) {
@@ -605,6 +663,7 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
           }
         }
         Layout();
+        SyncFullscreenWallpaperPause();
       } else {
         Layout();
       }
@@ -652,10 +711,153 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       return 0;
     }
 
+    case WM_APP_TOOLS_DONE: {
+      std::unique_ptr<DownloadToolsResult> res(reinterpret_cast<DownloadToolsResult*>(lp));
+      if (m_importThread.joinable()) m_importThread.join();
+      m_importRunning = false;
+      if (res) {
+        if (res->ok) {
+          m_config.baadDir = res->baadDir.wstring();
+          m_config.assetStudioCliPath = res->assetStudioCliPath.wstring();
+          SaveConfig(m_config);
+        }
+        if (m_webview && m_viewMode == ViewMode::Library) {
+          PostJson(m_webview.Get(), {
+              {"type", "toolsDownloadDone"},
+              {"ok", res->ok},
+              {"baadDir", WideToUtf8(res->baadDir.wstring())},
+              {"assetStudioCliPath", WideToUtf8(res->assetStudioCliPath.wstring())},
+              {"error", res->error},
+          });
+        }
+      }
+      return 0;
+    }
+
+    case WM_APP_BATCH_PROGRESS: {
+      std::unique_ptr<BatchProgressInfo> info(reinterpret_cast<BatchProgressInfo*>(lp));
+      if (info && m_webview && m_viewMode == ViewMode::Library) {
+        PostJson(m_webview.Get(), {
+            {"type", "batchProgress"},
+            {"current", info->current},
+            {"total", info->total},
+            {"imported", info->imported},
+            {"skipped", info->skipped},
+            {"failed", info->failed},
+            {"title", info->title},
+            {"stage", info->stage},
+        });
+      }
+      return 0;
+    }
+
+    case WM_APP_BATCH_PRESETS_DONE: {
+      std::unique_ptr<BatchPresetsResult> res(reinterpret_cast<BatchPresetsResult*>(lp));
+      if (m_importThread.joinable()) m_importThread.join();
+      m_importRunning = false;
+      m_importCancel = false;
+      RefreshLibrary();
+      if (res && m_webview && m_viewMode == ViewMode::Library) {
+        PostJson(m_webview.Get(), {
+            {"type", "batchPresetsDone"},
+            {"ok", res->ok},
+            {"imported", res->imported},
+            {"skipped", res->skipped},
+            {"failed", res->failed},
+            {"cancelled", res->cancelled},
+            {"error", res->error},
+        });
+      }
+      return 0;
+    }
+
+    case WM_APP_UPDATER_LOG: {
+      std::unique_ptr<std::string> line(reinterpret_cast<std::string*>(lp));
+      if (line && m_webview && m_viewMode == ViewMode::Library) {
+        PostJson(m_webview.Get(), {{"type", "updaterLog"}, {"line", *line}});
+      }
+      return 0;
+    }
+
+    case WM_APP_PRESETS_SYNC_DONE: {
+      std::unique_ptr<SyncPresetsResult> res(reinterpret_cast<SyncPresetsResult*>(lp));
+      if (m_updaterThread.joinable()) m_updaterThread.join();
+      m_updaterRunning = false;
+      if (res) {
+        if (res->ok) {
+          PushLibraryData();
+        }
+        if (m_webview && m_viewMode == ViewMode::Library) {
+          PostJson(m_webview.Get(), {
+              {"type", "presetsSyncDone"},
+              {"ok", res->ok},
+              {"totalPresets", res->totalPresets},
+              {"newPresets", res->newPresets},
+              {"updatedFiles", res->updatedFiles},
+              {"error", res->error},
+          });
+        }
+      }
+      return 0;
+    }
+
+    case WM_APP_APP_UPDATE_CHECK_DONE: {
+      std::unique_ptr<CheckAppUpdateResult> res(reinterpret_cast<CheckAppUpdateResult*>(lp));
+      if (m_updaterThread.joinable()) m_updaterThread.join();
+      m_updaterRunning = false;
+      if (res && m_webview && m_viewMode == ViewMode::Library) {
+        PostJson(m_webview.Get(), {
+            {"type", "appUpdateCheckDone"},
+            {"ok", res->ok},
+            {"updateAvailable", res->updateAvailable},
+            {"currentVersion", res->currentVersion},
+            {"latestVersion", res->latestVersion},
+            {"assetName", res->assetName},
+            {"assetUrl", res->assetUrl},
+            {"sha256Url", res->sha256Url},
+            {"assetSize", res->assetSize},
+            {"htmlUrl", res->htmlUrl},
+            {"notes", res->notes},
+            {"error", res->error},
+        });
+      }
+      return 0;
+    }
+
+    case WM_APP_APP_UPDATE_STAGE_DONE: {
+      std::unique_ptr<StageAppUpdateResult> res(reinterpret_cast<StageAppUpdateResult*>(lp));
+      if (m_updaterThread.joinable()) m_updaterThread.join();
+      m_updaterRunning = false;
+      if (!res || !res->ok) {
+        if (m_webview && m_viewMode == ViewMode::Library) {
+          PostJson(m_webview.Get(), {
+              {"type", "appUpdateInstallError"},
+              {"error", res ? res->error : "Failed to prepare update."},
+          });
+        }
+        return 0;
+      }
+      const fs::path appDir = fs::path(GetExecutableDir());
+      if (!launchStagedAppUpdate(res->updaterScriptPath, res->stagingDir, appDir, GetCurrentProcessId())) {
+        if (m_webview && m_viewMode == ViewMode::Library) {
+          PostJson(m_webview.Get(), {
+              {"type", "appUpdateInstallError"},
+              {"error", "Failed to launch updater process."},
+          });
+        }
+        return 0;
+      }
+      ExitApp();
+      return 0;
+    }
+
     case WM_APP_HIDE_TO_TRAY:
+      InitTrayIcon();
+      if (!m_trayAdded) SetTimer(m_hwnd, kTimerTrayRetry, 1500, nullptr);
       StopStudioViewport();
       m_viewMode = ViewMode::Library;
       ShowWindow(m_hwnd, SW_HIDE);
+      SyncFullscreenWallpaperPause();
       DestroyStudioWebView();
       return 0;
 
@@ -701,9 +903,12 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
     case WM_CLOSE:
       if (m_wallpaperHost.IsRunning() && !m_exiting) {
+        InitTrayIcon();
+        if (!m_trayAdded) SetTimer(m_hwnd, kTimerTrayRetry, 1500, nullptr);
         StopStudioViewport();
         m_viewMode = ViewMode::Library;
         ShowWindow(m_hwnd, SW_HIDE);
+        SyncFullscreenWallpaperPause();
         DestroyStudioWebView();
         return 0;
       }
@@ -711,6 +916,13 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       return 0;
 
     case WM_TIMER:
+      if (wp == kTimerTrayRetry) {
+        InitTrayIcon();
+        if (m_trayAdded) {
+          KillTimer(m_hwnd, kTimerTrayRetry);
+        }
+        return 0;
+      }
       if (wp == kTimerPlaybackPolicy) {
         m_wallpaperHost.EvaluatePlaybackPolicy(m_displayAsleep, m_sessionLocked);
         return 0;
@@ -799,6 +1011,7 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       return TRUE;
 
     case WM_DESTROY:
+      KillTimer(m_hwnd, kTimerTrayRetry);
       KillTimer(m_hwnd, kTimerPlaybackPolicy);
       if (m_powerNotify) {
         UnregisterPowerSettingNotification(m_powerNotify);
@@ -967,6 +1180,7 @@ void StudioApp::RevealMainWindowIfNeeded() {
   ShowWindow(m_hwnd, m_initialCmdShow);
   UpdateWindow(m_hwnd);
   SetForegroundWindow(m_hwnd);
+  SyncFullscreenWallpaperPause();
 }
 
 void StudioApp::StartInitialLibraryScanAsync() {
@@ -1510,6 +1724,30 @@ void StudioApp::PushLibraryData() {
   m_openExportOnLibraryReady = false;
   const bool openShittimSettings = m_openSettingsOnLibraryReady;
   m_openSettingsOnLibraryReady = false;
+  auto loadPresets = []() -> json {
+    std::error_code ec;
+    fs::path cur = fs::path(GetExecutableDir());
+    for (int depth = 0; depth < 6 && !cur.empty(); ++depth) {
+      const fs::path idx = cur / L"presets" / L"index.json";
+      if (fs::is_regular_file(idx, ec)) {
+        std::ifstream f(idx, std::ios::binary);
+        if (f) {
+          try {
+            json parsed = json::parse(f);
+            if (parsed.is_object() && parsed.contains("presets") && parsed["presets"].is_array()) {
+              return parsed["presets"];
+            }
+          } catch (...) {}
+        }
+        break;
+      }
+      const fs::path parent = cur.parent_path();
+      if (parent == cur) break;
+      cur = parent;
+    }
+    return json::array();
+  };
+
   json msg = {
       {"type", "libraryData"},
       {"platform", "windows"},
@@ -1521,14 +1759,18 @@ void StudioApp::PushLibraryData() {
       {"startFullscreen", m_config.startFullscreen},
       {"isFullscreen", m_isFullscreen},
       {"launchOnStartup", IsLaunchOnStartupEnabled()},
+      {"highPriorityStartup", IsHighPriorityStartupEnabled()},
+      {"startupAction", m_config.startupAction},
       {"playbackOtherFocused", m_config.playbackOtherFocused},
       {"playbackOtherMaximized", m_config.playbackOtherMaximized},
       {"playbackOtherFullscreen", m_config.playbackOtherFullscreen},
       {"playbackOtherPlayingAudio", m_config.playbackOtherPlayingAudio},
       {"playbackDisplayAsleep", m_config.playbackDisplayAsleep},
       {"playbackOnBattery", m_config.playbackOnBattery},
+      {"appVersion", kStudioAppVersion},
       {"baadDir", WideToUtf8(m_config.baadDir)},
       {"assetStudioCliPath", WideToUtf8(m_config.assetStudioCliPath)},
+      {"presets", loadPresets()},
       {"openExportModal", openExport},
       {"openShittimSettings", openShittimSettings},
       {"chars", std::move(arr)},
@@ -1671,11 +1913,29 @@ void StudioApp::StartWallpaperForIndex(int charIdx) {
   m_config.lastWallpaperDir = charDir.wstring();
   SaveConfig(m_config);
   SetTimer(m_hwnd, kTimerPlaybackPolicy, 500, nullptr);
+  if (m_wallpaperHost.IsManualPaused()) {
+    const bool studioFullscreenVisible =
+        m_isFullscreen && m_hwnd && IsWindowVisible(m_hwnd) && !IsIconic(m_hwnd);
+    if (studioFullscreenVisible) {
+      m_fullscreenPauseApplied = true;
+      m_pausedByFullscreen = true;
+    } else {
+      m_fullscreenPauseApplied = false;
+      m_pausedByFullscreen = false;
+      m_wallpaperHost.SetManualPaused(false);
+    }
+  } else {
+    m_fullscreenPauseApplied = false;
+    m_pausedByFullscreen = false;
+  }
+  SyncFullscreenWallpaperPause();
   PushWallpaperState();
 }
 
 void StudioApp::StopWallpaper() {
   KillTimer(m_hwnd, kTimerPlaybackPolicy);
+  m_fullscreenPauseApplied = false;
+  m_pausedByFullscreen = false;
   m_wallpaperHost.Stop();
   PushWallpaperState();
 }
@@ -1807,6 +2067,7 @@ void StudioApp::ShowTrayMenu() {
       OnOpenSettings(m_wallpaperHost.IsRunning() ? m_wallpaperHost.GetCharacterDir() : fs::path{});
       break;
     case kTrayPause:
+      m_pausedByFullscreen = false;
       m_wallpaperHost.SetManualPaused(!m_wallpaperHost.IsManualPaused());
       PushWallpaperState();
       break;
@@ -1854,6 +2115,7 @@ void StudioApp::ShowStudioWindow() {
   ShowWindow(m_hwnd, SW_SHOW);
   if (IsIconic(m_hwnd)) ShowWindow(m_hwnd, SW_RESTORE);
   SetForegroundWindow(m_hwnd);
+  SyncFullscreenWallpaperPause();
 }
 
 void StudioApp::RefreshFullscreenDwm() {
@@ -1903,8 +2165,38 @@ void StudioApp::ApplyFullscreen(bool enabled) {
     m_isFullscreen = false;
   }
   Layout();
+  SyncFullscreenWallpaperPause();
   if (m_webview) {
     PostJson(m_webview.Get(), {{"type", "fullscreenState"}, {"isFullscreen", m_isFullscreen}});
+  }
+}
+
+void StudioApp::SyncFullscreenWallpaperPause() {
+  if (!m_wallpaperHost.IsRunning()) {
+    m_fullscreenPauseApplied = false;
+    m_pausedByFullscreen = false;
+    return;
+  }
+  const bool studioFullscreenVisible =
+      m_isFullscreen && m_hwnd && IsWindowVisible(m_hwnd) && !IsIconic(m_hwnd);
+  if (studioFullscreenVisible) {
+    if (!m_fullscreenPauseApplied) {
+      m_fullscreenPauseApplied = true;
+      if (!m_wallpaperHost.IsManualPaused()) {
+        m_pausedByFullscreen = true;
+        m_wallpaperHost.SetManualPaused(true);
+        PushWallpaperState();
+      }
+    }
+  } else {
+    m_fullscreenPauseApplied = false;
+    if (m_pausedByFullscreen) {
+      m_pausedByFullscreen = false;
+      if (m_wallpaperHost.IsManualPaused()) {
+        m_wallpaperHost.SetManualPaused(false);
+        PushWallpaperState();
+      }
+    }
   }
 }
 
@@ -2448,6 +2740,107 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
       SaveConfig(m_config);
     }
     PostJson(m_webview.Get(), {{"type", "toolPathPicked"}, {"target", "assetStudioCli"}, {"path", WideToUtf8(chosen)}});
+  } else if (type == "downloadImportTools") {
+    if (m_importRunning.load()) {
+      PostJson(m_webview.Get(), {{"type", "toolsDownloadDone"}, {"ok", false}, {"error", "Another import or download is already running."}});
+      return;
+    }
+    const fs::path configDir = studio::platform::GetUserConfigDir();
+    const fs::path toolsRoot = configDir.empty()
+                                   ? (fs::path(GetExecutableDir()) / L"tools")
+                                   : (configDir / L"tools");
+    if (m_importThread.joinable()) m_importThread.join();
+    m_importRunning = true;
+    HWND hwnd = m_hwnd;
+    m_importThread = std::thread([hwnd, toolsRoot]() {
+      auto onLog = [hwnd](const std::string& line) {
+        auto* payload = new std::string(line);
+        if (!PostMessageW(hwnd, WM_APP_IMPORT_LOG, 0, reinterpret_cast<LPARAM>(payload))) {
+          delete payload;
+        }
+      };
+      auto* res = new DownloadToolsResult(downloadImportTools(toolsRoot, onLog));
+      if (!PostMessageW(hwnd, WM_APP_TOOLS_DONE, 0, reinterpret_cast<LPARAM>(res))) {
+        delete res;
+      }
+    });
+  } else if (type == "syncPresets") {
+    if (m_updaterRunning.load() || m_importRunning.load()) {
+      PostJson(m_webview.Get(), {{"type", "presetsSyncDone"}, {"ok", false}, {"error", "Another update or import is already running."}});
+      return;
+    }
+    fs::path presetsRoot;
+    fs::path cur = fs::path(GetExecutableDir());
+    for (int depth = 0; depth < 6; ++depth) {
+      const fs::path cand = cur / L"presets";
+      std::error_code pec;
+      if (fs::is_regular_file(cand / L"index.json", pec)) {
+        presetsRoot = cand;
+        break;
+      }
+      if (!cur.has_parent_path() || cur.parent_path() == cur) break;
+      cur = cur.parent_path();
+    }
+    if (presetsRoot.empty()) {
+      presetsRoot = fs::path(GetExecutableDir()) / L"presets";
+    }
+    if (m_updaterThread.joinable()) m_updaterThread.join();
+    m_updaterRunning = true;
+    HWND hwnd = m_hwnd;
+    m_updaterThread = std::thread([hwnd, presetsRoot]() {
+      auto onLog = [hwnd](const std::string& line) {
+        auto* payload = new std::string(line);
+        if (!PostMessageW(hwnd, WM_APP_UPDATER_LOG, 0, reinterpret_cast<LPARAM>(payload))) {
+          delete payload;
+        }
+      };
+      auto* res = new SyncPresetsResult(syncPresetsFromGitHub(presetsRoot, onLog));
+      if (!PostMessageW(hwnd, WM_APP_PRESETS_SYNC_DONE, 0, reinterpret_cast<LPARAM>(res))) {
+        delete res;
+      }
+    });
+  } else if (type == "checkAppUpdate") {
+    if (m_updaterRunning.load()) {
+      PostJson(m_webview.Get(), {{"type", "appUpdateCheckDone"}, {"ok", false}, {"error", "Another update operation is already running."}});
+      return;
+    }
+    if (m_updaterThread.joinable()) m_updaterThread.join();
+    m_updaterRunning = true;
+    HWND hwnd = m_hwnd;
+    m_updaterThread = std::thread([hwnd]() {
+      auto* res = new CheckAppUpdateResult(checkAppUpdateFromGitHub());
+      if (!PostMessageW(hwnd, WM_APP_APP_UPDATE_CHECK_DONE, 0, reinterpret_cast<LPARAM>(res))) {
+        delete res;
+      }
+    });
+  } else if (type == "installAppUpdate") {
+    if (m_updaterRunning.load() || m_importRunning.load()) {
+      PostJson(m_webview.Get(), {{"type", "appUpdateInstallError"}, {"error", "Another update or import is already running."}});
+      return;
+    }
+    const std::string assetUrl = msg.value("assetUrl", std::string{});
+    const std::string assetName = msg.value("assetName", std::string{});
+    const std::string sha256Url = msg.value("sha256Url", std::string{});
+    if (assetUrl.empty()) {
+      PostJson(m_webview.Get(), {{"type", "appUpdateInstallError"}, {"error", "Missing release download URL."}});
+      return;
+    }
+    const fs::path appDir = fs::path(GetExecutableDir());
+    if (m_updaterThread.joinable()) m_updaterThread.join();
+    m_updaterRunning = true;
+    HWND hwnd = m_hwnd;
+    m_updaterThread = std::thread([hwnd, assetUrl, assetName, sha256Url, appDir]() {
+      auto onLog = [hwnd](const std::string& line) {
+        auto* payload = new std::string(line);
+        if (!PostMessageW(hwnd, WM_APP_UPDATER_LOG, 0, reinterpret_cast<LPARAM>(payload))) {
+          delete payload;
+        }
+      };
+      auto* res = new StageAppUpdateResult(downloadAndStageAppUpdate(assetUrl, assetName, appDir, onLog, sha256Url));
+      if (!PostMessageW(hwnd, WM_APP_APP_UPDATE_STAGE_DONE, 0, reinterpret_cast<LPARAM>(res))) {
+        delete res;
+      }
+    });
   } else if (type == "browseBundleFolder") {
     const std::wstring chosen = PickFolderDialog(m_hwnd, L"Select Local .bundle Folder (optional)");
     const std::wstring baseName = chosen.empty() ? L"" : fs::path(chosen).filename().wstring();
@@ -2568,6 +2961,21 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     opts.title = msg.value("title", "");
     opts.engineProdDir = m_config.engineProdDir.empty() ? defPaths.engineProdDir : m_config.engineProdDir;
     opts.templateDir = m_config.templateDir.empty() ? defPaths.templateDir : m_config.templateDir;
+    const std::string presetId = msg.value("presetId", "");
+    if (!presetId.empty() && IsSafeFolderName(Utf8ToWide(presetId))) {
+      std::error_code pec;
+      fs::path cur = fs::path(GetExecutableDir());
+      for (int depth = 0; depth < 6 && !cur.empty(); ++depth) {
+        const fs::path cand = cur / L"presets" / Utf8ToWide(presetId);
+        if (fs::is_directory(cand, pec)) {
+          opts.presetDir = cand;
+          break;
+        }
+        const fs::path parent = cur.parent_path();
+        if (parent == cur) break;
+        cur = parent;
+      }
+    }
 
     if (m_importThread.joinable()) m_importThread.join();
     m_importRunning = true;
@@ -2582,6 +2990,169 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
       auto* res = new ImportResult(extractBundleAndImport(opts));
       if (!PostMessageW(hwnd, WM_APP_IMPORT_DONE, 0, reinterpret_cast<LPARAM>(res))) {
         delete res;
+      }
+    });
+  } else if (type == "cancelImportBatch") {
+    if (m_importRunning.load()) {
+      m_importCancel = true;
+      if (m_webview) {
+        PostJson(m_webview.Get(), {{"type", "importLog"}, {"line", "[Batch] Stop requested — finishing current character..."}});
+      }
+    }
+  } else if (type == "importAllPresets") {
+    if (m_importRunning.load()) {
+      PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "import"}, {"error", "An import or download is already running."}});
+      return;
+    }
+    const std::wstring baadDirW = Utf8ToWide(msg.value("baadDir", ""));
+    const std::wstring cliPathW = Utf8ToWide(msg.value("assetStudioCliPath", ""));
+    if (!baadDirW.empty() || !cliPathW.empty()) {
+      if (!baadDirW.empty()) m_config.baadDir = baadDirW;
+      if (!cliPathW.empty()) m_config.assetStudioCliPath = cliPathW;
+      SaveConfig(m_config);
+    }
+    if (m_config.weMyProjectsDir.empty()) {
+      PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "import"}, {"error", "Projects folder is not configured. Set it in Settings first."}});
+      return;
+    }
+    std::error_code pec;
+    fs::path presetsRoot;
+    fs::path cur = fs::path(GetExecutableDir());
+    for (int depth = 0; depth < 6 && !cur.empty(); ++depth) {
+      const fs::path cand = cur / L"presets";
+      if (fs::is_regular_file(cand / L"index.json", pec)) {
+        presetsRoot = cand;
+        break;
+      }
+      const fs::path parent = cur.parent_path();
+      if (parent == cur) break;
+      cur = parent;
+    }
+    if (presetsRoot.empty()) {
+      PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "import"}, {"error", "Curated presets folder (presets/index.json) was not found."}});
+      return;
+    }
+    json indexJson;
+    try {
+      std::ifstream f(presetsRoot / L"index.json", std::ios::binary);
+      indexJson = json::parse(f);
+    } catch (...) {
+      PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "import"}, {"error", "Failed to read presets/index.json."}});
+      return;
+    }
+    if (!indexJson.is_object() || !indexJson.contains("presets") || !indexJson["presets"].is_array() || indexJson["presets"].empty()) {
+      PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "import"}, {"error", "No presets found in presets/index.json."}});
+      return;
+    }
+
+    const DefaultEnginePaths defPaths = ResolveDefaultEnginePaths();
+    const fs::path weRoot = m_config.weMyProjectsDir;
+    const fs::path engineProd = m_config.engineProdDir.empty() ? defPaths.engineProdDir : m_config.engineProdDir;
+    const fs::path tplDir = m_config.templateDir.empty() ? defPaths.templateDir : m_config.templateDir;
+    const fs::path nativeExe = ResolveNativePlayerExe();
+    const std::string platformStr = msg.value("platform", "windows");
+    const std::string serverOverride = msg.value("server", "japan");
+    json presetList = indexJson["presets"];
+
+    if (m_importThread.joinable()) m_importThread.join();
+    m_importCancel = false;
+    m_importRunning = true;
+    HWND hwnd = m_hwnd;
+    std::atomic<bool>* cancelFlag = &m_importCancel;
+    m_importThread = std::thread([hwnd, cancelFlag, presetList = std::move(presetList), presetsRoot, weRoot,
+                                  baadDirW, cliPathW, engineProd, tplDir, nativeExe, platformStr, serverOverride]() mutable {
+      auto emit = [hwnd](const std::string& line) {
+        auto* payload = new std::string(line);
+        if (!PostMessageW(hwnd, WM_APP_IMPORT_LOG, 0, reinterpret_cast<LPARAM>(payload))) {
+          delete payload;
+        }
+      };
+      auto emitProgress = [hwnd](int current, int total, int imported, int skipped, int failed,
+                                 const std::string& title, const std::string& stage) {
+        auto* info = new BatchProgressInfo{current, total, imported, skipped, failed, title, stage};
+        if (!PostMessageW(hwnd, WM_APP_BATCH_PROGRESS, 0, reinterpret_cast<LPARAM>(info))) {
+          delete info;
+        }
+      };
+      auto* batchRes = new BatchPresetsResult();
+      batchRes->ok = true;
+      const size_t total = presetList.size();
+      emit("[Batch] Starting download for " + std::to_string(total) + " curated presets (already-installed folders will be skipped)...");
+      for (size_t i = 0; i < total; ++i) {
+        if (cancelFlag->load()) {
+          batchRes->cancelled = true;
+          emit("[Batch] Stopped by user.");
+          break;
+        }
+        const auto& p = presetList[i];
+        const std::string id = p.value("id", "");
+        const std::string title = p.value("title", id);
+        const std::string charId = p.value("charId", "");
+        const std::string folderStr = p.value("folderName", id);
+        const std::string bgmSource = p.value("bgmSource", "baad");
+        const std::string bgmFilter = p.value("bgmFilter", "");
+        const std::string bgmFile = p.value("bgmFile", "");
+        const std::string server = p.value("server", serverOverride);
+        const std::wstring folderW = Utf8ToWide(folderStr);
+        const int curIdx = static_cast<int>(i + 1);
+        const int totalInt = static_cast<int>(total);
+        const std::string prefix = "[Batch " + std::to_string(curIdx) + "/" + std::to_string(totalInt) + "] ";
+        if (!IsSafeFolderName(folderW) || charId.empty()) {
+          emit(prefix + "Skipped invalid preset entry: " + title);
+          batchRes->failed++;
+          emitProgress(curIdx, totalInt, batchRes->imported, batchRes->skipped, batchRes->failed, title, "Failed");
+          continue;
+        }
+        const fs::path targetDir = (weRoot / folderW).lexically_normal();
+        std::error_code ec;
+        bool alreadyInstalled = false;
+        if (fs::is_directory(targetDir, ec)) {
+          for (const auto& entry : fs::directory_iterator(targetDir, ec)) {
+            if (entry.is_regular_file(ec) && ToLowerWide(entry.path().extension().wstring()) == L".skel") {
+              alreadyInstalled = true;
+              break;
+            }
+          }
+        }
+        if (alreadyInstalled) {
+          emit(prefix + "Skipped " + title + " (already installed)");
+          batchRes->skipped++;
+          emitProgress(curIdx, totalInt, batchRes->imported, batchRes->skipped, batchRes->failed, title, "Skipped");
+          continue;
+        }
+        emit(prefix + "Importing " + title + " (" + charId + ")...");
+        emitProgress(curIdx, totalInt, batchRes->imported, batchRes->skipped, batchRes->failed, title, "Downloading...");
+        ExtractBundleOptions opts;
+        opts.baadDir = baadDirW;
+        opts.assetStudioCliPath = cliPathW;
+        opts.nativePlayerExe = nativeExe;
+        opts.charId = charId;
+        opts.bgmTrack = (bgmSource == "preset") ? "" : (!bgmFilter.empty() ? bgmFilter : bgmFile);
+        opts.server = server.empty() ? serverOverride : server;
+        opts.platform = platformStr;
+        opts.targetDir = targetDir;
+        opts.title = title;
+        opts.engineProdDir = engineProd;
+        opts.templateDir = tplDir;
+        opts.presetDir = presetsRoot / Utf8ToWide(id);
+        opts.onLog = emit;
+        const ImportResult ir = extractBundleAndImport(opts);
+        if (ir.ok) {
+          emit(prefix + "Done: " + title);
+          batchRes->imported++;
+          emitProgress(curIdx, totalInt, batchRes->imported, batchRes->skipped, batchRes->failed, title, "Done");
+        } else {
+          emit(prefix + "FAILED " + title + ": " + ir.error);
+          batchRes->failed++;
+          emitProgress(curIdx, totalInt, batchRes->imported, batchRes->skipped, batchRes->failed, title, "Failed");
+        }
+      }
+      emit("[Batch] Finished — imported: " + std::to_string(batchRes->imported) +
+           ", skipped: " + std::to_string(batchRes->skipped) +
+           ", failed: " + std::to_string(batchRes->failed) +
+           (batchRes->cancelled ? " (stopped early)" : ""));
+      if (!PostMessageW(hwnd, WM_APP_BATCH_PRESETS_DONE, 0, reinterpret_cast<LPARAM>(batchRes))) {
+        delete batchRes;
       }
     });
   } else if (type == "deleteCharacterConfirm") {
@@ -2641,6 +3212,7 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     }
   } else if (type == "togglePause") {
     if (m_wallpaperHost.IsRunning()) {
+      m_pausedByFullscreen = false;
       m_wallpaperHost.SetManualPaused(!m_wallpaperHost.IsManualPaused());
       PushWallpaperState();
     }
@@ -2693,6 +3265,25 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     ApplyFullscreen(!m_isFullscreen);
   } else if (type == "hideToTray") {
     PostMessageW(m_hwnd, WM_APP_HIDE_TO_TRAY, 0, 0);
+  } else if (type == "setHighPriorityStartup") {
+    const bool enable = msg.value("enabled", true);
+    const bool keepStandard = msg.value("keepStandardStartup", true);
+    std::string err;
+    const bool ok = SetHighPriorityStartup(enable, &err);
+    if (ok && !enable && keepStandard) {
+      SetLaunchOnStartup(true);
+    }
+    if (m_webview && m_viewMode == ViewMode::Library) {
+      json reply = {
+          {"type", "startupState"},
+          {"launchOnStartup", IsLaunchOnStartupEnabled()},
+          {"highPriorityStartup", IsHighPriorityStartupEnabled()},
+      };
+      PostJson(m_webview.Get(), reply);
+    }
+    if (!ok && !err.empty() && err.find("cancelled") == std::string::npos) {
+      SendToast(err, "error");
+    }
   } else if (type == "saveStudioSettings") {
     const std::string nextGpu = msg.value("gpuPreference", m_config.gpuPreference);
     const std::wstring nextProj = Utf8ToWide(msg.value("weMyProjectsDir", ""));
@@ -2700,6 +3291,7 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     const bool nextFullscreen = msg.value("startFullscreen", m_config.startFullscreen);
     const bool hasStartup = msg.contains("launchOnStartup") && msg["launchOnStartup"].is_boolean();
     const bool nextStartup = hasStartup ? msg["launchOnStartup"].get<bool>() : IsLaunchOnStartupEnabled();
+    const std::string nextStartupAction = msg.value("startupAction", m_config.startupAction);
 
     const bool oldStudioDgpu = UseDiscreteGpuForStudio(m_config.gpuPreference);
     const bool oldWpDgpu = UseDiscreteGpuForWallpaper(m_config.gpuPreference);
@@ -2707,6 +3299,9 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     m_config.weMyProjectsDir = nextProj;
     m_config.weWorkshopDir = nextWork;
     m_config.startFullscreen = nextFullscreen;
+    if (nextStartupAction == "wallpaper" || nextStartupAction == "shittim" || nextStartupAction == "both") {
+      m_config.startupAction = nextStartupAction;
+    }
     auto applyPb = [&](const char* key, std::string& dst, bool allowMute, bool allowStop) {
       if (msg.contains(key) && msg[key].is_string()) {
         const std::string v = msg[key].get<std::string>();
@@ -2723,7 +3318,17 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     applyPb("playbackOnBattery", m_config.playbackOnBattery, false, true);
     SaveConfig(m_config);
     SyncPlaybackPolicyToHost();
-    if (hasStartup) SetLaunchOnStartup(nextStartup);
+    if (hasStartup) {
+      SetLaunchOnStartup(nextStartup);
+      if (m_webview && m_viewMode == ViewMode::Library) {
+        json reply = {
+            {"type", "startupState"},
+            {"launchOnStartup", IsLaunchOnStartupEnabled()},
+            {"highPriorityStartup", IsHighPriorityStartupEnabled()},
+        };
+        PostJson(m_webview.Get(), reply);
+      }
+    }
     ApplyFullscreen(m_config.startFullscreen);
 
     const bool newStudioDgpu = UseDiscreteGpuForStudio(m_config.gpuPreference);

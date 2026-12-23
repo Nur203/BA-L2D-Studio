@@ -1,0 +1,58 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0331_memoriallobby_1.ogg",
+      "subtitle": "Phew, I've calmed down."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0331_memoriallobby_2_1.ogg",
+      "subtitle": "Sensei, I didn't account for the room temperature."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0331_memoriallobby_2_2.ogg",
+      "subtitle": "I can't believe I let the results right in front of me distract me.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0331_memoriallobby_3_1.ogg",
+      "subtitle": "Let me rest for a bit."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0331_memoriallobby_3_2.ogg",
+      "subtitle": "The heat is making it hard to think...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0331_memoriallobby_4.ogg",
+      "subtitle": "Sensei, why are you looking at me like that...?"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0331_memoriallobby_5_1.ogg",
+      "subtitle": "H-Huh...?"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0331_memoriallobby_5_2.ogg",
+      "subtitle": "W-What am I...?",
+      "append": true
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0331_memoriallobby_6_1.ogg",
+      "subtitle": "I-I didn't do this on purpose. I'm sorry."
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0331_memoriallobby_6_2.ogg",
+      "subtitle": "I-I'm fine now, really.",
+      "append": true
+    }
+  ]
+}

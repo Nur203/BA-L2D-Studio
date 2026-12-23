@@ -1,0 +1,53 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0172_memoriallobby_1_1.ogg",
+      "subtitle": "Fufu. Cooked to perfection."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0172_memoriallobby_1_2.ogg",
+      "subtitle": "The perfect puff. For the perfect slice of fried tofu!",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0172_memoriallobby_2.ogg",
+      "subtitle": "Ah, it's not ready yet."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0172_memoriallobby_3_1.ogg",
+      "subtitle": "I'll need to fry it again a little more later."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0172_memoriallobby_3_2.ogg",
+      "subtitle": "It needs to be fried at a lower temperature, and then again at a higher one. That'll ensure all the moisture is removed, creating the perfect deep-fried tofu!",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0172_memoriallobby_4_1.ogg",
+      "subtitle": "Yes. Deep-fried tofu slices take a lot of time and effort."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0172_memoriallobby_4_2.ogg",
+      "subtitle": "That's why they were offered when praying for good health and a rich harvest.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0172_memoriallobby_5_1.ogg",
+      "subtitle": "All I wish for is the happiness and well-being of those around me."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0172_memoriallobby_5_2.ogg",
+      "subtitle": "And if that feeling, packed into this dish, reaches them... I'd be very happy.",
+      "append": true
+    }
+  ]
+}

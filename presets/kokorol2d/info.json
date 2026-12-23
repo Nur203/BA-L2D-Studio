@@ -1,0 +1,102 @@
+{
+  "default": {
+    "sid": "CH0368",
+    "resourceId": "CH0368",
+    "bgm": "Track_300.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "All_Layer_camera",
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro_1",
+        "start": 0,
+        "end": 2
+      },
+      {
+        "name": "FX_intro_2",
+        "start": 2,
+        "end": 3.833
+      },
+      {
+        "name": "FX_intro_3",
+        "start": 3.833,
+        "end": 6
+      },
+      {
+        "name": "FX_intro_4",
+        "start": 6,
+        "end": 13.833
+      },
+      {
+        "name": "FX_intro_4_2",
+        "start": 11.333,
+        "end": 13.833
+      },
+      {
+        "name": "FX_intro_5",
+        "start": 13.833,
+        "end": 18
+      }
+    ],
+    "bones": {
+      "talk": "body_F_rot",
+      "look": "Touch_Eye_Key",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      },
+      "pat2": {
+        "hitbox": "L_hand_rot",
+        "control": "Touch_Point_Rot"
+      }
+    },
+    "pat1Bounds": [
+      0.0805,
+      0.0459,
+      0.0047,
+      0.0155,
+      0
+    ],
+    "pat2Bounds": [
+      0.0821,
+      0.0613,
+      0.0381,
+      -0.4571,
+      0
+    ],
+    "talkBounds": [
+      0.0959,
+      0.2524,
+      -0.0922,
+      0.1893,
+      0
+    ]
+  }
+}

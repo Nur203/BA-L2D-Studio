@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0369_memoriallobby_1_1.ogg",
+      "subtitle": "Hm? Oh, Sensei, you came?"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0369_memoriallobby_1_2.ogg",
+      "subtitle": "Sorry, I was underwater so I didn't notice you.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0369_memoriallobby_2_1.ogg",
+      "subtitle": "Hm? Oh, this book?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0369_memoriallobby_2_2.ogg",
+      "subtitle": "It's waterproof, so it'll be fine.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0369_memoriallobby_3_1.ogg",
+      "subtitle": "Not that? Sleeping on the water is dangerous?"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0369_memoriallobby_3_2.ogg",
+      "subtitle": "Don't worry, I'm used to it. Besides, it feels really nice here.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0369_memoriallobby_4_1.ogg",
+      "subtitle": "I can bask in the sun while listening to the sounds underwater."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0369_memoriallobby_4_2.ogg",
+      "subtitle": "In that way, reading and diving are kind of alike—both let you hear what sinks beneath the surface.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0369_memoriallobby_5_1.ogg",
+      "subtitle": "Come on, Sensei, why not try it with me?"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0369_memoriallobby_5_2.ogg",
+      "subtitle": "I'll tell you lots of stories about the world beneath the water.",
+      "append": true
+    }
+  ]
+}

@@ -30,7 +30,7 @@ class WallpaperHost {
              bool preferDiscreteGpu,
              HWND studioHwnd);
   void Stop();
-  void SwitchCharacter(const std::filesystem::path& characterDir);
+  bool SwitchCharacter(const std::filesystem::path& characterDir);
   void SetManualPaused(bool paused);
   void SetMuted(bool muted);
   void SetFps(int fps);
@@ -63,7 +63,7 @@ class WallpaperHost {
   bool ConnectNativePipe(DWORD timeoutMs);
   void CloseNativePipe();
   void DrainNativePipe();
-  bool SendNativeJsonLine(const std::string& jsonLine, DWORD connectTimeoutMs, DWORD waitReplyMs = 0);
+  bool SendNativeJsonLine(const std::string& jsonLine, DWORD connectTimeoutMs, DWORD waitReplyMs = 0, std::string* outReply = nullptr, const char* expectedCmd = nullptr);
 
   bool AttachToDesktop();
   void InitWebView();

@@ -1,0 +1,95 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0327_memoriallobby_1_1.ogg",
+      "subtitle": "Heavy Calibers? You might as well give up—resisting is pointless."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0327_memoriallobby_1_2.ogg",
+      "subtitle": "Come on now, be good and become Lady Ella's little toy!",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0327_memoriallobby_1_3.ogg",
+      "subtitle": "This is the end for you."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0327_memoriallobby_2_1.ogg",
+      "subtitle": "Ghh... Damn you, Ella! A magical girl never gives up!"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0327_memoriallobby_2_2.ogg",
+      "subtitle": "White, let's give it our all right to the very end!",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0327_memoriallobby_2_3.ogg",
+      "subtitle": "Ah... ngh..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0327_memoriallobby_3_1.ogg",
+      "subtitle": "Oh, thank goodness! ...Thank you so mu—"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0327_memoriallobby_3_2.ogg",
+      "subtitle": "Would you forgive me if I teased you just a little bit?",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0327_memoriallobby_3_3.ogg",
+      "subtitle": "Just a little... only while I'm still caught up in character."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0327_memoriallobby_4_1.ogg",
+      "subtitle": "Now, who said you were allowed to open your mouth?"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0327_memoriallobby_4_2.ogg",
+      "subtitle": "You can't even follow your master's orders...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0327_memoriallobby_4_3.ogg",
+      "subtitle": "Looks like... I haven't trained you nearly enough yet."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0327_memoriallobby_5_1.ogg",
+      "subtitle": "Just kidding! Haha!"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0327_memoriallobby_5_2.ogg",
+      "subtitle": "I read it in How to Build a Sense of Humor—it said people who can joke around with each other—\n are really close. ...Was that no good?",
+      "append": true
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0327_memoriallobby_6_1.ogg",
+      "subtitle": "Spending time with you like this is so much fun, Sensei."
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0327_memoriallobby_6_2.ogg",
+      "subtitle": "I'm so happy...",
+      "append": true
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0327_memoriallobby_6_3.ogg",
+      "subtitle": "From now on, too... more... even more..."
+    }
+  ]
+}

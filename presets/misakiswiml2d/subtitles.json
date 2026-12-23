@@ -1,0 +1,53 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0268_memoriallobby_1_1.ogg",
+      "subtitle": "Hmm..."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0268_memoriallobby_1_2.ogg",
+      "subtitle": "Carve a little more over here, too.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0268_memoriallobby_2_1.ogg",
+      "subtitle": "Put a twig here... at this angle..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0268_memoriallobby_2_2.ogg",
+      "subtitle": "Oh, yeah. That should do it.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0268_memoriallobby_3_1.ogg",
+      "subtitle": "Wait..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0268_memoriallobby_3_2.ogg",
+      "subtitle": "Why am I even building a sandcastle?",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0268_memoriallobby_4.ogg",
+      "subtitle": "Sensei."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0268_memoriallobby_5_1.ogg",
+      "subtitle": "You planned to make me do this from the start, didn't you?"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0268_memoriallobby_5_2.ogg",
+      "subtitle": "I'm not enjoying this at all, not even a little!",
+      "append": true
+    }
+  ]
+}

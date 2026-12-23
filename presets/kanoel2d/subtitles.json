@@ -1,0 +1,70 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0306_memoriallobby_1_1.ogg",
+      "subtitle": "S-Sensei, there's something I want you to hear before we start recording."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0306_memoriallobby_1_2.ogg",
+      "subtitle": "T-Truth is, there's something I've been hiding for a long time...",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0306_memoriallobby_1_3.ogg",
+      "subtitle": "I-I'm really shy, and I'm not good at talking to people...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0306_memoriallobby_2_1.ogg",
+      "subtitle": "To hide that, I've been putting on a gloomy act."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0306_memoriallobby_2_2.ogg",
+      "subtitle": "Even getting into the occult was because I wanted to change myself.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0306_memoriallobby_3_1.ogg",
+      "subtitle": "You're the only one who knows about this, Sensei."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0306_memoriallobby_3_2.ogg",
+      "subtitle": "So please keep it a secret, okay?",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0306_memoriallobby_4.ogg",
+      "subtitle": "I trust you, Sensei."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0306_memoriallobby_5_1.ogg",
+      "subtitle": "Hey... did you actually buy that?"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0306_memoriallobby_5_2.ogg",
+      "subtitle": "You like cute things, don't you, Sensei?",
+      "append": true
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0306_memoriallobby_6_1.ogg",
+      "subtitle": "Then that means you like me too, right?"
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0306_memoriallobby_6_2.ogg",
+      "subtitle": "Hmm~?",
+      "append": true
+    }
+  ]
+}

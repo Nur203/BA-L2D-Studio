@@ -9,6 +9,7 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#include <shellapi.h>
 #include <shlobj.h>
 #else
 #include <cerrno>
@@ -74,11 +75,81 @@ std::wstring QuoteWinArg(const std::wstring& arg) {
 
 constexpr wchar_t kStartupRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr wchar_t kStartupValueName[] = L"ShittimChestStudio";
+constexpr wchar_t kHighPriorityTaskName[] = L"ShittimChestStudioHighPriority";
+
+std::wstring EscapeXmlWide(const std::wstring& s) {
+  std::wstring out;
+  out.reserve(s.size() + 16);
+  for (wchar_t c : s) {
+    switch (c) {
+      case L'&': out += L"&amp;"; break;
+      case L'<': out += L"&lt;"; break;
+      case L'>': out += L"&gt;"; break;
+      case L'"': out += L"&quot;"; break;
+      case L'\'': out += L"&apos;"; break;
+      default: out.push_back(c); break;
+    }
+  }
+  return out;
+}
+
+std::wstring GetCurrentSamUserWide() {
+  wchar_t dom[256]{};
+  wchar_t usr[256]{};
+  const DWORD domLen = GetEnvironmentVariableW(L"USERDOMAIN", dom, 256);
+  const DWORD usrLen = GetEnvironmentVariableW(L"USERNAME", usr, 256);
+  if (usrLen == 0 || usrLen >= 256) return {};
+  if (domLen > 0 && domLen < 256) {
+    return std::wstring(dom, domLen) + L"\\" + std::wstring(usr, usrLen);
+  }
+  return std::wstring(usr, usrLen);
+}
+
+bool RunElevatedSchtasks(const std::wstring& args, std::string* errorOut) {
+  SHELLEXECUTEINFOW sei{};
+  sei.cbSize = sizeof(sei);
+  sei.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_FLAG_NO_UI;
+  sei.lpVerb = L"runas";
+  sei.lpFile = L"schtasks.exe";
+  sei.lpParameters = args.c_str();
+  sei.nShow = SW_HIDE;
+  if (!ShellExecuteExW(&sei)) {
+    const DWORD err = GetLastError();
+    if (errorOut) {
+      *errorOut = (err == ERROR_CANCELLED)
+                      ? "Administrator permission was cancelled."
+                      : "Failed to request administrator permission for Task Scheduler.";
+    }
+    return false;
+  }
+  DWORD exitCode = 1;
+  if (sei.hProcess) {
+    WaitForSingleObject(sei.hProcess, 15000);
+    GetExitCodeProcess(sei.hProcess, &exitCode);
+    CloseHandle(sei.hProcess);
+  }
+  if (exitCode != 0) {
+    if (errorOut) *errorOut = "Task Scheduler command failed (exit code " + std::to_string(exitCode) + ").";
+    return false;
+  }
+  return true;
+}
+
+bool DeleteRunStartupKeyWin() {
+  HKEY hKey = nullptr;
+  if (RegOpenKeyExW(HKEY_CURRENT_USER, kStartupRunKey, 0, KEY_SET_VALUE, &hKey) != ERROR_SUCCESS) {
+    return false;
+  }
+  LONG rc = RegDeleteValueW(hKey, kStartupValueName);
+  if (rc == ERROR_FILE_NOT_FOUND) rc = ERROR_SUCCESS;
+  RegCloseKey(hKey);
+  return rc == ERROR_SUCCESS;
+}
 #elif defined(__linux__)
 fs::path GetLinuxAutostartFile() {
   const fs::path home = GetUserHomeDir();
   if (home.empty()) return {};
-  return home / ".config" / "autostart" / "ba-l2d-studio.desktop";
+  return home / ".config" / "autostart" / "shittim-chest-studio.desktop";
 }
 
 std::string GetExecutablePathLinux() {
@@ -205,16 +276,21 @@ fs::path GetUserConfigDir() {
   if (FAILED(SHGetKnownFolderPath(FOLDERID_RoamingAppData, 0, nullptr, &roaming)) || !roaming) {
     return {};
   }
-  fs::path p = fs::path(roaming) / L"BA-L2D-Studio";
+  fs::path p = fs::path(roaming) / L"Shittim-Chest-Studio";
+  fs::path legacy = fs::path(roaming) / L"BA-L2D-Studio";
   CoTaskMemFree(roaming);
+  std::error_code ec;
+  if (!fs::exists(p, ec) && fs::is_directory(legacy, ec)) {
+    fs::copy(legacy, p, fs::copy_options::recursive | fs::copy_options::skip_existing, ec);
+  }
   return p;
 #else
   if (const char* xdg = std::getenv("XDG_CONFIG_HOME"); xdg && *xdg) {
-    return fs::path(xdg) / "ba-l2d-studio";
+    return fs::path(xdg) / "shittim-chest-studio";
   }
   const fs::path home = GetUserHomeDir();
   if (home.empty()) return {};
-  return home / ".config" / "ba-l2d-studio";
+  return home / ".config" / "shittim-chest-studio";
 #endif
 }
 
@@ -336,8 +412,124 @@ bool AtomicWriteFile(const fs::path& target,
   return AtomicWriteFile(target, content.data(), content.size(), errorOut);
 }
 
+bool IsHighPriorityStartupEnabled() {
+#ifdef _WIN32
+  wchar_t sysDir[MAX_PATH]{};
+  const UINT len = GetSystemDirectoryW(sysDir, MAX_PATH);
+  if (len == 0 || len >= MAX_PATH) return false;
+  std::wstring taskFile(sysDir, len);
+  if (!taskFile.empty() && taskFile.back() != L'\\') taskFile.push_back(L'\\');
+  taskFile += L"Tasks\\";
+  taskFile += kHighPriorityTaskName;
+  const DWORD attrs = GetFileAttributesW(taskFile.c_str());
+  return attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) == 0;
+#else
+  return false;
+#endif
+}
+
+bool SetHighPriorityStartup(bool enabled, std::string* errorOut) {
+#ifdef _WIN32
+  if (!enabled) {
+    if (!IsHighPriorityStartupEnabled()) return true;
+    const std::wstring args = std::wstring(L"/Delete /F /TN \"") + kHighPriorityTaskName + L"\"";
+    return RunElevatedSchtasks(args, errorOut);
+  }
+
+  const std::wstring exePath = GetExecutablePathWin();
+  if (exePath.empty()) {
+    if (errorOut) *errorOut = "Unable to locate Shittim-Chest-Studio executable path.";
+    return false;
+  }
+  const std::wstring workDir = fs::path(exePath).parent_path().wstring();
+  const std::wstring samUser = GetCurrentSamUserWide();
+
+  std::wstring xml =
+      L"<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n"
+      L"<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n"
+      L"  <RegistrationInfo>\r\n"
+      L"    <Description>Launches Shittim Chest Studio wallpaper on Windows logon with high startup priority.</Description>\r\n"
+      L"  </RegistrationInfo>\r\n"
+      L"  <Triggers>\r\n"
+      L"    <LogonTrigger>\r\n"
+      L"      <Enabled>true</Enabled>\r\n";
+  if (!samUser.empty()) {
+    xml += L"      <UserId>" + EscapeXmlWide(samUser) + L"</UserId>\r\n";
+  }
+  xml +=
+      L"    </LogonTrigger>\r\n"
+      L"  </Triggers>\r\n"
+      L"  <Principals>\r\n"
+      L"    <Principal id=\"Author\">\r\n";
+  if (!samUser.empty()) {
+    xml += L"      <UserId>" + EscapeXmlWide(samUser) + L"</UserId>\r\n";
+  }
+  xml +=
+      L"      <LogonType>InteractiveToken</LogonType>\r\n"
+      L"      <RunLevel>LeastPrivilege</RunLevel>\r\n"
+      L"    </Principal>\r\n"
+      L"  </Principals>\r\n"
+      L"  <Settings>\r\n"
+      L"    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>\r\n"
+      L"    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>\r\n"
+      L"    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>\r\n"
+      L"    <AllowHardTerminate>false</AllowHardTerminate>\r\n"
+      L"    <StartWhenAvailable>true</StartWhenAvailable>\r\n"
+      L"    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>\r\n"
+      L"    <AllowStartOnDemand>true</AllowStartOnDemand>\r\n"
+      L"    <Enabled>true</Enabled>\r\n"
+      L"    <Hidden>false</Hidden>\r\n"
+      L"    <RunOnlyIfIdle>false</RunOnlyIfIdle>\r\n"
+      L"    <WakeToRun>false</WakeToRun>\r\n"
+      L"    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>\r\n"
+      L"    <Priority>4</Priority>\r\n"
+      L"  </Settings>\r\n"
+      L"  <Actions Context=\"Author\">\r\n"
+      L"    <Exec>\r\n"
+      L"      <Command>" + EscapeXmlWide(exePath) + L"</Command>\r\n"
+      L"      <Arguments>--startup</Arguments>\r\n"
+      L"      <WorkingDirectory>" + EscapeXmlWide(workDir) + L"</WorkingDirectory>\r\n"
+      L"    </Exec>\r\n"
+      L"  </Actions>\r\n"
+      L"</Task>\r\n";
+
+  std::error_code ec;
+  const fs::path tmpXml = fs::temp_directory_path(ec) /
+                          (L"shittim_startup_" + std::to_wstring(GetCurrentProcessId()) + L".xml");
+  {
+    std::ofstream ofs(tmpXml, std::ios::binary | std::ios::trunc);
+    if (!ofs) {
+      if (errorOut) *errorOut = "Failed to write temporary Task Scheduler XML.";
+      return false;
+    }
+    const uint16_t bom = 0xFEFF;
+    ofs.write(reinterpret_cast<const char*>(&bom), sizeof(bom));
+    ofs.write(reinterpret_cast<const char*>(xml.data()),
+              static_cast<std::streamsize>(xml.size() * sizeof(wchar_t)));
+    if (!ofs.good()) {
+      if (errorOut) *errorOut = "Failed to save temporary Task Scheduler XML.";
+      return false;
+    }
+  }
+
+  const std::wstring args = std::wstring(L"/Create /F /TN \"") + kHighPriorityTaskName +
+                            L"\" /XML " + QuoteWinArg(tmpXml.wstring());
+  const bool ok = RunElevatedSchtasks(args, errorOut);
+  fs::remove(tmpXml, ec);
+  if (ok) {
+    DeleteRunStartupKeyWin();
+  }
+  return ok;
+#else
+  (void)enabled;
+  if (errorOut) *errorOut = "High-priority startup is only supported on Windows.";
+  return false;
+#endif
+}
+
 bool IsLaunchOnStartupEnabled() {
 #ifdef _WIN32
+  if (IsHighPriorityStartupEnabled()) return true;
   HKEY hKey = nullptr;
   if (RegOpenKeyExW(HKEY_CURRENT_USER, kStartupRunKey, 0, KEY_QUERY_VALUE, &hKey) != ERROR_SUCCESS) {
     return false;
@@ -358,27 +550,30 @@ bool IsLaunchOnStartupEnabled() {
 
 bool SetLaunchOnStartup(bool enabled) {
 #ifdef _WIN32
-  HKEY hKey = nullptr;
-  if (RegOpenKeyExW(HKEY_CURRENT_USER, kStartupRunKey, 0, KEY_SET_VALUE, &hKey) != ERROR_SUCCESS) {
-    return false;
-  }
-  LONG rc = ERROR_SUCCESS;
   if (enabled) {
+    if (IsHighPriorityStartupEnabled()) return true;
+    HKEY hKey = nullptr;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, kStartupRunKey, 0, KEY_SET_VALUE, &hKey) != ERROR_SUCCESS) {
+      return false;
+    }
     const std::wstring exePath = GetExecutablePathWin();
     if (exePath.empty()) {
       RegCloseKey(hKey);
       return false;
     }
-    const std::wstring cmd = L"\"" + exePath + L"\"";
-    rc = RegSetValueExW(hKey, kStartupValueName, 0, REG_SZ,
-                        reinterpret_cast<const BYTE*>(cmd.c_str()),
-                        static_cast<DWORD>((cmd.size() + 1) * sizeof(wchar_t)));
+    const std::wstring cmd = L"\"" + exePath + L"\" --startup";
+    const LONG rc = RegSetValueExW(hKey, kStartupValueName, 0, REG_SZ,
+                                   reinterpret_cast<const BYTE*>(cmd.c_str()),
+                                   static_cast<DWORD>((cmd.size() + 1) * sizeof(wchar_t)));
+    RegCloseKey(hKey);
+    return rc == ERROR_SUCCESS;
   } else {
-    rc = RegDeleteValueW(hKey, kStartupValueName);
-    if (rc == ERROR_FILE_NOT_FOUND) rc = ERROR_SUCCESS;
+    const bool runDeleted = DeleteRunStartupKeyWin();
+    if (IsHighPriorityStartupEnabled()) {
+      return SetHighPriorityStartup(false);
+    }
+    return runDeleted;
   }
-  RegCloseKey(hKey);
-  return rc == ERROR_SUCCESS;
 #elif defined(__linux__)
   const fs::path desktopFile = GetLinuxAutostartFile();
   if (desktopFile.empty()) return false;
@@ -399,6 +594,38 @@ bool SetLaunchOnStartup(bool enabled) {
 #else
   (void)enabled;
   return false;
+#endif
+}
+
+void UpgradeLaunchOnStartupIfMatchingExe() {
+#ifdef _WIN32
+  const std::wstring exePath = GetExecutablePathWin();
+  if (exePath.empty()) return;
+
+  HKEY hKey = nullptr;
+  if (RegOpenKeyExW(HKEY_CURRENT_USER, kStartupRunKey, 0, KEY_QUERY_VALUE | KEY_SET_VALUE, &hKey) != ERROR_SUCCESS) {
+    return;
+  }
+
+  DWORD type = 0;
+  DWORD size = 0;
+  if (RegQueryValueExW(hKey, kStartupValueName, nullptr, &type, nullptr, &size) == ERROR_SUCCESS &&
+      (type == REG_SZ || type == REG_EXPAND_SZ) && size >= sizeof(wchar_t)) {
+    std::wstring current(size / sizeof(wchar_t), L'\0');
+    if (RegQueryValueExW(hKey, kStartupValueName, nullptr, &type,
+                         reinterpret_cast<BYTE*>(current.data()), &size) == ERROR_SUCCESS) {
+      while (!current.empty() && current.back() == L'\0') current.pop_back();
+      const std::wstring bareQuoted = L"\"" + exePath + L"\"";
+      if (_wcsicmp(current.c_str(), bareQuoted.c_str()) == 0 ||
+          _wcsicmp(current.c_str(), exePath.c_str()) == 0) {
+        const std::wstring upgraded = bareQuoted + L" --startup";
+        RegSetValueExW(hKey, kStartupValueName, 0, REG_SZ,
+                       reinterpret_cast<const BYTE*>(upgraded.c_str()),
+                       static_cast<DWORD>((upgraded.size() + 1) * sizeof(wchar_t)));
+      }
+    }
+  }
+  RegCloseKey(hKey);
 #endif
 }
 

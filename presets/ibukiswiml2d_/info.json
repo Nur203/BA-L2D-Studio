@@ -1,0 +1,119 @@
+{
+  "default": {
+    "sid": "CH0347",
+    "resourceId": "CH0347",
+    "bgm": "Track_351.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "00_Main_Camera",
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro_1",
+        "start": 0,
+        "end": 2
+      },
+      {
+        "name": "FX_intro_2",
+        "start": 2,
+        "end": 4.667
+      },
+      {
+        "name": "FX_intro_3_2",
+        "start": 4.667,
+        "end": 10.333
+      },
+      {
+        "name": "FX_intro_3",
+        "start": 4.667,
+        "end": 10.333
+      },
+      {
+        "name": "FX_intro_5",
+        "start": 10.333,
+        "end": 17
+      },
+      {
+        "name": "FX_intro_4",
+        "start": 10.333,
+        "end": 17
+      }
+    ],
+    "bones": {
+      "talk": "body_F_rot",
+      "pat2": {
+        "hitbox": "L_hand_rot",
+        "control": "Touch_Point_Rot"
+      },
+      "look": "Touch_Eye_Key",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      },
+      "cheek": "press_Key"
+    },
+    "pat1Bounds": [
+      0.0948,
+      0.0414,
+      0.012,
+      0.0001,
+      -0.1611
+    ],
+    "pat2Bounds": [
+      0.0937,
+      0.0781,
+      -0.0078,
+      -0.5714,
+      -0.1596
+    ],
+    "talkBounds": [
+      0.1348,
+      0.1124,
+      0.0281,
+      0.1271,
+      0
+    ],
+    "cheekBounds": [
+      0.0252,
+      0.0359,
+      0.0104,
+      0.0028,
+      0
+    ],
+    "slotOverrides": {
+      "FX_2_fix": 0.5,
+      "FX_1_3": 0.5,
+      "FX_1_6": 0.5,
+      "FX_1_5": 0.5,
+      "FX_1_4": 0.5,
+      "FX_1_2": 0.5,
+      "FX_1_1": 0.5
+    }
+  }
+}

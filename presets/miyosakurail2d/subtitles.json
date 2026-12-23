@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0317_memoriallobby_1_1.ogg",
+      "subtitle": "...What are you doing in a place like this?"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0317_memoriallobby_1_2.ogg",
+      "subtitle": "I've been looking for you for so long...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0317_memoriallobby_2_1.ogg",
+      "subtitle": "And you've been groaning to yourself..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0317_memoriallobby_2_2.ogg",
+      "subtitle": "Could it be that you're not feeling well...?",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0317_memoriallobby_3_1.ogg",
+      "subtitle": "Hmm, a nightmare."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0317_memoriallobby_3_2.ogg",
+      "subtitle": "I'm sure this is your punishment.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0317_memoriallobby_4_1.ogg",
+      "subtitle": "You've been coming to Wildhunt so often..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0317_memoriallobby_4_2.ogg",
+      "subtitle": "Yet you've never once called me.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0317_memoriallobby_5_1.ogg",
+      "subtitle": "...Fufu, I'm joking."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0317_memoriallobby_5_2.ogg",
+      "subtitle": "But still, meeting you like this...makes me happy, Sensei.",
+      "append": true
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "default": {
+    "sid": "CH0328",
+    "resourceId": "CH0328",
+    "bgm": "Track_22.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "Main_Camera",
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_Intro_01",
+        "start": 0,
+        "end": 2.333
+      },
+      {
+        "name": "FX_Intro_02",
+        "start": 2.333,
+        "end": 5
+      },
+      {
+        "name": "FX_Intro_03",
+        "start": 5,
+        "end": 9.333
+      },
+      {
+        "name": "FX_Intro_04",
+        "start": 9.333,
+        "end": 11.167
+      },
+      {
+        "name": "FX_Intro_05",
+        "start": 11.167,
+        "end": 15.5
+      }
+    ],
+    "bones": {
+      "talk": "Spine_2",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      },
+      "look": "Touch_Eye_Key"
+    },
+    "pat1Physics": {
+      "maxX": 80,
+      "maxY": 60
+    },
+    "pat1Bounds": [
+      0.0655,
+      0.0649,
+      0.0374,
+      -0.0583,
+      0
+    ],
+    "talkBounds": [
+      0.0711,
+      0.2157,
+      0.0294,
+      -0.0448,
+      0.5389
+    ],
+    "slotOverrides": {
+      "FX_Sun": 0.35,
+      "FX_Sun2": 0.35,
+      "FX_Character_Light_3": 0.35,
+      "FX_Character_Light_7": 0.35,
+      "FX_Character_Light_10": 0.35,
+      "FX_Character_Light_6": 0.35,
+      "FX_Character_Light_2": 0.35,
+      "FX_Character_Light_8": 0.35,
+      "FX_Character_Light_11": 0.35,
+      "FX_Character_Light_5": 0.35,
+      "FX_Character_Light_1": 0.35,
+      "FX_Character_Light_9": 0.35,
+      "FX_Character_Light_12": 0.35,
+      "FX_Character_Light_4": 0.35,
+      "FX_Sun_Light_1": 0.35,
+      "FX_Sun_Light_3": 0.35,
+      "FX_Sun_Light_2": 0.35,
+      "FX_Sun_Light_4": 0.35,
+      "FX_Overlay": 0.35,
+      "FX_Overlay2": 0.35
+    }
+  }
+}

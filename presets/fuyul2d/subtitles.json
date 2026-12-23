@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0318_memoriallobby_1_1.ogg",
+      "subtitle": "This is behind the screen."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0318_memoriallobby_1_2.ogg",
+      "subtitle": "In other words, backstage.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0318_memoriallobby_2_1.ogg",
+      "subtitle": "It's a space only the author can enter."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0318_memoriallobby_2_2.ogg",
+      "subtitle": "The only way in is getting permission from me, the author.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0318_memoriallobby_3_1.ogg",
+      "subtitle": "So right now, this place is..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0318_memoriallobby_3_2.ogg",
+      "subtitle": "...just for you and me, Sensei...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0318_memoriallobby_4_1.ogg",
+      "subtitle": "N-No, that's not what I meant!"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0318_memoriallobby_4_2.ogg",
+      "subtitle": "Anyway, I made a bento...",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0318_memoriallobby_5_1.ogg",
+      "subtitle": "Um, if you don't mind..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0318_memoriallobby_5_2.ogg",
+      "subtitle": "...would you like to eat together?",
+      "append": true
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0304_memoriallobby_1_1.ogg",
+      "subtitle": "...This reminds me of the first time I ever picked up a brush."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0304_memoriallobby_1_2.ogg",
+      "subtitle": "Back then... I was so fresh and pure...\n...when I faced that canvas.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0304_memoriallobby_2_1.ogg",
+      "subtitle": "But now... I don't feel that way anymore."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0304_memoriallobby_2_2.ogg",
+      "subtitle": "I lost the magic of my inspiration...and with it, I lost my confidence.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0304_memoriallobby_3_1.ogg",
+      "subtitle": "But then, you told me, Master..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0304_memoriallobby_3_2.ogg",
+      "subtitle": "...that dreams are a magic all their own, right here in my heart.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0304_memoriallobby_4_1.ogg",
+      "subtitle": "That those dreams could keep me from getting lost on the path."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0304_memoriallobby_4_2.ogg",
+      "subtitle": "Master...if you don't mind, would you like to walk the path with me?",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0304_memoriallobby_5.ogg",
+      "subtitle": "The path of magic, full of colorful dreams!"
+    }
+  ]
+}

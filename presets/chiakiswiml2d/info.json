@@ -1,0 +1,70 @@
+{
+  "default": {
+    "sid": "CH0348",
+    "resourceId": "CH0348",
+    "bgm": "Track_221.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "00_Main_Camera",
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "bones": {
+      "talk": "Spine_03b",
+      "look": "Touch_Eye_Key",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      }
+    },
+    "pat1Bounds": [
+      0.0655,
+      0.0738,
+      -0.0074,
+      -0.0833,
+      0
+    ],
+    "talkBounds": [
+      0.0842,
+      0.2521,
+      -0.0107,
+      -0.0233,
+      -0.4947
+    ],
+    "slotOverrides": {
+      "body_FX_08": 0.5,
+      "body_FX_05": 0.5,
+      "body_FX_01": 0.5,
+      "body_FX_02": 0.5,
+      "body_FX_010": 0.5,
+      "body_FX_03": 0.5,
+      "body_FX_09": 0.5,
+      "body_FX_04": 0.5,
+      "FX_SunFlare": 0.5
+    }
+  }
+}

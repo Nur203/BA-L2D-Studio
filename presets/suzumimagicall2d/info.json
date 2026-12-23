@@ -1,0 +1,61 @@
+{
+  "default": {
+    "sid": "CH0325",
+    "resourceId": "CH0325",
+    "bgm": "Track_240.ogg",
+    "postProcessFiles": [
+      "./effects/CH0325/ChromaticAberration.json",
+      "./effects/CH0325/ColorAdjustments.json",
+      "./effects/CH0325/DepthOfField.json",
+      "./effects/CH0325/LiftGammaGain.json",
+      "./effects/CH0325/PaniniProjection.json"
+    ],
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "cameraBone": "main_camera",
+    "panBone": "01_All_Layer",
+    "scale": 1,
+    "bones": {
+      "look": "Touch_Eye",
+      "pat1": "Touch_Point",
+      "talk": "body_B"
+    },
+    "pat1Bounds": [
+      0.0983,
+      0.0841,
+      0.0229,
+      -0.0567,
+      0.8314
+    ],
+    "talkBounds": [
+      0.1166,
+      0.3619,
+      -0.039,
+      0.3405,
+      0.692
+    ],
+    "slotOverrides": {
+      "bloom_1": 0.65,
+      "bloom_2": 0.65,
+      "bloom_3": 0.65
+    }
+  }
+}

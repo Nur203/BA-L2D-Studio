@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0247_memoriallobby_1_1.ogg",
+      "subtitle": "I don't love weeds because they're pretty."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0247_memoriallobby_1_2.ogg",
+      "subtitle": "I love how tough and resilient they are.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0247_memoriallobby_2_1.ogg",
+      "subtitle": "The tenacity to take deep root even in barren soil..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0247_memoriallobby_2_2.ogg",
+      "subtitle": "That is... my ideal...",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0247_memoriallobby_3_1.ogg",
+      "subtitle": "I don't need to be beautiful."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0247_memoriallobby_3_2.ogg",
+      "subtitle": "I don't need to shine.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0247_memoriallobby_4_1.ogg",
+      "subtitle": "As long as I can simply spend time with someone precious..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0247_memoriallobby_4_2.ogg",
+      "subtitle": "As long as I can be with you, S-Sensei...",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0247_memoriallobby_5_1.ogg",
+      "subtitle": "Then... that alone..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0247_memoriallobby_5_2.ogg",
+      "subtitle": "I just... love it.",
+      "append": true
+    }
+  ]
+}

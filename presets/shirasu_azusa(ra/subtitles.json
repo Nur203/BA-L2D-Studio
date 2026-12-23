@@ -1,0 +1,79 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0380_memoriallobby_1_1.ogg",
+      "subtitle": "Ah… Sensei. I’m sorry."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0380_memoriallobby_1_2.ogg",
+      "subtitle": "The sun is hotter than I expected… I let my guard down.",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0380_memoriallobby_1_3.ogg",
+      "subtitle": "I just need… a little break…"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0380_memoriallobby_2_1.ogg",
+      "subtitle": "…Yeah, I’m okay. I’ll recover soon."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0380_memoriallobby_2_2.ogg",
+      "subtitle": "I guess I’ve really let myself slack off lately. I can feel how much I’ve neglected my training.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0380_memoriallobby_2_3.ogg",
+      "subtitle": "I’ll make sure not to disappoint you again, Sensei. …I’m truly sorry."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0380_memoriallobby_3_1.ogg",
+      "subtitle": "…Ah."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0380_memoriallobby_3_2.ogg",
+      "subtitle": " I guess it’s not something you need to apologize for… I see.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0380_memoriallobby_3_3.ogg",
+      "subtitle": "Back then… I would’ve gotten in a lot of trouble. It’s a habit. I just did it without thinking."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0380_memoriallobby_4_1.ogg",
+      "subtitle": "…The wind is blowing."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0380_memoriallobby_4_2.ogg",
+      "subtitle": "I used to watch its direction, worrying about how it would affect the trajectory… and all sorts of other things.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0380_memoriallobby_4_3.ogg",
+      "subtitle": "But not anymore."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0380_memoriallobby_5_1.ogg",
+      "subtitle": "It’s just cool… and comfortable— "
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0380_memoriallobby_5_2.ogg",
+      "subtitle": "and being able to share that feeling with you, Sensei… makes me happy.",
+      "append": true
+    }
+  ]
+}

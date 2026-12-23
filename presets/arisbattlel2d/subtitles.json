@@ -1,0 +1,47 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0334_memoriallobby_1_1.ogg",
+      "subtitle": "Eheehee. Sensei, were you surprised?"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0334_memoriallobby_1_2.ogg",
+      "subtitle": "I called to you because I wanted you to see the night sky with me.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0334_memoriallobby_2_1.ogg",
+      "subtitle": "Is it not beautiful?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0334_memoriallobby_2_2.ogg",
+      "subtitle": "and even in all the worlds I have yet to visit...\n...there must be plenty of beautiful things, just like this.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0334_memoriallobby_3_1.ogg",
+      "subtitle": "That is why it is so strange."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0334_memoriallobby_3_2.ogg",
+      "subtitle": "When there is so much beauty in this world...\n Why do people choose to fight?",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0334_memoriallobby_4.ogg",
+      "subtitle": "Just like the stars that speckle the night,\n I am sure the world is full of more than enough beautiful things for everyone to share."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0334_memoriallobby_5.ogg",
+      "subtitle": "...It really is difficult for me to understand."
+    }
+  ]
+}

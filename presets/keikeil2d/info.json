@@ -1,0 +1,51 @@
+{
+  "default": {
+    "sid": "CH0335",
+    "resourceId": "CH0335",
+    "bgm": "Track_339.ogg",
+    "postProcessFiles": [
+      "./effects/CH0335/ChromaticAberration.json",
+      "./effects/CH0335/ColorAdjustments.json",
+      "./effects/CH0335/DepthOfField.json",
+      "./effects/CH0335/LiftGammaGain.json",
+      "./effects/CH0335/PaniniProjection.json"
+    ],
+    "cameraBone": "2_home_All_Layer",
+    "panBone": "home_BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "bones": {
+      "look": "Touch_Eye",
+      "pat1": "Touch_Point",
+      "cheek": "L_chin_rot",
+      "talk": "chest_pos"
+    },
+    "pat1Bounds": [0.1308, 0.1492, -0.0282, -0.1122, 0.2043],
+    "talkBounds": [0.1098, 0.3481, -0.0615, 0.0322, 0.7996],
+    "cheekBounds": [0.0216, 0.043, -0.0089, 0.0019, 0.7035],
+    "slotOverrides": {
+      "FX_SunFlare_02": 0.5,
+      "FX_SunFlare_03": 0.5,
+      "FX_SunFlare_01": 0.5
+    }
+  }
+}

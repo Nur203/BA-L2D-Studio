@@ -1,0 +1,216 @@
+{
+  "default": {
+    "start": [
+      {
+        "name": "Start_Idle_01",
+        "slot": 0,
+        "loop": false
+      }
+    ],
+    "additionalanim": [],
+    "idle": [
+      {
+        "name": "Idle_01",
+        "slot": 0,
+        "loop": true
+      }
+    ],
+    "idle_r": {
+      "main": [
+        {
+          "name": "Idle_01_R",
+          "slot": 3,
+          "loop": false
+        }
+      ]
+    },
+    "pat": {
+      "main": [
+        {
+          "name": "Pat_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "Pat_02_M",
+          "slot": 2,
+          "loop": true
+        }
+      ],
+      "after": [
+        {
+          "name": "PatEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    },
+    "look": {
+      "main": [
+        {
+          "name": "Look_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "Look_02_M",
+          "slot": 2,
+          "loop": true
+        }
+      ],
+      "after": [
+        {
+          "name": "LookEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    }
+  },
+  "CH0346": {
+    "start": [
+      {
+        "name": "Start_Idle_01",
+        "slot": 0,
+        "loop": false,
+        "effect": {
+          "fadeOut": {
+            "delay": 16.7,
+            "duration": 0.7
+          }
+        }
+      }
+    ],
+    "additionalanim": [],
+    "idle": [
+      {
+        "name": "Idle_01",
+        "slot": 0,
+        "loop": true,
+        "effect": {
+          "fadeIn": {
+            "delay": 17.7,
+            "duration": 0.7
+          }
+        }
+      }
+    ],
+    "idle_r": {
+      "main": [
+        {
+          "name": "Idle_01_R",
+          "slot": 3,
+          "loop": false
+        }
+      ]
+    },
+    "pat": {
+      "main": [
+        {
+          "name": "Pat_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "Pat_02_M",
+          "slot": 2,
+          "loop": true
+        }
+      ],
+      "after": [
+        {
+          "name": "PatEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    },
+    "pat2": {
+      "main": [
+        {
+          "name": "Pat2_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "Pat2_02_M",
+          "slot": 2,
+          "loop": true
+        }
+      ],
+      "after": [
+        {
+          "name": "PatEnd2_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    },
+    "look": {
+      "main": [
+        {
+          "name": "Look_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "Look_02_M",
+          "slot": 2,
+          "loop": true
+        }
+      ],
+      "after": [
+        {
+          "name": "LookEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    },
+    "cheek": {
+      "main": [
+        {
+          "name": "Touch_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "Touch_02_M",
+          "slot": 2,
+          "loop": true
+        }
+      ],
+      "after": [
+        {
+          "name": "TouchEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    }
+  }
+}

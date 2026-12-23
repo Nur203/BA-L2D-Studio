@@ -298,7 +298,7 @@ bool IsOwnAudioProcess(DWORD pid, DWORD studioPid, DWORD playerPid,
     if (ok && len > 0) {
       std::wstring name = fs::path(pathBuf).filename().wstring();
       for (wchar_t& ch : name) ch = static_cast<wchar_t>(towlower(ch));
-      if (name == L"ba_l2d_windows.exe" || name == L"ba-l2d-studio.exe" ||
+      if (name == L"ba_l2d_windows.exe" || name == L"shittim-chest-studio.exe" ||
           name == L"nvidia broadcast.exe" || name == L"audiodg.exe" ||
           name == L"fxsound.exe" || name == L"voicemeeter.exe" ||
           name == L"voicemeeterpro.exe" || name == L"voicemeeter8.exe" ||
@@ -379,7 +379,7 @@ bool IsOtherAppPlayingAudio(DWORD studioPid, DWORD playerPid) {
       CoTaskMemFree(sid);
       for (wchar_t& ch : s) ch = static_cast<wchar_t>(towlower(ch));
       if (s.find(L"ba_l2d_windows.exe") != std::wstring::npos ||
-          s.find(L"ba-l2d-studio.exe") != std::wstring::npos) {
+          s.find(L"shittim-chest-studio.exe") != std::wstring::npos) {
         selfSid = true;
       }
     }
@@ -467,7 +467,7 @@ std::wstring GetUserDataDir(bool preferDiscreteGpu) {
   if (FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &local)) || !local) {
     return {};
   }
-  fs::path p = fs::path(local) / L"BA-L2D-Studio" / (preferDiscreteGpu ? L"WebView2_dgpu" : L"WebView2_igpu");
+  fs::path p = fs::path(local) / L"Shittim-Chest-Studio" / (preferDiscreteGpu ? L"WebView2_dgpu" : L"WebView2_igpu");
   CoTaskMemFree(local);
   return p.wstring();
 }
@@ -597,7 +597,8 @@ void WallpaperHost::DrainNativePipe() {
   }
 }
 
-bool WallpaperHost::SendNativeJsonLine(const std::string& jsonLine, DWORD connectTimeoutMs, DWORD waitReplyMs) {
+bool WallpaperHost::SendNativeJsonLine(const std::string& jsonLine, DWORD connectTimeoutMs, DWORD waitReplyMs, std::string* outReply, const char* expectedCmd) {
+  if (outReply) outReply->clear();
   std::string line = jsonLine;
   if (line.empty() || line.back() != '\n') line.push_back('\n');
 
@@ -654,6 +655,8 @@ bool WallpaperHost::SendNativeJsonLine(const std::string& jsonLine, DWORD connec
     }
 
     if (waitReplyMs > 0) {
+      bool gotReply = false;
+      std::string replyBuf;
       HANDLE readEvt = CreateEventW(nullptr, TRUE, FALSE, nullptr);
       if (readEvt) {
         const ULONGLONG deadline = GetTickCount64() + waitReplyMs;
@@ -680,9 +683,29 @@ bool WallpaperHost::SendNativeJsonLine(const std::string& jsonLine, DWORD connec
           } else if (read == 0) {
             break;
           }
-          if (memchr(buf, '\n', read) != nullptr) break;
+          replyBuf.append(buf, read);
+          size_t nl = 0;
+          while ((nl = replyBuf.find('\n')) != std::string::npos) {
+            std::string candidate = replyBuf.substr(0, nl);
+            replyBuf.erase(0, nl + 1);
+            if (!candidate.empty() && candidate.back() == '\r') candidate.pop_back();
+            if (expectedCmd && *expectedCmd) {
+              const auto j = nlohmann::json::parse(candidate, nullptr, false);
+              if (j.is_discarded() || !j.is_object() || j.value("cmd", "") != expectedCmd) {
+                continue;
+              }
+            }
+            if (outReply) *outReply = std::move(candidate);
+            gotReply = true;
+            break;
+          }
+          if (gotReply) break;
         }
         CloseHandle(readEvt);
+      }
+      if (outReply && !gotReply) {
+        CloseNativePipe();
+        return false;
       }
     }
     return true;
@@ -816,8 +839,7 @@ bool WallpaperHost::Start(HINSTANCE hInstance,
     if (m_nativeMode) {
       if (m_fps != fps) SetFps(fps);
       if (m_muted != muted) SetMuted(muted);
-      SwitchCharacter(characterDir);
-      if (IsNativeProcessAlive()) return true;
+      if (SwitchCharacter(characterDir) && IsNativeProcessAlive()) return true;
       Stop();
     } else {
       m_fps = fps;
@@ -924,18 +946,23 @@ void WallpaperHost::Stop() {
   m_draggingOnDesktop = false;
 }
 
-void WallpaperHost::SwitchCharacter(const fs::path& characterDir) {
+bool WallpaperHost::SwitchCharacter(const fs::path& characterDir) {
   m_charDir = characterDir;
   if (m_nativeMode) {
-    if (m_running) {
-      const nlohmann::json msg = {{"cmd", "load"}, {"charDir", WideToUtf8(characterDir.wstring())}};
-      SendNativeJsonLine(msg.dump() + "\n", 2500);
+    if (!m_running) return false;
+    const nlohmann::json msg = {{"cmd", "load"}, {"charDir", WideToUtf8(characterDir.wstring())}};
+    std::string reply;
+    if (!SendNativeJsonLine(msg.dump() + "\n", 2500, 8000, &reply, "load")) {
+      return false;
     }
-    return;
+    const auto parsed = nlohmann::json::parse(reply, nullptr, false);
+    return !parsed.is_discarded() && parsed.is_object() &&
+           parsed.value("cmd", "") == "load" && parsed.value("ok", false);
   }
   if (m_webview) {
     m_webview->Navigate(kWallpaperEntry);
   }
+  return true;
 }
 
 void WallpaperHost::SetManualPaused(bool paused) {

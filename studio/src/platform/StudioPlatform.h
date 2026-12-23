@@ -28,6 +28,9 @@ bool AtomicWriteFile(const std::filesystem::path& target,
 
 bool IsLaunchOnStartupEnabled();
 bool SetLaunchOnStartup(bool enabled);
+bool IsHighPriorityStartupEnabled();
+bool SetHighPriorityStartup(bool enabled, std::string* errorOut = nullptr);
+void UpgradeLaunchOnStartupIfMatchingExe();
 
 bool RunProcessCaptured(const std::filesystem::path& exePath,
                         const std::vector<std::wstring>& args,

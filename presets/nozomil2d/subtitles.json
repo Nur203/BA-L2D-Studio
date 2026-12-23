@@ -1,0 +1,53 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0243_memoriallobby_1_1.ogg",
+      "subtitle": "You like the view?"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0243_memoriallobby_1_2.ogg",
+      "subtitle": "It always looks great around this time of day.",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0243_memoriallobby_1_3.ogg",
+      "subtitle": "I like it. The sunset, I mean.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0243_memoriallobby_2_1.ogg",
+      "subtitle": "Well, it does have an autopilot...but I don't use it too often."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0243_memoriallobby_2_2.ogg",
+      "subtitle": "It's boring, you know? I've got to take driving into my own hands.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0243_memoriallobby_3.ogg",
+      "subtitle": "Oh...would you like to give it a try, Sensei?"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0243_memoriallobby_4.ogg",
+      "subtitle": "Pahyahya! I'm kidding!"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0243_memoriallobby_5_1.ogg",
+      "subtitle": "Come on, Sensei, you need a license to drive a train."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0243_memoriallobby_5_2.ogg",
+      "subtitle": "Like I'd just hand the controls to some total newbie.",
+      "append": true
+    }
+  ]
+}

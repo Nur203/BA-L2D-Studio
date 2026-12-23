@@ -1,0 +1,195 @@
+{
+  "default": {
+    "start": [
+      {
+        "name": "Start_Idle_01",
+        "slot": 0,
+        "loop": false
+      }
+    ],
+    "additionalanim": [],
+    "idle": [
+      {
+        "name": "Idle_01",
+        "slot": 0,
+        "loop": true
+      }
+    ],
+    "idle_r": {
+      "main": [
+        {
+          "name": "Idle_01_R",
+          "slot": 3,
+          "loop": false
+        }
+      ]
+    },
+    "pat": {
+      "main": [
+        {
+          "name": "Pat_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "Pat_02_M",
+          "slot": 2,
+          "loop": true
+        }
+      ],
+      "after": [
+        {
+          "name": "PatEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    },
+    "look": {
+      "main": [
+        {
+          "name": "Look_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "Look_02_M",
+          "slot": 2,
+          "loop": true
+        }
+      ],
+      "after": [
+        {
+          "name": "LookEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    }
+  },
+  "CH0310": {
+    "start": [
+      {
+        "name": "Start_Idle_01",
+        "slot": 0,
+        "loop": false,
+        "effect": {
+          "zoomIn": {
+            "scale": 1.225,
+            "x": 0,
+            "y": 100,
+            "duration": 0,
+            "delay": 0
+          },
+          "zoomOut": {
+            "scale": 1.0,
+            "x": 0,
+            "y": 0,
+            "duration": 0,
+            "delay": 7.87
+          }
+        }
+      }
+    ],
+    "additionalanim": [],
+    "idle": [
+      {
+        "name": "Idle_01",
+        "slot": 0,
+        "loop": true
+      }
+    ],
+    "idle_r": {
+      "main": [
+        {
+          "name": "Idle_01_R",
+          "slot": 3,
+          "loop": false
+        }
+      ]
+    },
+    "pat1": {
+      "main": [
+        {
+          "name": "Pat_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "Pat_02_M",
+          "slot": 2,
+          "loop": true
+        }
+      ],
+      "after": [
+        {
+          "name": "PatEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    },
+    "pat2": {
+      "main": [
+        {
+          "name": "HandFollow_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "HandFollow_02_M",
+          "slot": 2,
+          "loop": true
+        }
+      ],
+      "after": [
+        {
+          "name": "HandFollowEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    },
+    "look": {
+      "main": [
+        {
+          "name": "Look_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "Look_02_M",
+          "slot": 2,
+          "loop": true
+        }
+      ],
+      "after": [
+        {
+          "name": "LookEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    }
+  }
+}

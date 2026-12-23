@@ -1,0 +1,56 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0173_memoriallobby_1.ogg",
+      "subtitle": "Wh-What? When did you get here, Sensei?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0173_memoriallobby_2_1.ogg",
+      "subtitle": "I-I'm not! I'm not nervous at all!"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0173_memoriallobby_2_2.ogg",
+      "subtitle": "It's just... I'm having a bit of a tough time getting the timing right...",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0173_memoriallobby_3.ogg",
+      "subtitle": "\"Look over here\" \"One. Two. Three.\" Haha."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0173_memoriallobby_4_1.ogg",
+      "subtitle": "Ugh... I closed my eyes again."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0173_memoriallobby_4_2.ogg",
+      "subtitle": "For some reason, the counting makes me nervous.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0173_memoriallobby_5.ogg",
+      "subtitle": "N-No, wait. I never get nervous! I just closed my eyes without thinking..."
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0173_memoriallobby_6_1.ogg",
+      "subtitle": "\"Look over here\"Here I go...!"
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0173_memoriallobby_6_2.ogg",
+      "subtitle": "\"One. Two. Three.\" Haha."
+    },
+    {
+      "anim": "Talk_07",
+      "file": "ch0173_memoriallobby_7.ogg",
+      "subtitle": "Why?! Why do I keep closing my eyes?!"
+    }
+  ]
+}

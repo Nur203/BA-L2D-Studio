@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0300_memoriallobby_1_1.ogg",
+      "subtitle": "How is it? Not bad, right?"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0300_memoriallobby_1_2.ogg",
+      "subtitle": "I made it just for today.",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0300_memoriallobby_1_3.ogg",
+      "subtitle": "Go on, enjoy it to your heart's content.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0300_memoriallobby_2_1.ogg",
+      "subtitle": "Truth is, all of this is a first for me."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0300_memoriallobby_2_2.ogg",
+      "subtitle": "Having someone's face stay in my mind the whole time I'm making something...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0300_memoriallobby_2_3.ogg",
+      "subtitle": "And letting someone see me this unguarded.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0300_memoriallobby_3.ogg",
+      "subtitle": "Not that I'm going to say who, though."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0300_memoriallobby_4_1.ogg",
+      "subtitle": "Stay by my side from here on out too."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0300_memoriallobby_4_2.ogg",
+      "subtitle": "I'll protect that spot right next to you.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0300_memoriallobby_5.ogg",
+      "subtitle": "Because this alliance of ours is forever."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0215_memoriallobby_1_1.ogg",
+      "subtitle": "Good morning."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0215_memoriallobby_1_2.ogg",
+      "subtitle": "Are you out for a morning stroll?",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0215_memoriallobby_2_1.ogg",
+      "subtitle": "I usually go jogging in the morning, but I'm here for a swim today."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0215_memoriallobby_2_2.ogg",
+      "subtitle": "Since we're at the beach, I thought it might be nice to try something new.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0215_memoriallobby_3.ogg",
+      "subtitle": "I didn't expect you'd see me like this... I'm a little embarrassed."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0215_memoriallobby_4_1.ogg",
+      "subtitle": "Achoo!"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0215_memoriallobby_4_2.ogg",
+      "subtitle": "I think I've been out here for too long. I'm getting a little cold.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0215_memoriallobby_5_1.ogg",
+      "subtitle": "You have a point. They say rabbits shouldn't go in the water, but..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0215_memoriallobby_5_2.ogg",
+      "subtitle": "I'm not a rabbit.",
+      "append": true
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "default": {
+    "color": "#FFF8E8",
+    "layers": {
+      "afterZoom": {
+        "count": 151,
+        "enabled": true,
+        "maxSize": 3.1,
+        "minSize": 1,
+        "opacity": 0.7,
+        "speed": 0.009,
+        "twinkleSpeed": 1.5
+      },
+      "beforeZoom": {
+        "count": 50,
+        "enabled": true,
+        "maxSize": 5,
+        "minSize": 1,
+        "opacity": 0.65,
+        "speed": 0.007,
+        "twinkleSpeed": 1
+      },
+      "duringZoom": {
+        "count": 20,
+        "enabled": true,
+        "maxSize": 5,
+        "minSize": 1,
+        "opacity": 0.72,
+        "speed": 0.008,
+        "twinkleSpeed": 2.2
+      }
+    },
+    "masks": {
+      "afterZoom": "./masks/glitter_afterZoom.png",
+      "beforeZoom": "./masks/glitter_beforeZoom.png",
+      "duringZoom": "./masks/glitter_duringZoom.png"
+    },
+    "seed": 79099,
+    "timeline": {
+      "zoomEnd": 17.167,
+      "zoomStart": 8.333
+    }
+  }
+}

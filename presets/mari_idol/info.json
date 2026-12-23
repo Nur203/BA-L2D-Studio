@@ -1,0 +1,58 @@
+{
+  "default": {
+    "resourceId": "CH0273",
+    "postProcessFiles": [
+      "./effects/CH0273/LiftGammaGain.json",
+      "./effects/CH0273/ColorAdjustments.json",
+      "./effects/CH0273/ChromaticAberration.json",
+      "./effects/CH0273/DepthOfField.json",
+      "./effects/CH0273/PaniniProjection.json"
+    ],
+    "bgm": "Track_234.ogg",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1.0
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1.0
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1.0
+      }
+    },
+    "slotOverrides": {
+      "effect_*": 0.55
+    },
+    "scale": 1,
+    "cameraBone": "PC_Layer",
+    "panBone": "All_Layer",
+    "bones": {
+      "pat1": "Touch_Point_Key",
+      "look": "Touch_Eye_Key",
+      "talk": "Troso_02"
+    },
+    "pat1Bounds": [
+      0.0956,
+      0.0876,
+      0.0283,
+      -0.0678,
+      0.526
+    ],
+    "talkBounds": [
+      0.1316,
+      0.6634,
+      -0.1116,
+      0.3005,
+      0.5672
+    ]
+  }
+}

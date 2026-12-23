@@ -1,0 +1,69 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0325_memoriallobby_1_1.ogg",
+      "subtitle": "S-Sensei!"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0325_memoriallobby_1_2.ogg",
+      "subtitle": "Wh-What brings you here?!\nNo, how long have you been there?!",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0325_memoriallobby_2_1.ogg",
+      "subtitle": "I was so focused on my music that I didn't notice you at all..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0325_memoriallobby_2_2.ogg",
+      "subtitle": "But still, I'm glad it was you, Sensei.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0325_memoriallobby_3_1.ogg",
+      "subtitle": "Ah, th-this outfit is, it's, um...!"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0325_memoriallobby_3_2.ogg",
+      "subtitle": "It's an outfit I prepared for the Vigilante Crew's infiltration investigation...",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0325_memoriallobby_3_3.ogg",
+      "subtitle": "I-It has nothing to do with my...preferences! Really!"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0325_memoriallobby_4_1.ogg",
+      "subtitle": "I was just checking to see if it's the right size...!"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0325_memoriallobby_4_2.ogg",
+      "subtitle": "(S-Sensei said it's cute...)\n(If you suddenly compliment me, then... Uhh...!)",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0325_memoriallobby_4_3.ogg",
+      "subtitle": "(I'm still not used to hearing compliments.)\n(It makes me happy...! But...!)"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0325_memoriallobby_5_1.ogg",
+      "subtitle": "What you saw today has to stay a secret!"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0325_memoriallobby_5_2.ogg",
+      "subtitle": "This is...top secret!",
+      "append": true
+    }
+  ]
+}

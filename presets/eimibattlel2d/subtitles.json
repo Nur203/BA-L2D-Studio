@@ -1,0 +1,76 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0337_memoriallobby_1_1.ogg",
+      "subtitle": "Welcome, Sensei."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0337_memoriallobby_1_2.ogg",
+      "subtitle": "It's kind of a strange sky, isn't it?",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0337_memoriallobby_2_1.ogg",
+      "subtitle": "It looks like the night sky we know,"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0337_memoriallobby_2_2.ogg",
+      "subtitle": "but up close, it's completely different.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0337_memoriallobby_2_3.ogg",
+      "subtitle": "Just like me right now.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0337_memoriallobby_3_1.ogg",
+      "subtitle": "I never really used to look up like this before..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0337_memoriallobby_3_2.ogg",
+      "subtitle": "Lately, I've started to like it.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0337_memoriallobby_4_1.ogg",
+      "subtitle": "I wonder why, though?"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0337_memoriallobby_4_2.ogg",
+      "subtitle": "Every time I look up, I picture your face, Sensei.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0337_memoriallobby_5_1.ogg",
+      "subtitle": "I wonder why that is."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0337_memoriallobby_5_2.ogg",
+      "subtitle": "Sensei.",
+      "append": true
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0337_memoriallobby_6_1.ogg",
+      "subtitle": "I'm really glad I got to meet you, Sensei."
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0337_memoriallobby_6_2.ogg",
+      "subtitle": "Yeah, I really... mean that.",
+      "append": true
+    }
+  ]
+}

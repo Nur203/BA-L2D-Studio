@@ -1,0 +1,77 @@
+{
+  "default": {
+    "sid": "CH0310",
+    "resourceId": "CH0310",
+    "bgm": "Track_209.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "00_Main_Camera",
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "bones": {
+      "look": "Touch_Eye_Key",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      },
+      "talk": "body_B",
+      "pat2": {
+        "hitbox": "emoji_02",
+        "control": "L_pinky_finger_3b6"
+      }
+    },
+    "pat1Bounds": [
+      0.1203,
+      0.1211,
+      0.0078,
+      -0.1029,
+      0.1725
+    ],
+    "talkBounds": [
+      0.1232,
+      0.2596,
+      -0.0646,
+      0.2113,
+      0.2008
+    ],
+    "pat2Bounds": [
+      0.0329,
+      0.0574,
+      0.0026,
+      0.0037,
+      0
+    ],
+    "pat2Physics": {
+      "mode": "follow",
+      "scaleX": 280,
+      "scaleY": 200,
+      "maxX": 100,
+      "maxY": 100
+    }
+  }
+}

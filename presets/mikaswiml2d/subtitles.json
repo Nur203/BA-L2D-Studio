@@ -1,0 +1,77 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0294_memoriallobby_1_1.ogg",
+      "subtitle": "Hey, Sensei."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0294_memoriallobby_1_2.ogg",
+      "subtitle": "I'm glad I got to see this view with you.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0294_memoriallobby_2_1.ogg",
+      "subtitle": "My worries..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0294_memoriallobby_2_2.ogg",
+      "subtitle": "...my fears about the future...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0294_memoriallobby_2_3.ogg",
+      "subtitle": "...they're all still there.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0294_memoriallobby_3_1.ogg",
+      "subtitle": "But..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0294_memoriallobby_3_2.ogg",
+      "subtitle": "When I look up at a starry sky like this...",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0294_memoriallobby_3_3.ogg",
+      "subtitle": "...it feels like all of that is just so small.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0294_memoriallobby_4_1.ogg",
+      "subtitle": "You told me, didn't you, Sensei?"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0294_memoriallobby_4_2.ogg",
+      "subtitle": "That this moment... from now on and always...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0294_memoriallobby_4_3.ogg",
+      "subtitle": "...will keep supporting me.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0294_memoriallobby_5_1.ogg",
+      "subtitle": "So..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0294_memoriallobby_5_2.ogg",
+      "subtitle": "I'm going to be happy, too.",
+      "append": true
+    }
+  ]
+}

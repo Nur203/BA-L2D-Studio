@@ -133,7 +133,51 @@ inline std::string GetStudioUiHtml() {
   .bg-scrim {
     background: var(--scrim);
     pointer-events: none;
+    transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  html.clean-ui .bg-scrim { opacity: 0; }
+  html.clean-ui .topbar {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-100%);
+  }
+  html.clean-ui .workspace-panel {
+    position: absolute; top: 0; right: 0; bottom: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(calc(100% + 28px));
+  }
+  html.clean-ui .panel-resizer {
+    position: absolute; top: 0; right: calc(var(--panel-w, 56vw) + 16px); bottom: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(calc(var(--panel-w, 56vw) + 28px));
+  }
+  html.clean-ui .panel-expand-tab {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translate(32px, -50%) !important;
+  }
+  html.hide-subtitles .speech-bubble { display: none !important; }
+  .clean-ui-exit-zone {
+    display: none; position: fixed; top: 0; right: 0; z-index: 60;
+    padding: 14px 16px 28px 36px;
+  }
+  html.clean-ui .clean-ui-exit-zone { display: block; }
+  .clean-ui-exit-btn {
+    opacity: 0; transform: translateY(-4px);
+    transition: opacity 0.2s ease, transform 0.2s ease, background 0.14s, border-color 0.14s;
+    height: 32px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--glass-strong); color: var(--text);
+    backdrop-filter: blur(14px) saturate(140%);
+    font-family: var(--font-body); font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  }
+  .clean-ui-exit-zone:hover .clean-ui-exit-btn,
+  .clean-ui-exit-btn:focus-visible { opacity: 0.94; transform: translateY(0); }
+  .clean-ui-exit-btn:hover { border-color: var(--accent); color: var(--accent); }
 
   /* App Shell */
   .shell {
@@ -152,6 +196,8 @@ inline std::string GetStudioUiHtml() {
     box-shadow: inset 0 1px 0 var(--spec-edge);
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     z-index: 20;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    will-change: transform, opacity;
   }
   .brand {
     display: flex; align-items: center; gap: 9px; flex: 0 0 auto;
@@ -180,7 +226,7 @@ inline std::string GetStudioUiHtml() {
   /* Active Wallpaper Control Pill */
   .wp-pill {
     display: none; align-items: center; gap: 5px; flex-wrap: nowrap;
-    min-width: 0; max-width: 460px; height: 34px;
+    min-width: 0; max-width: 500px; height: 34px;
     padding: 3px 5px 3px 11px;
     background: var(--live-soft);
     border: 1px solid rgba(16, 185, 129, 0.38);
@@ -188,6 +234,11 @@ inline std::string GetStudioUiHtml() {
     box-shadow: 0 2px 10px rgba(13, 150, 104, 0.12), inset 0 1px 0 var(--spec-edge);
   }
   .wp-pill.active { display: inline-flex; }
+  .wp-pill.paused {
+    background: rgba(234, 179, 8, 0.12);
+    border-color: rgba(234, 179, 8, 0.42);
+    box-shadow: 0 2px 10px rgba(234, 179, 8, 0.12), inset 0 1px 0 var(--spec-edge);
+  }
   .wp-dot {
     width: 7px; height: 7px; border-radius: 50%;
     background: var(--live); flex: 0 0 auto;
@@ -297,6 +348,11 @@ inline std::string GetStudioUiHtml() {
   .btn.active-tool {
     background: var(--accent-soft); border-color: var(--accent); color: var(--text);
   }
+  .btn.hp-active {
+    background: var(--accent); border-color: var(--accent); color: var(--accent-text);
+    box-shadow: 0 2px 10px var(--accent-ring);
+  }
+  .btn.hp-active:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
   .btn.danger {
     color: var(--danger); border-color: rgba(214, 59, 71, 0.28);
     background: var(--danger-soft);
@@ -440,6 +496,7 @@ inline std::string GetStudioUiHtml() {
     position: relative; z-index: 6;
     display: flex; align-items: center; justify-content: center;
     touch-action: none;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
   }
   .panel-resizer::after {
     content: "";
@@ -466,6 +523,8 @@ inline std::string GetStudioUiHtml() {
     border: 1px solid var(--border);
     box-shadow: var(--shadow-panel), inset 0 1px 0 var(--spec-edge);
     display: flex; flex-direction: column; overflow: hidden;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+    will-change: transform, opacity;
   }
 
   /* Collapsed Panel State & Restore Edge Tab */
@@ -1247,18 +1306,21 @@ inline std::string GetStudioUiHtml() {
       </div>
 
 
-      <button type="button" id="btnShittimBgm" class="live-toggle on" aria-pressed="true" title="Toggle Shittim Chest BGM">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.2 12.2a1.8 1.8 0 1 1-1.8-1.8c.32 0 .62.08.88.22V4.3l6.5-1.4v6.7a1.8 1.8 0 1 1-1.8-1.8c.32 0 .62.08.88.22V4.75l-4.66 1v6.45z" fill="currentColor"/></svg>
-        <span>BGM</span>
+      <button type="button" id="btnShittimBgm" class="devtools-btn on" aria-pressed="true" title="Toggle Shittim Chest BGM" aria-label="Toggle Shittim Chest BGM">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.2 12.2a1.8 1.8 0 1 1-1.8-1.8c.32 0 .62.08.88.22V4.3l6.5-1.4v6.7a1.8 1.8 0 1 1-1.8-1.8c.32 0 .62.08.88.22V4.75l-4.66 1v6.45z" fill="currentColor"/></svg>
       </button>
 
+      <button type="button" id="btnCleanUi" class="devtools-btn" title="Clean classroom mode (H)" aria-label="Clean classroom mode">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <button type="button" id="btnRefresh" class="devtools-btn" title="Rescan library" aria-label="Refresh library">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      </button>
       <button type="button" id="btnSettings" class="devtools-btn" title="Shittim Chest Settings (Alt+D for DevTools)" aria-label="Shittim Chest Settings">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6.65 1.8h2.7l.35 1.72c.42.14.82.34 1.18.6l1.66-.58 1.35 2.34-1.31 1.14c.05.32.08.65.08.98s-.03.66-.08.98l1.31 1.14-1.35 2.34-1.66-.58c-.36.26-.76.46-1.18.6l-.35 1.72h-2.7l-.35-1.72a4.6 4.6 0 0 1-1.18-.6l-1.66.58-1.35-2.34 1.31-1.14A5.7 5.7 0 0 1 3.34 8c0-.33.03-.66.08-.98L2.11 5.88l1.35-2.34 1.66.58c.36-.26.76-.46 1.18-.6l.35-1.72z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2.1" stroke="currentColor" stroke-width="1.3"/></svg>
       </button>
 
       <button type="button" id="btnImport" class="btn-ba"><span>Import character</span></button>
-      <button type="button" id="btnUpdateAll" class="btn">Update all</button>
-      <button type="button" id="btnRefresh" class="btn" title="Rescan library">Refresh</button>
       <button type="button" id="btnCloseToTray" class="devtools-btn is-hidden" title="Close to system tray" aria-label="Close to system tray" style="border-color:var(--danger-soft);color:var(--danger);">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </button>
@@ -1350,6 +1412,13 @@ inline std::string GetStudioUiHtml() {
       <span>Lobbies</span>
     </button>
   </main>
+</div>
+
+<div class="clean-ui-exit-zone" id="cleanUiExitZone">
+  <button type="button" class="clean-ui-exit-btn" id="btnExitCleanUi" title="Show Shittim Chest UI (H or Esc)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>Show UI (H)</span>
+  </button>
 </div>
 
 <!-- Right-Click Context Menu -->
@@ -1447,6 +1516,24 @@ inline std::string GetStudioUiHtml() {
       </div>
 
       <div id="impExtractPane" style="display:flex;flex-direction:column;gap:10px;">
+        <div id="impToolsAutoRow" class="field-row" style="justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface-soft, rgba(18,138,250,0.08));border:1px solid var(--border);gap:10px;">
+          <div style="font-size:12px;color:var(--text-muted);line-height:1.35;">Need <b>BAAD</b>, <b>BAAX</b>, or <b>AssetStudio.CLI</b>? Fetch the latest official GitHub releases automatically.</div>
+          <button type="button" id="impDownloadTools" class="btn" style="white-space:nowrap;flex-shrink:0;">Download tools</button>
+        </div>
+        <div id="impPresetWrap" class="field" style="display:none;">
+          <div class="field-row" style="justify-content:space-between;align-items:center;gap:8px;">
+            <label style="margin:0;">Curated preset (optional) <span id="impPresetCount" style="font-weight:400;color:var(--text-muted);"></span></label>
+            <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button type="button" id="impSyncPresets" class="btn" style="padding:4px 10px;font-size:12px;white-space:nowrap;">Sync presets</button>
+              <button type="button" id="impDownloadAllPresets" class="btn" style="padding:4px 10px;font-size:12px;white-space:nowrap;">Download all presets</button>
+            </div>
+          </div>
+          <div class="field-row" style="gap:6px;">
+            <input id="impPresetSearch" type="text" placeholder="Filter presets..." autocomplete="off" style="max-width:155px;">
+            <select id="impPresetSelect" style="flex:1;min-width:0;"><option value="">-- Manual (no preset) --</option></select>
+          </div>
+          <div id="impPresetHint" style="font-size:11.5px;color:var(--text-muted);margin-top:3px;display:none;"></div>
+        </div>
         <div class="field">
           <label id="impBaadLabel">BAAD folder (baad.exe and baax.exe)</label>
           <div class="field-row">
@@ -1518,11 +1605,22 @@ inline std::string GetStudioUiHtml() {
           <input id="impTitle" type="text" placeholder="e.g. CH0321" autocomplete="off">
         </div>
       </div>
+      <div id="impProgressWrap" style="display:none;flex-direction:column;gap:5px;padding:8px 10px;border-radius:10px;background:var(--surface-soft, rgba(18,138,250,0.08));border:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
+          <span id="impProgressLabel" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Preparing...</span>
+          <span id="impProgressPct" style="font-weight:600;color:var(--accent, #128afa);white-space:nowrap;">0%</span>
+        </div>
+        <div style="height:6px;border-radius:999px;background:var(--border);overflow:hidden;">
+          <div id="impProgressFill" style="height:100%;width:0%;background:var(--accent, #128afa);border-radius:999px;transition:width 0.25s ease;"></div>
+        </div>
+        <div id="impProgressStats" style="font-size:11px;color:var(--text-muted);">Imported: 0 · Skipped: 0 · Failed: 0</div>
+      </div>
       <div class="imp-log" id="impLog"></div>
       <div class="modal-err" id="impErr"></div>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn" data-close="importModal">Cancel</button>
+      <button type="button" id="impStopBatch" class="btn" style="display:none;background:#dc2626;border-color:#dc2626;color:#ffffff;font-weight:600;">Stop</button>
       <button type="button" id="impSubmit" class="btn active-tool">Extract and import</button>
     </div>
   </div>
@@ -1605,8 +1703,30 @@ inline std::string GetStudioUiHtml() {
         <label class="we-check"><input id="setStartFullscreen" type="checkbox" checked></label>
       </div>
       <div class="prop-row-inline">
+        <span class="prop-label">Clean classroom mode (Hide UI, press H)</span>
+        <label class="we-check"><input id="setCleanUiMode" type="checkbox"></label>
+      </div>
+      <div class="prop-row-inline">
+        <span class="prop-label">Show Arona / Plana subtitles</span>
+        <label class="we-check"><input id="setShowSubtitles" type="checkbox" checked></label>
+      </div>
+      <div class="prop-row-inline" style="gap:10px;">
         <span class="prop-label" id="setStartupLabel">Run Shittim Chest on Windows startup</span>
-        <label class="we-check"><input id="setLaunchOnStartup" type="checkbox"></label>
+        <div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button id="setHighPriorityBtn" class="btn" type="button" title="Use Windows Task Scheduler to bypass startup delay" style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;padding:4px 9px;font-size:11.5px;">
+            <span id="setHighPriorityIcon" style="display:inline-flex;align-items:center;"></span>
+            <span id="setHighPriorityBtnText">Set high priority</span>
+          </button>
+          <label class="we-check"><input id="setLaunchOnStartup" type="checkbox"></label>
+        </div>
+      </div>
+      <div class="field" id="setStartupActionField">
+        <label for="setStartupAction">On startup</label>
+        <select id="setStartupAction" class="sel" style="width:100%;">
+          <option value="wallpaper">Restore last wallpaper (tray)</option>
+          <option value="shittim">Open Shittim Chest</option>
+          <option value="both">Restore wallpaper &amp; open Shittim Chest</option>
+        </select>
       </div>
 
       <div class="prop-section">Wallpaper Playback</div>
@@ -1678,6 +1798,21 @@ inline std::string GetStudioUiHtml() {
           <button type="button" id="setClearWorkshop" class="btn" title="Clear workshop folder">Clear</button>
         </div>
       </div>
+      <div class="prop-row-inline">
+        <span class="prop-label">Update production engine for all lobbies</span>
+        <button type="button" id="btnUpdateAll" class="btn" style="height:28px;padding:0 12px;font-size:12px;">Update all</button>
+      </div>
+
+      <div class="prop-section">Updates <span id="setAppVersion" style="font-weight:500;opacity:0.75;margin-left:4px;">v0.1.0</span></div>
+      <div class="prop-row-inline" style="gap:8px;flex-wrap:wrap;">
+        <span class="prop-label">App &amp; curated presets (GitHub)</span>
+        <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="setSyncPresets" class="btn" style="height:28px;padding:0 10px;font-size:12px;">Sync presets</button>
+          <button type="button" id="setCheckAppUpdate" class="btn" style="height:28px;padding:0 10px;font-size:12px;">Check for updates</button>
+          <button type="button" id="setInstallAppUpdate" class="btn active-tool" style="display:none;height:28px;padding:0 10px;font-size:12px;">Install &amp; restart</button>
+        </div>
+      </div>
+      <div id="setUpdateStatus" style="font-size:11.5px;color:var(--text-muted);line-height:1.4;margin-top:-2px;"></div>
 
       <div class="prop-section">Shittim Chest Audio</div>
       <div class="field">
@@ -3208,7 +3343,7 @@ inline std::string GetStudioUiHtml() {
     }
 
     function getStageCenterNorm() {
-      if (window.innerWidth <= 960) return 0.5;
+      if (window.innerWidth <= 960 || state.cleanUi) return 0.5;
       if (state.panelCollapsed) return 0.48;
       const r = stageInteract.getBoundingClientRect();
       if (r.width > 40 && window.innerWidth > 0) {
@@ -5140,10 +5275,10 @@ void main() {
     if (px > 0) {
       const clamped = clampPanelWidth(px);
       state.panelWidthPx = clamped;
-      workspacePanel.style.setProperty("--panel-w", clamped + "px");
+      stageLayout.style.setProperty("--panel-w", clamped + "px");
       if (persist) localStorage.setItem("shittim_panel_width", String(clamped));
     } else {
-      workspacePanel.style.removeProperty("--panel-w");
+      stageLayout.style.removeProperty("--panel-w");
     }
     ShittimSpine.onLayoutChange();
   }
@@ -5326,6 +5461,7 @@ void main() {
     const pill = el("wpPill");
     pill.classList.toggle("active", !!wp.running);
     if (!wp.running) return;
+    pill.classList.toggle("paused", !!wp.paused);
     el("wpDot").classList.toggle("paused", !!wp.paused);
     el("wpName").textContent = wp.title || "Desktop wallpaper";
     el("wpPauseBtn").textContent = wp.paused ? "Resume" : "Pause";
@@ -5920,8 +6056,63 @@ void main() {
   let importBusy = false;
   let savedBaadDir = "";
   let savedCliPath = "";
+  let curatedPresets = [];
   let impAutoSyncedFolder = "";
   let impAutoSyncedTitle = "";
+
+  function renderPresetOptions(queryText) {
+    const wrap = el("impPresetWrap");
+    const sel = el("impPresetSelect");
+    const cnt = el("impPresetCount");
+    if (!wrap || !sel) return;
+    if (!curatedPresets.length) {
+      wrap.style.display = "none";
+      return;
+    }
+    wrap.style.display = "flex";
+    const q = (queryText || "").trim().toLowerCase();
+    const prev = sel.value;
+    const matched = q
+      ? curatedPresets.filter((p) =>
+          (p.title || "").toLowerCase().includes(q) ||
+          (p.charId || "").toLowerCase().includes(q) ||
+          (p.id || "").toLowerCase().includes(q))
+      : curatedPresets;
+    if (cnt) cnt.textContent = `(${matched.length}/${curatedPresets.length} ready)`;
+    sel.innerHTML = `<option value="">-- Manual (no preset) --</option>` +
+      matched.map((p) => `<option value="${esc(p.id)}">${esc(p.title)} (${esc(p.charId)})</option>`).join("");
+    if (prev && matched.some((p) => p.id === prev)) sel.value = prev;
+  }
+
+  function applySelectedPreset(presetId) {
+    const hint = el("impPresetHint");
+    const p = curatedPresets.find((x) => x.id === presetId);
+    if (!p) {
+      if (hint) { hint.style.display = "none"; hint.textContent = ""; }
+      return;
+    }
+    el("impCharId").value = p.charId || "";
+    el("impBgmTrack").value = p.bgmSource === "preset" ? "" : (p.bgmFilter || p.bgmFile || "");
+    el("impServer").value = p.server || "japan";
+    el("impFolder").value = p.folderName || p.id || "";
+    el("impTitle").value = p.title || p.charId || "";
+    impAutoSyncedFolder = el("impFolder").value;
+    impAutoSyncedTitle = el("impTitle").value;
+    if (hint) {
+      const extras = ["tuned config & masks"];
+      if (p.hasPreview) extras.push("preview.gif");
+      if (p.hasBgmAsset) extras.push("bundled BGM");
+      hint.textContent = `Preset overlay: ${extras.join(", ")}. Raw Spine/voice assets will be fetched via BAAD.`;
+      hint.style.display = "block";
+    }
+  }
+
+  if (el("impPresetSearch")) {
+    el("impPresetSearch").addEventListener("input", (e) => renderPresetOptions(e.target.value));
+  }
+  if (el("impPresetSelect")) {
+    el("impPresetSelect").addEventListener("change", (e) => applySelectedPreset(e.target.value));
+  }
 
   function setImportMode(mode) {
     importMode = mode === "raw" ? "raw" : "extract";
@@ -5936,12 +6127,66 @@ void main() {
     el("impErr").textContent = "";
   }
 
-  function setImportBusy(busy) {
+  function setImportBusy(busy, busyLabel) {
     importBusy = !!busy;
     el("impSubmit").disabled = importBusy;
+    if (el("impDownloadTools")) {
+      el("impDownloadTools").disabled = importBusy;
+      el("impDownloadTools").textContent = (importBusy && busyLabel === "Downloading...") ? "Downloading..." : "Download tools";
+    }
+    if (el("impDownloadAllPresets")) {
+      el("impDownloadAllPresets").disabled = importBusy;
+      el("impDownloadAllPresets").textContent = (importBusy && busyLabel === "Downloading all...") ? "Downloading all..." : "Download all presets";
+    }
+    if (el("impStopBatch")) {
+      const showStop = importBusy && busyLabel === "Downloading all...";
+      el("impStopBatch").style.display = showStop ? "inline-flex" : "none";
+      if (!showStop) { el("impStopBatch").disabled = false; el("impStopBatch").textContent = "Stop"; }
+    }
     el("impSubmit").textContent = importBusy
-      ? "Extracting..."
+      ? (busyLabel || "Extracting...")
       : (importMode === "extract" ? "Extract and import" : "Import character");
+  }
+
+  if (el("impDownloadAllPresets")) {
+    el("impDownloadAllPresets").addEventListener("click", () => {
+      if (importBusy || !curatedPresets.length) return;
+      el("impErr").textContent = "";
+      const baadDir = el("impBaadDir").value.trim();
+      const assetStudioCliPath = el("impCliPath").value.trim();
+      if (!baadDir) {
+        el("impErr").textContent = state.isLinux ? "Locate your BAAD folder (baad and baax)." : "Locate your BAAD folder (baad.exe and baax.exe), or click Download tools.";
+        return;
+      }
+      if (!assetStudioCliPath) {
+        el("impErr").textContent = state.isLinux ? "Locate AssetStudio.CLI." : "Locate AssetStudio.CLI.exe, or click Download tools.";
+        return;
+      }
+      el("impLog").textContent = `Starting batch import for ${curatedPresets.length} presets...\n`;
+      el("impLog").classList.add("show");
+      if (el("impProgressWrap")) {
+        el("impProgressWrap").style.display = "flex";
+        el("impProgressLabel").textContent = `0 / ${curatedPresets.length} — Starting...`;
+        el("impProgressPct").textContent = "0%";
+        el("impProgressFill").style.width = "0%";
+        el("impProgressStats").textContent = "Imported: 0 · Skipped: 0 · Failed: 0";
+      }
+      setImportBusy(true, "Downloading all...");
+      post({
+        type: "importAllPresets",
+        baadDir,
+        assetStudioCliPath,
+        server: el("impServer").value,
+        platform: el("impPlatform").value,
+      });
+    });
+  }
+  if (el("impStopBatch")) {
+    el("impStopBatch").addEventListener("click", () => {
+      el("impStopBatch").disabled = true;
+      el("impStopBatch").textContent = "Stopping...";
+      post({ type: "cancelImportBatch" });
+    });
   }
 
   function openImportModal() {
@@ -5953,11 +6198,17 @@ void main() {
     el("impBundleDir").value = "";
     el("impFolder").value = "";
     el("impTitle").value = "";
+    if (el("impPresetSearch")) el("impPresetSearch").value = "";
+    if (el("impPresetSelect")) el("impPresetSelect").value = "";
+    if (el("impPresetHint")) { el("impPresetHint").style.display = "none"; el("impPresetHint").textContent = ""; }
+    if (el("impProgressWrap")) el("impProgressWrap").style.display = "none";
+    renderPresetOptions("");
     impAutoSyncedFolder = "";
     impAutoSyncedTitle = "";
     el("impErr").textContent = "";
     el("impLog").textContent = "";
     el("impLog").classList.remove("show");
+    if (el("impToolsAutoRow")) el("impToolsAutoRow").style.display = state.isLinux ? "none" : "flex";
     setImportBusy(false);
     setImportMode("extract");
     openModal("importModal");
@@ -6255,11 +6506,71 @@ void main() {
     el("setVoiceMute").checked = Boolean(vCfg.muted);
     ShittimBgm.syncUi();
   }
+  function setCleanUiMode(enabled, persist = true) {
+    const on = Boolean(enabled);
+    state.cleanUiMode = on;
+    document.documentElement.classList.toggle("clean-ui", on);
+    const cb = el("setCleanUiMode");
+    if (cb) cb.checked = on;
+    const btn = el("btnCleanUi");
+    if (btn) btn.classList.toggle("on", on);
+    if (on) {
+      hideCtxMenu();
+      closeSettingsView();
+    }
+    if (persist) {
+      try { localStorage.setItem("shittim_clean_ui", on ? "1" : "0"); } catch (_) {}
+    }
+  }
+  function setShowSubtitles(enabled, persist = true) {
+    const on = Boolean(enabled);
+    state.showSubtitles = on;
+    document.documentElement.classList.toggle("hide-subtitles", !on);
+    const cb = el("setShowSubtitles");
+    if (cb) cb.checked = on;
+    if (persist) {
+      try { localStorage.setItem("shittim_show_subtitles", on ? "1" : "0"); } catch (_) {}
+    }
+  }
+  try {
+    setCleanUiMode(localStorage.getItem("shittim_clean_ui") === "1", false);
+    const savedSub = localStorage.getItem("shittim_show_subtitles");
+    setShowSubtitles(savedSub === null ? true : savedSub !== "0", false);
+  } catch (_) {}
+
+  function syncStartupActionVisibility() {
+    const fld = el("setStartupActionField");
+    const cb = el("setLaunchOnStartup");
+    if (fld && cb) fld.style.display = cb.checked ? "" : "none";
+  }
+  function syncHighPriorityStartupUi() {
+    const isHp = Boolean(state.highPriorityStartup);
+    const btn = el("setHighPriorityBtn");
+    const icon = el("setHighPriorityIcon");
+    const txt = el("setHighPriorityBtnText");
+    if (btn) {
+      btn.classList.toggle("hp-active", isHp);
+      btn.title = isHp
+        ? "High-priority startup is active (Task Scheduler). Click to switch back to standard startup."
+        : "Use Windows Task Scheduler to bypass Windows startup delay.";
+    }
+    if (icon) {
+      icon.innerHTML = isHp
+        ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>'
+        : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+    }
+    if (txt) txt.textContent = isHp ? "High priority" : "Set high priority";
+    syncStartupActionVisibility();
+  }
   function openSettingsModal(initialTab = "general") {
     el("setGpu").value = state.gpuPreference === "dgpu" ? "dgpu" : "igpu";
     el("setLiveMode").value = state.liveMode || "off";
     el("setStartFullscreen").checked = state.startFullscreen !== false;
+    el("setCleanUiMode").checked = Boolean(state.cleanUiMode);
+    el("setShowSubtitles").checked = state.showSubtitles !== false;
     el("setLaunchOnStartup").checked = Boolean(state.launchOnStartup);
+    el("setStartupAction").value = state.startupAction || "wallpaper";
+    syncHighPriorityStartupUi();
     el("setPbFocused").value = state.playbackOtherFocused || "keep_running";
     el("setPbMaximized").value = state.playbackOtherMaximized || "pause";
     el("setPbFullscreen").value = state.playbackOtherFullscreen || "pause";
@@ -6274,12 +6585,25 @@ void main() {
     el("btnSettings").classList.add("on");
     setSettingsTab(initialTab);
   }
+  el("btnCleanUi").addEventListener("click", () => setCleanUiMode(!state.cleanUiMode, true));
+  el("btnExitCleanUi").addEventListener("click", () => setCleanUiMode(false, true));
+  el("setCleanUiMode").addEventListener("change", (e) => setCleanUiMode(e.target.checked, true));
+  el("setShowSubtitles").addEventListener("change", (e) => setShowSubtitles(e.target.checked, true));
+  el("setLaunchOnStartup").addEventListener("change", () => syncStartupActionVisibility());
   el("btnSettings").addEventListener("click", () => {
     if (workspacePanel.classList.contains("settings-active")) closeSettingsView();
     else openSettingsModal("general");
   });
   el("btnCloseSettingsView").addEventListener("click", closeSettingsView);
   el("btnCancelSettings").addEventListener("click", closeSettingsView);
+  el("setHighPriorityBtn").addEventListener("click", () => {
+    const nextHp = !Boolean(state.highPriorityStartup);
+    post({
+      type: "setHighPriorityStartup",
+      enabled: nextHp,
+      keepStandardStartup: Boolean(el("setLaunchOnStartup").checked),
+    });
+  });
   el("setBrowseProjects").addEventListener("click", () => post({ type: "browseSettingsFolder", target: "projects" }));
   el("setClearProjects").addEventListener("click", () => { el("setProjectsDir").value = ""; });
   el("setBrowseWorkshop").addEventListener("click", () => post({ type: "browseSettingsFolder", target: "workshop" }));
@@ -6310,6 +6634,7 @@ void main() {
     const nextWork = el("setWorkshopDir").value.trim();
     const nextFs = Boolean(el("setStartFullscreen").checked);
     const nextStartup = Boolean(el("setLaunchOnStartup").checked);
+    const nextStartupAction = el("setStartupAction").value || "wallpaper";
     const nextPbFocused = el("setPbFocused").value || "keep_running";
     const nextPbMaximized = el("setPbMaximized").value || "pause";
     const nextPbFullscreen = el("setPbFullscreen").value || "pause";
@@ -6321,6 +6646,7 @@ void main() {
     state.weWorkshopDir = nextWork;
     state.startFullscreen = nextFs;
     state.launchOnStartup = nextStartup;
+    state.startupAction = nextStartupAction;
     state.playbackOtherFocused = nextPbFocused;
     state.playbackOtherMaximized = nextPbMaximized;
     state.playbackOtherFullscreen = nextPbFullscreen;
@@ -6335,6 +6661,7 @@ void main() {
       weWorkshopDir: nextWork,
       startFullscreen: nextFs,
       launchOnStartup: nextStartup,
+      startupAction: nextStartupAction,
       playbackOtherFocused: nextPbFocused,
       playbackOtherMaximized: nextPbMaximized,
       playbackOtherFullscreen: nextPbFullscreen,
@@ -6513,6 +6840,78 @@ void main() {
   el("impBrowseBaad").addEventListener("click", () => post({ type: "browseBaadDir" }));
   el("impBrowseCli").addEventListener("click", () => post({ type: "browseAssetStudioCli" }));
   el("impBrowseBundle").addEventListener("click", () => post({ type: "browseBundleFolder" }));
+  if (el("impDownloadTools")) {
+    el("impDownloadTools").addEventListener("click", () => {
+      if (importBusy) return;
+      el("impErr").textContent = "";
+      el("impLog").textContent = "Starting tool download from official GitHub releases...\n";
+      el("impLog").classList.add("show");
+      setImportBusy(true, "Downloading...");
+      post({ type: "downloadImportTools" });
+    });
+  }
+  let updaterBusy = false;
+  let pendingAppUpdate = null;
+  function setUpdaterBusy(busy, label) {
+    updaterBusy = Boolean(busy);
+    if (el("impSyncPresets")) {
+      el("impSyncPresets").disabled = updaterBusy || importBusy;
+      el("impSyncPresets").textContent = (updaterBusy && label === "Syncing...") ? "Syncing..." : "Sync presets";
+    }
+    if (el("setSyncPresets")) {
+      el("setSyncPresets").disabled = updaterBusy;
+      el("setSyncPresets").textContent = (updaterBusy && label === "Syncing...") ? "Syncing..." : "Sync presets";
+    }
+    if (el("setCheckAppUpdate")) {
+      el("setCheckAppUpdate").disabled = updaterBusy;
+      el("setCheckAppUpdate").textContent = (updaterBusy && label === "Checking...") ? "Checking..." : "Check for updates";
+    }
+    if (el("setInstallAppUpdate")) {
+      el("setInstallAppUpdate").disabled = updaterBusy;
+      if (updaterBusy && label === "Updating...") el("setInstallAppUpdate").textContent = "Downloading & installing...";
+    }
+  }
+  function triggerSyncPresets(fromImportModal) {
+    if (updaterBusy || importBusy) return;
+    if (fromImportModal) {
+      if (el("impErr")) el("impErr").textContent = "";
+      if (el("impLog")) {
+        el("impLog").textContent = "Syncing curated presets from GitHub...\n";
+        el("impLog").classList.add("show");
+      }
+      setImportBusy(true, "Syncing...");
+    }
+    if (el("setUpdateStatus")) el("setUpdateStatus").textContent = "Syncing curated presets from GitHub...";
+    setUpdaterBusy(true, "Syncing...");
+    post({ type: "syncPresets" });
+  }
+  if (el("impSyncPresets")) {
+    el("impSyncPresets").addEventListener("click", () => triggerSyncPresets(true));
+  }
+  if (el("setSyncPresets")) {
+    el("setSyncPresets").addEventListener("click", () => triggerSyncPresets(false));
+  }
+  if (el("setCheckAppUpdate")) {
+    el("setCheckAppUpdate").addEventListener("click", () => {
+      if (updaterBusy) return;
+      if (el("setUpdateStatus")) el("setUpdateStatus").textContent = "Checking GitHub Releases for updates...";
+      setUpdaterBusy(true, "Checking...");
+      post({ type: "checkAppUpdate" });
+    });
+  }
+  if (el("setInstallAppUpdate")) {
+    el("setInstallAppUpdate").addEventListener("click", () => {
+      if (updaterBusy || importBusy || !pendingAppUpdate || !pendingAppUpdate.assetUrl) return;
+      if (el("setUpdateStatus")) el("setUpdateStatus").textContent = "Downloading update package... Studio will restart automatically.";
+      setUpdaterBusy(true, "Updating...");
+      post({
+        type: "installAppUpdate",
+        assetUrl: pendingAppUpdate.assetUrl,
+        assetName: pendingAppUpdate.assetName || "",
+        sha256Url: pendingAppUpdate.sha256Url || "",
+      });
+    });
+  }
   el("impCharId").addEventListener("input", () => {
     const id = el("impCharId").value.trim();
     const lower = id.toLowerCase();
@@ -6572,6 +6971,7 @@ void main() {
       platform: el("impPlatform").value,
       folderName,
       title: title || charId || folderName,
+      presetId: el("impPresetSelect") ? el("impPresetSelect").value : "",
     });
   });
 
@@ -6596,8 +6996,18 @@ void main() {
       setDevToolsOpen(!dtOpen);
       return;
     }
-    if (e.key === "Escape") { hideCtxMenu(); closeAllModals(); return; }
-    if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+    if (e.key === "Escape") {
+      if (state.cleanUiMode) { setCleanUiMode(false, true); return; }
+      hideCtxMenu(); closeAllModals(); return;
+    }
+    const tag = document.activeElement ? document.activeElement.tagName : "";
+    const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    if (!inInput && !e.ctrlKey && !e.altKey && !e.metaKey && (e.key === "h" || e.key === "H")) {
+      e.preventDefault();
+      setCleanUiMode(!state.cleanUiMode, true);
+      return;
+    }
+    if (e.key === "/" && !inInput) {
       e.preventDefault();
       searchInput.focus();
     }
@@ -6651,6 +7061,8 @@ void main() {
         ? "Run Shittim Chest on system startup"
         : "Run Shittim Chest on Windows startup";
     }
+    const hpBtn = el("setHighPriorityBtn");
+    if (hpBtn) hpBtn.style.display = isLinux ? "none" : "inline-flex";
   }
   applyPlatformPlaceholders();
 
@@ -6672,14 +7084,22 @@ void main() {
         if (typeof msg.startFullscreen === "boolean") state.startFullscreen = msg.startFullscreen;
         if (typeof msg.isFullscreen === "boolean") syncFullscreenUi(msg.isFullscreen);
         if (typeof msg.launchOnStartup === "boolean") state.launchOnStartup = msg.launchOnStartup;
+        if (typeof msg.highPriorityStartup === "boolean") state.highPriorityStartup = msg.highPriorityStartup;
+        if (typeof msg.startupAction === "string") state.startupAction = msg.startupAction;
+        syncHighPriorityStartupUi();
         if (typeof msg.playbackOtherFocused === "string") state.playbackOtherFocused = msg.playbackOtherFocused;
         if (typeof msg.playbackOtherMaximized === "string") state.playbackOtherMaximized = msg.playbackOtherMaximized;
         if (typeof msg.playbackOtherFullscreen === "string") state.playbackOtherFullscreen = msg.playbackOtherFullscreen;
         if (typeof msg.playbackOtherPlayingAudio === "string") state.playbackOtherPlayingAudio = msg.playbackOtherPlayingAudio;
         if (typeof msg.playbackDisplayAsleep === "string") state.playbackDisplayAsleep = msg.playbackDisplayAsleep;
         if (typeof msg.playbackOnBattery === "string") state.playbackOnBattery = msg.playbackOnBattery;
+        if (typeof msg.appVersion === "string") {
+          state.appVersion = msg.appVersion;
+          if (el("setAppVersion")) el("setAppVersion").textContent = "v" + msg.appVersion;
+        }
         if (typeof msg.baadDir === "string") savedBaadDir = msg.baadDir;
         if (typeof msg.assetStudioCliPath === "string") savedCliPath = msg.assetStudioCliPath;
+        if (Array.isArray(msg.presets)) { curatedPresets = msg.presets; renderPresetOptions(el("impPresetSearch") ? el("impPresetSearch").value : ""); }
         state.thumbRev++;
         renderGrid();
         renderSelectedHero();
@@ -6703,7 +7123,9 @@ void main() {
         if (msg.openShittimSettings) {
           openSettingsModal("general");
         }
-        if (!baTrRevealedBoot) {
+)HTML";
+
+  html += R"HTML(        if (!baTrRevealedBoot) {
           baTrRevealedBoot = true;
           baTrBootCoverDone.then(() => {
             document.body.classList.remove("is-booting");
@@ -6724,6 +7146,16 @@ void main() {
         openSettingsModal("general");
       } else if (msg.type === "fullscreenState") {
         if (typeof msg.isFullscreen === "boolean") syncFullscreenUi(msg.isFullscreen);
+      } else if (msg.type === "startupState") {
+        if (typeof msg.launchOnStartup === "boolean") {
+          state.launchOnStartup = msg.launchOnStartup;
+          const cb = el("setLaunchOnStartup");
+          if (cb) cb.checked = state.launchOnStartup;
+        }
+        if (typeof msg.highPriorityStartup === "boolean") {
+          state.highPriorityStartup = msg.highPriorityStartup;
+        }
+        syncHighPriorityStartupUi();
       } else if (msg.type === "wallpaperState") {
         state.wallpaper = Object.assign(state.wallpaper, msg.state || {});
         renderTopWallpaperPill();
@@ -6758,6 +7190,103 @@ void main() {
             if (!el("impTitle").value && msg.folderName) el("impTitle").value = msg.folderName;
           }
         }
+      } else if (msg.type === "toolsDownloadDone") {
+        setImportBusy(false);
+        if (msg.ok) {
+          if (msg.baadDir) { savedBaadDir = msg.baadDir; el("impBaadDir").value = msg.baadDir; }
+          if (msg.assetStudioCliPath) { savedCliPath = msg.assetStudioCliPath; el("impCliPath").value = msg.assetStudioCliPath; }
+          el("impErr").textContent = "";
+          showToast("BAAD, BAAX, and AssetStudio.CLI downloaded and configured.", "success");
+        } else {
+          el("impErr").textContent = msg.error || "Failed to download tools.";
+        }
+      } else if (msg.type === "batchProgress") {
+        if (el("impProgressWrap")) {
+          const total = Math.max(1, msg.total || 1);
+          const doneCount = (msg.imported || 0) + (msg.skipped || 0) + (msg.failed || 0);
+          const pct = Math.min(100, Math.round((doneCount / total) * 100));
+          el("impProgressWrap").style.display = "flex";
+          el("impProgressLabel").textContent = `${msg.current || 0} / ${total} — ${msg.title || ""} (${msg.stage || ""})`;
+          el("impProgressPct").textContent = `${pct}%`;
+          el("impProgressFill").style.width = `${pct}%`;
+          el("impProgressStats").textContent = `Imported: ${msg.imported || 0} · Skipped: ${msg.skipped || 0} · Failed: ${msg.failed || 0}`;
+        }
+      } else if (msg.type === "batchPresetsDone") {
+        setImportBusy(false);
+        if (el("impProgressWrap")) {
+          const total = Math.max(1, curatedPresets.length || 1);
+          const doneCount = (msg.imported || 0) + (msg.skipped || 0) + (msg.failed || 0);
+          const pct = msg.cancelled ? Math.min(100, Math.round((doneCount / total) * 100)) : 100;
+          el("impProgressLabel").textContent = msg.cancelled ? `Stopped (${doneCount} / ${total})` : `Complete (${doneCount} / ${total})`;
+          el("impProgressPct").textContent = `${pct}%`;
+          el("impProgressFill").style.width = `${pct}%`;
+          el("impProgressStats").textContent = `Imported: ${msg.imported || 0} · Skipped: ${msg.skipped || 0} · Failed: ${msg.failed || 0}`;
+        }
+        const summary = `Batch presets ${msg.cancelled ? "stopped" : "complete"}: ${msg.imported || 0} imported, ${msg.skipped || 0} skipped, ${msg.failed || 0} failed.`;
+        showToast(summary, (msg.failed || 0) > 0 ? "info" : "success");
+      } else if (msg.type === "updaterLog") {
+        if (msg.line) {
+          const box = el("impLog");
+          if (box && el("importModal") && el("importModal").classList.contains("open")) {
+            box.classList.add("show");
+            box.textContent += msg.line + "\n";
+            box.scrollTop = box.scrollHeight;
+          }
+          const st = el("setUpdateStatus");
+          if (st) st.textContent = msg.line;
+        }
+      } else if (msg.type === "presetsSyncDone") {
+        setUpdaterBusy(false);
+        setImportBusy(false);
+        const st = el("setUpdateStatus");
+        if (msg.ok) {
+          const summary = (msg.newPresets > 0 || msg.updatedFiles > 0)
+            ? `Presets updated: ${msg.newPresets || 0} new, ${msg.updatedFiles || 0} file(s) synced (${msg.totalPresets || 0} total).`
+            : `All ${msg.totalPresets || 0} curated presets are already up to date.`;
+          if (st) st.textContent = summary;
+          if (el("impErr")) el("impErr").textContent = "";
+          showToast(summary, "success");
+        } else {
+          const errMsg = msg.error || "Failed to sync presets from GitHub.";
+          if (st) st.textContent = errMsg;
+          if (el("impErr") && el("importModal") && el("importModal").classList.contains("open")) {
+            el("impErr").textContent = errMsg;
+          }
+          showToast(errMsg, "error");
+        }
+      } else if (msg.type === "appUpdateCheckDone") {
+        setUpdaterBusy(false);
+        const st = el("setUpdateStatus");
+        const installBtn = el("setInstallAppUpdate");
+        if (!msg.ok) {
+          pendingAppUpdate = null;
+          if (installBtn) installBtn.style.display = "none";
+          const errMsg = msg.error || "Failed to check for updates.";
+          if (st) st.textContent = errMsg;
+          showToast(errMsg, "error");
+        } else if (msg.updateAvailable && msg.assetUrl) {
+          pendingAppUpdate = { assetUrl: msg.assetUrl, assetName: msg.assetName || "", sha256Url: msg.sha256Url || "", latestVersion: msg.latestVersion || "" };
+          const mb = msg.assetSize ? ` (${(msg.assetSize / (1024 * 1024)).toFixed(1)} MB)` : "";
+          if (st) st.textContent = `Update available: v${msg.latestVersion}${mb}. Click Install & restart to update automatically.`;
+          if (installBtn) {
+            installBtn.textContent = `Install v${msg.latestVersion} & restart`;
+            installBtn.style.display = "inline-flex";
+          }
+          showToast(`New version v${msg.latestVersion} available!`, "success");
+        } else {
+          pendingAppUpdate = null;
+          if (installBtn) installBtn.style.display = "none";
+          const note = msg.notes === "No published GitHub release found yet."
+            ? `Current version: v${msg.currentVersion || state.appVersion || "0.1.0"} (no GitHub release published yet).`
+            : `You are on the latest version (v${msg.currentVersion || state.appVersion || "0.1.0"}).`;
+          if (st) st.textContent = note;
+          showToast(note, "info");
+        }
+      } else if (msg.type === "appUpdateInstallError") {
+        setUpdaterBusy(false);
+        const errMsg = msg.error || "Failed to install update.";
+        if (el("setUpdateStatus")) el("setUpdateStatus").textContent = errMsg;
+        showToast(errMsg, "error");
       } else if (msg.type === "importLog") {
         if (msg.line) {
           const box = el("impLog");

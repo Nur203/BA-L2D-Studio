@@ -1,0 +1,78 @@
+{
+  "default": {
+    "seed": 83055,
+    "crossLayerMinDist": 0.75,
+    "ringCenter": 0,
+    "ringFalloff": 5,
+    "timeline": {
+      "zoomStart": 14.06,
+      "zoomEnd": 18.79
+    },
+    "masks": {
+      "beforeZoom": "./masks/bokeh_beforeZoom.png",
+      "duringZoom": "./masks/bokeh_duringZoom.png",
+      "afterZoom": "./masks/bokeh_afterZoom.png"
+    },
+    "layers": {
+      "large": {
+        "beforeZoom": {
+          "minSpacingRatio": 0.75,
+          "shape": "gradient",
+          "edgeSoftness": 0.05
+        },
+        "duringZoom": {
+          "minSpacingRatio": 0.6,
+          "shape": "gradient",
+          "edgeSoftness": 0.05
+        },
+        "afterZoom": {
+          "minSpacingRatio": 0.5,
+          "shape": "gradient",
+          "edgeSoftness": 0.05
+        }
+      },
+      "small": {
+        "beforeZoom": {
+          "minSpacingRatio": 0.75,
+          "shape": "gradient",
+          "edgeSoftness": 0.05
+        },
+        "duringZoom": {
+          "minSpacingRatio": 0.6,
+          "shape": "gradient",
+          "edgeSoftness": 0.05
+        },
+        "afterZoom": {
+          "minSpacingRatio": 0.85,
+          "shape": "gradient",
+          "edgeSoftness": 0.05
+        }
+      }
+    },
+    "manualPositions": [],
+    "sizeScale": {
+      "large": {
+        "beforeZoom": 0.8,
+        "duringZoom": 1.8,
+        "afterZoom": 1
+      },
+      "small": {
+        "beforeZoom": 0.7,
+        "duringZoom": 1.35,
+        "afterZoom": 0.6
+      }
+    },
+    "opacityScale": {
+      "large": {
+        "beforeZoom": 0.1,
+        "duringZoom": 0.3,
+        "afterZoom": 0.1
+      },
+      "small": {
+        "beforeZoom": 0.1,
+        "duringZoom": 0.3,
+        "afterZoom": 0.15
+      }
+    }
+  }
+}

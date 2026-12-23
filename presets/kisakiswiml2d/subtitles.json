@@ -1,0 +1,77 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0356_memoriallobby_1_1.ogg",
+      "subtitle": "What do you think, Sensei?"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0356_memoriallobby_1_2.ogg",
+      "subtitle": "A landscape once bursting with color—now look at it.",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0356_memoriallobby_1_3.ogg",
+      "subtitle": "Mm, how refined it has become.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0356_memoriallobby_2_1.ogg",
+      "subtitle": "The river, the water, the mist, the mountains..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0356_memoriallobby_2_2.ogg",
+      "subtitle": "And yet, Sensei, only you are reflected in my eyes.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0356_memoriallobby_3_1.ogg",
+      "subtitle": "What is reflected in your eyes?"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0356_memoriallobby_3_2.ogg",
+      "subtitle": "Between me and this scenery...",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0356_memoriallobby_3_3.ogg",
+      "subtitle": "Have you locked me away inside those eyes of yours?",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0356_memoriallobby_4_1.ogg",
+      "subtitle": "Heehee. Have you heard this old tale? That a celestial maiden becomes the wind..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0356_memoriallobby_4_2.ogg",
+      "subtitle": "and dances across the sky like a feather.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0356_memoriallobby_5_1.ogg",
+      "subtitle": "Close your eyes and take a deep breath, Sensei."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0356_memoriallobby_5_2.ogg",
+      "subtitle": "If you do, even there...",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0356_memoriallobby_5_3.ogg",
+      "subtitle": "you just might feel me close.",
+      "append": true
+    }
+  ]
+}

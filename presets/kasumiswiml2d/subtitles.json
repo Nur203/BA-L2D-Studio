@@ -1,0 +1,52 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0328_memoriallobby_1_1.ogg",
+      "subtitle": "You know how rough this neighborhood is, right?"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0328_memoriallobby_1_2.ogg",
+      "subtitle": "If one person goes missing, nobody would even notice.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0328_memoriallobby_2.ogg",
+      "subtitle": "You're too careless, Sensei. You only see the surface."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0328_memoriallobby_3.ogg",
+      "subtitle": "The more you try to help me, Sensei, the better a pawn you become."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0328_memoriallobby_4.ogg",
+      "subtitle": "And it's only human nature to want something like that all to yourself."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0328_memoriallobby_5_1.ogg",
+      "subtitle": "You said you wanted to see my true nature, didn't you? How is it?"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0328_memoriallobby_5_2.ogg",
+      "subtitle": "Though it's far too late to turn back now.",
+      "append": true
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0328_memoriallobby_6_1.ogg",
+      "subtitle": "Surprise!"
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0328_memoriallobby_6_2.ogg",
+      "subtitle": "Pretty convincing, right? Hey, don't look so scared—I'm just kidding.",
+      "append": true
+    }
+  ]
+}

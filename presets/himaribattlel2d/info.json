@@ -1,0 +1,127 @@
+{
+  "default": {
+    "sid": "CH0332",
+    "resourceId": "CH0332",
+    "bgm": "Track_341.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "A_Camera_Rot",
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro_boke_1",
+        "start": 0,
+        "end": 2.333
+      },
+      {
+        "name": "FX_intro_boke_2",
+        "start": 2.333,
+        "end": 4
+      },
+      {
+        "name": "FX_intro_boke_3",
+        "start": 4,
+        "end": 6
+      },
+      {
+        "name": "FX_intro_boke_4",
+        "start": 6,
+        "end": 13
+      },
+      {
+        "name": "FX_intro_boke_5",
+        "start": 13,
+        "end": 15.333
+      }
+    ],
+    "bones": {
+      "talk": "Body_Front_Rot",
+      "look": "Touch_Eye",
+      "pat1": "Touch_Point"
+    },
+    "lookClamp": {
+      "maxX": 100,
+      "maxY": 60
+    },
+    "pat1Bounds": [
+      0.0697,
+      0.0994,
+      -0.0147,
+      -0.0631,
+      -0.8775
+    ],
+    "talkBounds": [
+      0.0953,
+      0.3106,
+      0.1451,
+      0.1988,
+      -1.0759
+    ],
+    "slotOverrides": {
+      "hoverbike_fx": 0.3,
+      "bike_FX_03": 0.3,
+      "bike_FX_06": 0.3,
+      "bike_FX_09": 0.3,
+      "bike_FX_02": 0.3,
+      "bike_FX_05": 0.3,
+      "bike_FX_08": 0.3,
+      "bike_FX_01": 0.3,
+      "bike_FX_04": 0.3,
+      "bike_FX_07": 0.3,
+      "FX_breath_01": 0.3,
+      "FX_breath_02": 0.3,
+      "twintail_back_light": 0.3,
+      "twintail_back_light2": 0.3,
+      "twintail_back_light3": 0.3,
+      "twintail_front_light 03": 0.3,
+      "twintail_front_light 06": 0.3,
+      "twintail_front_light 08": 0.3,
+      "twintail_front_light 02": 0.3,
+      "twintail_front_light 01": 0.3,
+      "twintail_front_light 04": 0.3,
+      "twintail_front_light 09": 0.3,
+      "reflect 00": 0.3,
+      "reflect 08": 0.3,
+      "reflect 03": 0.3,
+      "reflect 06": 0.3,
+      "reflect 01": 0.3,
+      "reflect 04": 0.3,
+      "reflect 02": 0.3,
+      "reflect 05": 0.3,
+      "reflect 07": 0.3,
+      "reflect03": 0.3,
+      "reflect04": 0.3,
+      "reflect05": 0.3,
+      "ground": 0.3,
+      "ground2": 0.3,
+      "ground3": 0.3,
+      "screen2": 0
+    }
+  }
+}

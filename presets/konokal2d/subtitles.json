@@ -1,0 +1,77 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0264_memoriallobby_1_1.ogg",
+      "subtitle": "Ugh, I'm completely soaked..."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0264_memoriallobby_1_2.ogg",
+      "subtitle": "Brr, it's freezing...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0264_memoriallobby_2_1.ogg",
+      "subtitle": "It really started pouring. And they said it wouldn't let up until tonight..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0264_memoriallobby_2_2.ogg",
+      "subtitle": "Well, I guess it's a good way to cool my head, huh?",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0264_memoriallobby_3_1.ogg",
+      "subtitle": "*Sigh...*"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0264_memoriallobby_3_2.ogg",
+      "subtitle": "I'd be lying if I said I wasn't frustrated.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0264_memoriallobby_3_3.ogg",
+      "subtitle": "All that effort went to waste, and I got drenched like a drowned rat...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0264_memoriallobby_4_1.ogg",
+      "subtitle": "Still, it went just like the fortune said. Having my partner by my side made it a great day."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0264_memoriallobby_4_2.ogg",
+      "subtitle": "It's all thanks to you, Sensei.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0264_memoriallobby_5_1.ogg",
+      "subtitle": "So, if I had to say..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0264_memoriallobby_5_2.ogg",
+      "subtitle": "I'm happy.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0264_memoriallobby_5_3.ogg",
+      "subtitle": "A-Ah, no, I mean—being lucky enough to take shelter from the rain together like this makes me happy, that's all!",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0264_memoriallobby_5_4.ogg",
+      "subtitle": "T-That's all I meant...!",
+      "append": true
+    }
+  ]
+}

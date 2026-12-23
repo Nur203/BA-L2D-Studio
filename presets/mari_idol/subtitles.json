@@ -1,0 +1,66 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0273_memoriallobby_1_1.ogg",
+      "subtitle": "You waited for me, Sensei!",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0273_memoriallobby_1_2.ogg",
+      "subtitle": "I can't believe you really kept waiting for me here...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0273_memoriallobby_2_1.ogg",
+      "subtitle": "Um... Could you see okay?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0273_memoriallobby_2_2.ogg",
+      "subtitle": "Seems like you can't really see the stage from here...",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0273_memoriallobby_3_1.ogg",
+      "subtitle": "But I know you're always watching over me..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0273_memoriallobby_3_2.ogg",
+      "subtitle": "So I guess the view wouldn't really matter.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0273_memoriallobby_4_1.ogg",
+      "subtitle": "Did I...do okay? Was I..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0273_memoriallobby_4_2.ogg",
+      "subtitle": "Was I a...proper...idol?",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0273_memoriallobby_5_1.ogg",
+      "subtitle": "...!"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0273_memoriallobby_5_2.ogg",
+      "subtitle": "...Thank you, Sensei...!",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0273_memoriallobby_5_3.ogg",
+      "subtitle": "...Heehee.",
+      "reset": true
+    }
+  ]
+}

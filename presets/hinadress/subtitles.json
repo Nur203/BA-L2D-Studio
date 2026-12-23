@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0230_memoriallobby_1.ogg",
+      "subtitle": "Starting now... I'll play for you."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0230_memoriallobby_2_1.ogg",
+      "subtitle": "N-No. That was... It wasn't just the two of us...then..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0230_memoriallobby_2_2.ogg",
+      "subtitle": "The...reason I kept practicing was... So I could play for you...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0230_memoriallobby_2_3.ogg",
+      "subtitle": "If I quit before you heard my song... I don't think I could forgive myself.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0230_memoriallobby_3_1.ogg",
+      "subtitle": "H-Huh? I mean, it—it's not that serious..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0230_memoriallobby_3_2.ogg",
+      "subtitle": "And if your expectations are too high... I might struggle to get through it.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0230_memoriallobby_4_1.ogg",
+      "subtitle": "Ah... O-Okay..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0230_memoriallobby_4_2.ogg",
+      "subtitle": "Yeah... Why worry? This is the way you've always been.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0230_memoriallobby_5_1.ogg",
+      "subtitle": "Okay... Please, listen closely."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0230_memoriallobby_5_2.ogg",
+      "subtitle": "...This is my encore performance. Just for you.",
+      "append": true
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "default": {
+    "bgm": "Track_265.ogg",
+    "bones": {
+      "look": "Touch_Eye_Key",
+      "pat1": {
+        "control": "Touch_Point_Rot",
+        "hitbox": "Touch_Point"
+      },
+      "pat2": {
+        "control": "Touch_Point_Rot",
+        "hitbox": "Hair_rot_1"
+      },
+      "talk": "Spine_02"
+    },
+    "cameraBone": "All_Layer",
+    "maskCameraTrack": {
+      "afterZoom": {
+        "absoluteZoom": false,
+        "pan": false,
+        "zoom": false,
+        "zoomMultiplier": 1
+      },
+      "beforeZoom": {
+        "absoluteZoom": false,
+        "pan": true,
+        "zoom": true,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "absoluteZoom": false,
+        "pan": true,
+        "zoom": true,
+        "zoomMultiplier": 1
+      }
+    },
+    "panBone": "PC",
+    "pat1Bounds": [
+      0.0913,
+      0.0617,
+      0.0151,
+      -0.0104,
+      -1.1042
+    ],
+    "pat2Bounds": [
+      0.1006,
+      0.0893,
+      -0.0094,
+      -0.0179,
+      -1.1037
+    ],
+    "postProcessFiles": [
+      "./effects/CH0379/LiftGammaGain.json",
+      "./effects/CH0379/ColorAdjustments.json",
+      "./effects/CH0379/ChromaticAberration.json",
+      "./effects/CH0379/DepthOfField.json",
+      "./effects/CH0379/PaniniProjection.json"
+    ],
+    "resourceId": "CH0379",
+    "scale": 1,
+    "sid": "CH0379",
+    "subtitle": {
+      "posX": 4.5,
+      "posY": 11
+    },
+    "talkBounds": [
+      0.1169,
+      0.3949,
+      0.1162,
+      -0.0046,
+      -1.2341
+    ],
+    "slotOverrides": {
+      "Halo_04": {
+        "alphaMult": 1
+      },
+      "Halo_03": {
+        "alphaMult": 1
+      }
+    }
+  }
+}

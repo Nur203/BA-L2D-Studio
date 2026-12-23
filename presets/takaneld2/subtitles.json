@@ -1,0 +1,65 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0229_memoriallobby_1_1.ogg",
+      "subtitle": "Please look, Sensei. It's an aurora."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0229_memoriallobby_1_2.ogg",
+      "subtitle": "In the stories, they say it's the guardians of the sky...",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0229_memoriallobby_1_3.ogg",
+      "subtitle": "...feasting and celebrating, shining down upon us.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0229_memoriallobby_2_1.ogg",
+      "subtitle": "Those I thought would always be by my side..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0229_memoriallobby_2_2.ogg",
+      "subtitle": "...I can never meet them again.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0229_memoriallobby_3_1.ogg",
+      "subtitle": "The world will surely stay endlessly cold and distant."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0229_memoriallobby_3_2.ogg",
+      "subtitle": "Yet the reason I still look up at the aurora and hold onto hope...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0229_memoriallobby_4_1.ogg",
+      "subtitle": "...is because I have someone who stays with me to the very end..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0229_memoriallobby_4_2.ogg",
+      "subtitle": "...a partner right here by my side.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0229_memoriallobby_5_1.ogg",
+      "subtitle": "Hehe. Yes, that's the role I'm playing for now, Sensei."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0229_memoriallobby_5_2.ogg",
+      "subtitle": "Now, please take a lovely photo.",
+      "append": true
+    }
+  ]
+}

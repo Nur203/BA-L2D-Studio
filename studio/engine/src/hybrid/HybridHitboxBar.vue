@@ -1,6 +1,6 @@
 <script setup>
-import { ref, computed, onUnmounted } from "vue";
-import { devReadJson, devSaveJson, devSetHitbox, devSetHitboxOverlay } from "./nativeBridge.js";
+import { ref, computed, watch, onUnmounted } from "vue";
+import { devReadJson, devSaveJson, devSetHitbox, devSetHitboxQueued, devSetHitboxOverlay } from "./nativeBridge.js";
 import "./hybridPanel.css";
 
 const SLOTS = [
@@ -44,22 +44,32 @@ const activeKey = computed(() => {
   if (visibleSlots.value.some((s) => s.key === k)) return k;
   return visibleSlots.value[0]?.key || "pat1";
 });
+const localOverrides = ref({});
+watch(activeKey, () => { localOverrides.value = {}; });
 const activeHb = computed(() => {
-  const h = props.state?.hitboxes?.[activeKey.value];
-  return h || { valid: false, hw: 0.06, hh: 0.05, ox: 0, oy: 0, rot: 0, bone: "" };
+  const h = props.state?.hitboxes?.[activeKey.value] || { valid: false, hw: 0.06, hh: 0.05, ox: 0, oy: 0, rot: 0, bone: "" };
+  const ov = localOverrides.value[activeKey.value];
+  return ov ? { ...h, ...ov } : h;
 });
 const degText = computed(() => `${Math.round(((activeHb.value.rot || 0) * 180) / Math.PI)}°`);
 
 const selectSlot = async (key) => {
+  localOverrides.value = {};
   await devSetHitboxOverlay({ show: true, editMode: true, selected: key });
   emit("refresh");
 };
 
-const updateField = async (field, raw) => {
+const updateField = (field, raw) => {
   const val = Number(raw);
   if (!Number.isFinite(val)) return;
-  await devSetHitbox({ key: activeKey.value, [field]: val });
-  emit("refresh");
+  const k = activeKey.value;
+  localOverrides.value = { ...localOverrides.value, [k]: { ...(localOverrides.value[k] || {}), [field]: val } };
+  devSetHitboxQueued({ key: k, [field]: val }, () => {
+    const next = { ...localOverrides.value };
+    delete next[k];
+    localOverrides.value = next;
+    emit("refresh");
+  });
 };
 
 const resetActive = async () => {

@@ -86,7 +86,8 @@ std::string makeCharacterKey(const fs::path& charDir) {
 #ifdef _WIN32
     return wideToUtf8(toLowerWide(norm.wstring()));
 #else
-    std::string u8 = platform::pathToUtf8(norm);
+    const std::u8string rawU8 = norm.u8string();
+    std::string u8(reinterpret_cast<const char*>(rawU8.data()), rawU8.size());
     for (char& ch : u8) {
         if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
     }

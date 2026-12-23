@@ -1,0 +1,81 @@
+{
+  "default": {
+    "sid": "CH0267",
+    "resourceId": "CH0267",
+    "bgm": "Track_237.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "All_Layer_F",
+    "panBone": "Background",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_All_intro",
+        "start": 7,
+        "end": 10.667
+      }
+    ],
+    "bones": {
+      "look": "Touch_Eye_Key",
+      "pat1": "Touch_Point",
+      "talk": "body_frill_1"
+    },
+    "pat1Bounds": [
+      0.0934,
+      0.079,
+      -0.0328,
+      -0.0333,
+      -0.3833
+    ],
+    "talkBounds": [
+      0.1013,
+      0.2508,
+      0.0388,
+      -0.069,
+      -0.6258
+    ],
+    "slotOverrides": {
+      "FX_Hat_bloom": 0.25,
+      "FX_flower_bloom": 0.25,
+      "02-FX_body_bloom_01": 0.25,
+      "02-FX_body_bloom_02": 0.25,
+      "02-FX_B_shadow": 0.25,
+      "02-FX_flower bloom_06": 0.25,
+      "02-FX_flower bloom_7": 0.25,
+      "02-FX_flower bloom_6": 0.25,
+      "02-FX_flower bloom_03": 0.25,
+      "02-FX_flower bloom_02": 0.25,
+      "02-FX_flower bloom_01": 0.25,
+      "02-FX_skin_bloom": 0.25,
+      "02-FX_head_top_bloom": 0.25,
+      "02-FX_head_top_bloom2": 0.25,
+      "02-FX_top_light": 0.25,
+      "02-camera_shutter fx": 0.25
+    }
+  }
+}

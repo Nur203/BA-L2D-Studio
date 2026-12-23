@@ -1,0 +1,216 @@
+{
+  "default": {
+    "color": "#F8F4EE",
+    "crossLayerMinDist": 0.75,
+    "layers": {
+      "large": {
+        "afterZoom": {
+          "corners": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "count": 3,
+          "duration": 7,
+          "edgeSoftness": 0.05,
+          "enabled": true,
+          "maxRadius": 180,
+          "minRadius": 120,
+          "minSpacingRatio": 0.5,
+          "opacity": 1,
+          "randomness": 0.5,
+          "ringCenter": 0,
+          "ringFalloff": 5,
+          "shape": "gradient"
+        },
+        "beforeZoom": {
+          "corners": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "count": 3,
+          "duration": 6.5,
+          "edgeSoftness": 0.05,
+          "enabled": true,
+          "maxRadius": 180,
+          "minRadius": 120,
+          "minSpacingRatio": 0.75,
+          "opacity": 1,
+          "randomness": 1,
+          "ringCenter": 0,
+          "ringFalloff": 5,
+          "shape": "gradient"
+        },
+        "duringZoom": {
+          "corners": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "count": 12,
+          "duration": 10,
+          "edgeSoftness": 0.05,
+          "enabled": true,
+          "maxRadius": 180,
+          "minRadius": 120,
+          "minSpacingRatio": 0.6,
+          "opacity": 1,
+          "randomness": 0.5,
+          "ringCenter": 0,
+          "ringFalloff": 5,
+          "shape": "gradient"
+        },
+        "enabled": true,
+        "maxDepth": 0.55,
+        "minDepth": 0.25,
+        "ringCenter": 0,
+        "ringFalloff": 5
+      },
+      "small": {
+        "afterZoom": {
+          "corners": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "count": 3,
+          "duration": 5.5,
+          "edgeSoftness": 0.1,
+          "enabled": true,
+          "maxRadius": 180,
+          "minRadius": 120,
+          "minSpacingRatio": 0.85,
+          "opacity": 1,
+          "randomness": 0.8,
+          "ringCenter": 0,
+          "ringFalloff": 5,
+          "shape": "gradient"
+        },
+        "beforeZoom": {
+          "corners": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "count": 3,
+          "duration": 5,
+          "edgeSoftness": 0.05,
+          "enabled": true,
+          "maxRadius": 180,
+          "minRadius": 120,
+          "minSpacingRatio": 0.75,
+          "opacity": 1,
+          "randomness": 1,
+          "ringCenter": 0,
+          "ringFalloff": 5,
+          "shape": "gradient"
+        },
+        "duringZoom": {
+          "corners": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "count": 8,
+          "duration": 4.5,
+          "edgeSoftness": 0.05,
+          "enabled": true,
+          "maxRadius": 180,
+          "minRadius": 120,
+          "minSpacingRatio": 0.6,
+          "opacity": 1,
+          "randomness": 1,
+          "ringCenter": 0,
+          "ringFalloff": 5,
+          "shape": "gradient"
+        },
+        "enabled": true,
+        "maxDepth": 0.95,
+        "minDepth": 0.6,
+        "ringCenter": 0,
+        "ringFalloff": 5
+      }
+    },
+    "manualPositions": [
+      {
+        "layer": "large",
+        "phase": "duringZoom",
+        "x": 0.021,
+        "y": 0.0164
+      },
+      {
+        "layer": "large",
+        "phase": "duringZoom",
+        "x": 0.979,
+        "y": 0.9854
+      },
+      {
+        "layer": "large",
+        "phase": "duringZoom",
+        "x": 0.0556,
+        "y": 0.9312
+      },
+      {
+        "layer": "small",
+        "phase": "duringZoom",
+        "x": 0.8959,
+        "y": 0.0023
+      },
+      {
+        "layer": "small",
+        "phase": "duringZoom",
+        "x": 0.998,
+        "y": 0.0923
+      },
+      {
+        "layer": "small",
+        "phase": "duringZoom",
+        "x": 0.1391,
+        "y": 0.0023
+      }
+    ],
+    "masks": {
+      "afterZoom": "./masks/bokeh_afterZoom.png",
+      "beforeZoom": "./masks/bokeh_beforeZoom.png",
+      "duringZoom": "./masks/bokeh_duringZoom.png"
+    },
+    "opacityScale": {
+      "large": {
+        "afterZoom": 0.15,
+        "beforeZoom": 0.15,
+        "duringZoom": 0.3
+      },
+      "small": {
+        "afterZoom": 0.15,
+        "beforeZoom": 0.15,
+        "duringZoom": 0.3
+      }
+    },
+    "ringCenter": 0,
+    "ringFalloff": 5,
+    "seed": 623,
+    "sizeScale": {
+      "large": {
+        "afterZoom": 1,
+        "beforeZoom": 0.8,
+        "duringZoom": 1.5
+      },
+      "small": {
+        "afterZoom": 0.7,
+        "beforeZoom": 0.7,
+        "duringZoom": 1
+      }
+    },
+    "timeline": {
+      "zoomEnd": 17,
+      "zoomStart": 6
+    }
+  }
+}

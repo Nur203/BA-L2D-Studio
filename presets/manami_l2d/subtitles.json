@@ -1,0 +1,72 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0339_memoriallobby_1_1.ogg",
+      "subtitle": "Wildhunt Art Academy is an institution with a long history."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0339_memoriallobby_1_2.ogg",
+      "subtitle": "The achievements of its outstanding Council Presidents throughout the years are still spoken of today.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0339_memoriallobby_2_1.ogg",
+      "subtitle": "However, I doubt I’ll be among them."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0339_memoriallobby_2_2.ogg",
+      "subtitle": "Though there are reasons for it, I haven’t been able to take part in my field’s activities..",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0339_memoriallobby_2_3.ogg",
+      "subtitle": "and the academy’s administration has been criticized as dictatorial.",
+      "reset": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0339_memoriallobby_3_1.ogg",
+      "subtitle": "I don’t think that’s unfair."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0339_memoriallobby_3_2.ogg",
+      "subtitle": "Art transcends time.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0339_memoriallobby_3_3.ogg",
+      "subtitle": "The art I have steadfastly protected will surely be passed down to future generations.",
+      "reset": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0339_memoriallobby_4_1.ogg",
+      "subtitle": "This academy... and protecting its art..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0339_memoriallobby_4_2.ogg",
+      "subtitle": "That is exactly why I continue to serve as chair of the council.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0339_memoriallobby_4_3.ogg",
+      "subtitle": "So, Sensei please continue to... from now on, too.",
+      "reset": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0339_memoriallobby_4_4.ogg",
+      "subtitle": "You’ll keep watching over someone like me, won’t you?",
+      "append": true
+    }
+  ]
+}

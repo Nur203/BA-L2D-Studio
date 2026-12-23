@@ -1,0 +1,190 @@
+{
+  "default": {
+    "start": [
+      {
+        "name": "Start_Idle_01",
+        "slot": 0,
+        "loop": false
+      }
+    ],
+    "additionalanim": [],
+    "idle": [
+      {
+        "name": "Idle_01",
+        "slot": 0,
+        "loop": true
+      }
+    ],
+    "pat": {
+      "main": [
+        {
+          "name": "Pat_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "Pat_01_M",
+          "slot": 2,
+          "loop": false
+        }
+      ],
+      "after": [
+        {
+          "name": "PatEnd_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "PatEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 1
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    },
+    "look": {
+      "main": [
+        {
+          "name": "Look_01_M",
+          "slot": 2,
+          "loop": false
+        }
+      ],
+      "after": [
+        {
+          "name": "LookEnd_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "LookEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 1
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    }
+  },
+  "CH0243": {
+    "start": [
+      {
+        "name": "Start_Idle_01",
+        "slot": 0,
+        "loop": false,
+        "effect": {
+          "zoomIn": {
+            "scale": 1,
+            "x": -70,
+            "y": 0,
+            "duration": 0,
+            "delay": 0
+          },
+          "zoomOut": {
+            "scale": 1,
+            "x": 0,
+            "y": 0,
+            "duration": 0,
+            "delay": 2.67
+          },
+          "fadeOut": {
+            "delay": 15.31,
+            "duration": 0.6,
+            "color": "#FFFFFF"
+          }
+        }
+      }
+    ],
+    "additionalanim": [],
+    "idle": [
+      {
+        "name": "Idle_01",
+        "slot": 0,
+        "loop": true,
+        "effect": {
+          "fadeIn": {
+            "delay": 16.04,
+            "duration": 0.7,
+            "color": "#FFFFFF"
+          }
+        }
+      }
+    ],
+    "pat": {
+      "main": [
+        {
+          "name": "Pat_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "Pat_01_M",
+          "slot": 2,
+          "loop": false
+        }
+      ],
+      "after": [
+        {
+          "name": "PatEnd_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "PatEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 1
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    },
+    "look": {
+      "main": [
+        {
+          "name": "Look_01_M",
+          "slot": 2,
+          "loop": false
+        }
+      ],
+      "after": [
+        {
+          "name": "LookEnd_01_A",
+          "slot": 1,
+          "loop": false
+        },
+        {
+          "name": "LookEnd_01_M",
+          "slot": 2,
+          "loop": false
+        },
+        {
+          "name": "None",
+          "slot": 1
+        },
+        {
+          "name": "None",
+          "slot": 2
+        }
+      ]
+    }
+  }
+}

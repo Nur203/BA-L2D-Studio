@@ -1,0 +1,65 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0355_memoriallobby_1_1.ogg",
+      "subtitle": "Huh!?"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0355_memoriallobby_1_2.ogg",
+      "subtitle": "Sensei, what is... um...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0355_memoriallobby_2_1.ogg",
+      "subtitle": "N-now that I think about it..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0355_memoriallobby_2_2.ogg",
+      "subtitle": "Saya did say it might be a bit unstable, but I never thought...",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0355_memoriallobby_3_1.ogg",
+      "subtitle": "You don't need to apologize, Sensei. I-I mean, um..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0355_memoriallobby_3_2.ogg",
+      "subtitle": "Wh-what am I supposed to do...?",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0355_memoriallobby_4_1.ogg",
+      "subtitle": "No!"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0355_memoriallobby_4_2.ogg",
+      "subtitle": "U-um...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0355_memoriallobby_4_3.ogg",
+      "subtitle": "Could you stand right there? I'll hide behind you.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0355_memoriallobby_5_1.ogg",
+      "subtitle": "I'm okay, really."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0355_memoriallobby_5_2.ogg",
+      "subtitle": "If it's with you, Sensei... I don't mind staying like this a little longer.",
+      "append": true
+    }
+  ]
+}

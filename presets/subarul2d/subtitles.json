@@ -1,0 +1,70 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0309_memoriallobby_1_1.ogg",
+      "subtitle": "It feels kind of fresh."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0309_memoriallobby_1_2.ogg",
+      "subtitle": "It's my first time performing for just one person like this.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0309_memoriallobby_2_1.ogg",
+      "subtitle": "How was it?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0309_memoriallobby_2_2.ogg",
+      "subtitle": "Did it... sound okay?",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0309_memoriallobby_3_1.ogg",
+      "subtitle": "I can take that as your honest opinion, right?"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0309_memoriallobby_3_2.ogg",
+      "subtitle": "Thank you very much.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0309_memoriallobby_4_1.ogg",
+      "subtitle": "I wish there were something else I could do for you."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0309_memoriallobby_4_2.ogg",
+      "subtitle": "Right now, this is all I have to offer.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0309_memoriallobby_5_1.ogg",
+      "subtitle": "Ah... you want to hear more once I practice?"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0309_memoriallobby_5_2.ogg",
+      "subtitle": "Because you bought lots of sheet music?",
+      "append": true
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0309_memoriallobby_6_1.ogg",
+      "subtitle": "Th-That's..."
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0309_memoriallobby_6_2.ogg",
+      "subtitle": "Let me think about it when the time comes.",
+      "append": true
+    }
+  ]
+}

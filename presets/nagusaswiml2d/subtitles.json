@@ -1,0 +1,70 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0303_memoriallobby_1_1.ogg",
+      "subtitle": "Let's open with this strategy."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0303_memoriallobby_1_2.ogg",
+      "subtitle": "They'll probably come at us full force right from the start.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0303_memoriallobby_2_1.ogg",
+      "subtitle": "Sensei, are you watching my hand signals?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0303_memoriallobby_2_2.ogg",
+      "subtitle": "Spacing out right at the start isn't like you.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0303_memoriallobby_2_3.ogg",
+      "subtitle": "What are you even looking at?",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0303_memoriallobby_3_1.ogg",
+      "subtitle": "Oh, right. I'm sorry."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0303_memoriallobby_3_2.ogg",
+      "subtitle": "I guess it's hard to focus, huh? Being such a mysterious beauty and all.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0303_memoriallobby_4_1.ogg",
+      "subtitle": "In beach volleyball, this is how you give signals..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0303_memoriallobby_4_2.ogg",
+      "subtitle": "Think we should switch it up even now?",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0303_memoriallobby_5.ogg",
+      "subtitle": "No good, huh? I guess it's a bit too late."
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0303_memoriallobby_6_1.ogg",
+      "subtitle": "Let's stick with this, Sensei."
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0303_memoriallobby_6_2.ogg",
+      "subtitle": "With the two of us... we'll be fine.",
+      "append": true
+    }
+  ]
+}

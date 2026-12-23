@@ -1,0 +1,119 @@
+{
+  "default": {
+    "sid": "CH0358",
+    "resourceId": "CH0358",
+    "bgm": "Track_268.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_Intro2_1",
+        "start": 2.333,
+        "end": 6
+      },
+      {
+        "name": "FX_Intro3_1",
+        "start": 6,
+        "end": 17
+      }
+    ],
+    "bones": {
+      "talk": "Body_rot",
+      "look": "Touch_Eye",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      },
+      "pat2": {
+        "hitbox": "R_hand_add",
+        "control": "Touch_Point_Rot"
+      },
+      "cheek": "Chin_R_Pinch"
+    },
+    "lookClamp": {
+      "maxX": 160,
+      "maxY": 95,
+      "scaleX": 320,
+      "scaleY": 200
+    },
+    "pat1Physics": {
+      "maxX": 160,
+      "maxY": 120,
+      "scaleX": 320,
+      "scaleY": 200
+    },
+    "pat2Physics": {
+      "maxX": 120,
+      "maxY": 120,
+      "scaleX": 200,
+      "scaleY": 200
+    },
+    "pat1Bounds": [
+      0.0849,
+      0.0489,
+      0.0007,
+      -0.0214,
+      0
+    ],
+    "pat2Bounds": [
+      0.0946,
+      0.059,
+      0.2467,
+      -0.1853,
+      0
+    ],
+    "talkBounds": [
+      0.1253,
+      0.3031,
+      -0.0421,
+      0.2933,
+      0.199
+    ],
+    "cheekBounds": [
+      0.0217,
+      0.0418,
+      0.016,
+      -0.0095,
+      0
+    ],
+    "slotOverrides": {
+      "FX_light_ray": 0.5,
+      "FX_light_ray2": 0.5,
+      "FX_light4": 0.5,
+      "FX_light8": 0.5,
+      "FX_light3": 0.5,
+      "FX_light7": 0.5,
+      "FX_light2": 0.5,
+      "FX_light6": 0.5,
+      "FX_light1": 0.5,
+      "FX_light5": 0.5
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0319_memoriallobby_1_1.ogg",
+      "subtitle": "Haa..."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0319_memoriallobby_1_2.ogg",
+      "subtitle": "So cool.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0319_memoriallobby_2_1.ogg",
+      "subtitle": "Isn't this place amazing?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0319_memoriallobby_2_2.ogg",
+      "subtitle": "Apparently it's an old underground cistern.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0319_memoriallobby_3_1.ogg",
+      "subtitle": "They dug a huge pit and put up all these pillars."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0319_memoriallobby_3_2.ogg",
+      "subtitle": "Every single one is carved.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0319_memoriallobby_4_1.ogg",
+      "subtitle": "Pretty, right?"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0319_memoriallobby_4_2.ogg",
+      "subtitle": "I really wanted to show you, Sensei.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0319_memoriallobby_5_1.ogg",
+      "subtitle": "Hey, come over here."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0319_memoriallobby_5_2.ogg",
+      "subtitle": "Look at the same view with me.",
+      "append": true
+    }
+  ]
+}

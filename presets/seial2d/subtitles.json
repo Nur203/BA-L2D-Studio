@@ -1,0 +1,65 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0070_memoriallobby_1_1.ogg",
+      "subtitle": "...Ah, it's you."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0070_memoriallobby_1_2.ogg",
+      "subtitle": "You surprised me quite a bit.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0070_memoriallobby_2_1.ogg",
+      "subtitle": "Nothing to apologize for. Surprises is what enriches a world."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0070_memoriallobby_2_2.ogg",
+      "subtitle": "One could say, I have longed for one as well.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0070_memoriallobby_3_1.ogg",
+      "subtitle": "But, I never..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0070_memoriallobby_3_2.ogg",
+      "subtitle": "Thought we would be exchanging gazes like this.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0070_memoriallobby_4_1.ogg",
+      "subtitle": "But why... oh, I see."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0070_memoriallobby_4_2.ogg",
+      "subtitle": "I was the one that sent you a message, wasn't I? Apologies.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0070_memoriallobby_5_1.ogg",
+      "subtitle": "No, I didn't call you over with anything in mind."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0070_memoriallobby_5_2.ogg",
+      "subtitle": "It's just... ",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0070_memoriallobby_5_3.ogg",
+      "subtitle": "A part of me feels drawn in, by the conversation we had.",
+      "append": true
+    }
+  ]
+}

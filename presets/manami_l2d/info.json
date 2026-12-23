@@ -1,0 +1,172 @@
+{
+  "default": {
+    "resourceId": "CH0339",
+    "postProcessFiles": [
+      "./effects/CH0339/LiftGammaGain.json",
+      "./effects/CH0339/ColorAdjustments.json",
+      "./effects/CH0339/ChromaticAberration.json",
+      "./effects/CH0339/DepthOfField.json",
+      "./effects/CH0339/PaniniProjection.json"
+    ],
+    "bgm": "Track_350.ogg",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1.0
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1.0
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false
+      }
+    },
+    "glitterSeed": 63567,
+    "glitterMasks": {
+      "beforeZoom": "./masks/default/glitter_beforeZoom.png",
+      "duringZoom": "./masks/default/glitter_duringZoom.png",
+      "afterZoom": "./masks/default/glitter_afterZoom.png"
+    },
+    "glitterLayers": {
+      "beforeZoom": {
+        "enabled": true,
+        "count": 16,
+        "minSize": 1,
+        "maxSize": 1.6,
+        "opacity": 0.55,
+        "speed": 0.006,
+        "twinkleSpeed": 1.8
+      },
+      "duringZoom": {
+        "enabled": true,
+        "count": 14,
+        "minSize": 1,
+        "maxSize": 1.5,
+        "opacity": 0.62,
+        "speed": 0.007,
+        "twinkleSpeed": 2.0
+      },
+      "afterZoom": {
+        "enabled": true,
+        "count": 36,
+        "minSize": 1,
+        "maxSize": 2.2,
+        "opacity": 0.65,
+        "speed": 0.008,
+        "twinkleSpeed": 2.1
+      }
+    },
+    "bokehColor": [
+      236,
+      198,
+      176
+    ],
+    "bokehSeed": 21291,
+    "bokehTimeline": {
+      "zoomStart": 5.67,
+      "zoomEnd": 16.22
+    },
+    "bokehMasks": {
+      "beforeZoom": "./masks/default/bokeh_beforeZoom.png",
+      "duringZoom": "./masks/default/bokeh_duringZoom.png",
+      "afterZoom": "./masks/default/bokeh_afterZoom.png"
+    },
+    "bokehLayers": {
+      "large": {
+        "beforeZoom": {
+          "minRadius": 75,
+          "maxRadius": 105,
+          "minSpacingRatio": 0.75,
+          "shape": "gradient",
+          "opacity": 0.07,
+          "edgeSoftness": 0.3
+        },
+        "duringZoom": {
+          "minRadius": 80,
+          "maxRadius": 110,
+          "minSpacingRatio": 0.6,
+          "shape": "gradient",
+          "opacity": 0.11,
+          "edgeSoftness": 0.28
+        },
+        "afterZoom": {
+          "minRadius": 75,
+          "maxRadius": 100,
+          "minSpacingRatio": 0.5,
+          "shape": "gradient",
+          "opacity": 0.08,
+          "edgeSoftness": 0.25
+        }
+      },
+      "small": {
+        "beforeZoom": {
+          "minRadius": 28,
+          "maxRadius": 46,
+          "minSpacingRatio": 0.75,
+          "shape": "gradient",
+          "opacity": 0.065,
+          "edgeSoftness": 0.32
+        },
+        "duringZoom": {
+          "minRadius": 42,
+          "maxRadius": 58,
+          "minSpacingRatio": 0.6,
+          "shape": "gradient",
+          "opacity": 0.065,
+          "edgeSoftness": 0.35
+        },
+        "afterZoom": {
+          "count": 8,
+          "minRadius": 26,
+          "maxRadius": 42,
+          "minSpacingRatio": 0.8,
+          "shape": "gradient",
+          "opacity": 0.075,
+          "edgeSoftness": 0.3
+        }
+      }
+    },
+    "slotOverrides": {
+      "effect_*": 0.55
+    },
+    "scale": 1,
+    "cameraBone": "00_Main_Camera",
+    "panBone": "01_All_Layer",
+    "bones": {
+      "pat1": "Touch_Point",
+      "pat2": {
+        "hitbox": "fronthair_02b",
+        "control": "Touch_Point"
+      },
+      "look": "Touch_Eye_Key",
+      "talk": "Spine_02_Rot"
+    },
+    "pat1Bounds": [
+      0.0744,
+      0.0405,
+      0.0214,
+      -0.0317,
+      0.105
+    ],
+    "pat2Bounds": [
+      0.079,
+      0.0565,
+      0.0171,
+      -0.0748,
+      0.1115
+    ],
+    "talkBounds": [
+      0.1064,
+      0.3003,
+      0.024,
+      0.0167,
+      0.5387
+    ]
+  }
+}

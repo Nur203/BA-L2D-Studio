@@ -1,0 +1,63 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0305_memoriallobby_1_1.ogg",
+      "subtitle": "You know, I've always been good with my hands, ever since I was a kid."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0305_memoriallobby_1_2.ogg",
+      "subtitle": "I would make things like ribbons and give them to my friends.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0305_memoriallobby_2_1.ogg",
+      "subtitle": "I was happy to see that everyone liked them."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0305_memoriallobby_2_2.ogg",
+      "subtitle": "...And that's how I learned...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0305_memoriallobby_2_3.ogg",
+      "subtitle": "...that even something small...\n...can make someone feel happy."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0305_memoriallobby_3_1.ogg",
+      "subtitle": "That's why I started dreaming of becoming a fashion designer."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0305_memoriallobby_3_2.ogg",
+      "subtitle": "Because it makes me happy to see others enjoy...\n...the clothes and accessories I design.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0305_memoriallobby_4_1.ogg",
+      "subtitle": "Sensei, you know how that feels, right?"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0305_memoriallobby_4_2.ogg",
+      "subtitle": "I think that's also why you keep looking out for me.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0305_memoriallobby_5.ogg",
+      "subtitle": "Huh...? How was today...?"
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0305_memoriallobby_6.ogg",
+      "subtitle": "Shyaah! D-Don't make me say it! Idiot Sensei!"
+    }
+  ]
+}

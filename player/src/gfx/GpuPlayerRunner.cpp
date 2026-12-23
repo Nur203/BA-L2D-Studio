@@ -2520,6 +2520,10 @@ struct GpuRuntimeState {
                 }
                 if (cmdMsg.contains("maskVisible") && cmdMsg["maskVisible"].is_boolean()) {
                     vfxMaskVisible = cmdMsg["maskVisible"].get<bool>();
+                    if (!vfxMaskVisible) {
+                        vfxBrushActive = false;
+                        vfxPainting = false;
+                    }
                 }
                 if (cmdMsg.contains("brushActive") && cmdMsg["brushActive"].is_boolean()) {
                     vfxBrushActive = cmdMsg["brushActive"].get<bool>();
@@ -2902,10 +2906,23 @@ struct GpuRuntimeState {
 
         character.resizeViewport(static_cast<float>(stageRect.w), static_cast<float>(stageRect.h));
         auto texLoader = std::make_unique<GpuTextureLoader>(gpu.device());
+        {
+            std::vector<std::filesystem::path> atlasPaths;
+            atlasPaths.push_back(charCfg.atlasPath);
+            for (const auto& sc : charCfg.extraScenes) {
+                atlasPaths.push_back(
+                    charCfg.rootDir /
+                    std::filesystem::path(reinterpret_cast<const char8_t*>((sc.resourceName + ".atlas").c_str())));
+            }
+            texLoader->prefetchAtlasFiles(atlasPaths);
+            texLoader->beginUploadBatch();
+        }
+        GpuTextureLoader* texLoaderRaw = texLoader.get();
         if (!character.load(std::move(texLoader), charCfg, !effSkipIntro)) {
             outErr = character.lastError().empty() ? "failed to load spine character" : character.lastError();
             return false;
         }
+        texLoaderRaw->flushUploadBatch();
 
         loaded = true;
         enablePostProcess = charCfg.postProcess.hasAnyEffect;
@@ -3180,7 +3197,7 @@ struct GpuRuntimeState {
                 const MaskLagOffset lag = character.maskLagOffset();
                 const float camScale = std::max(0.05f, lag.scale);
 
-                if (vfxMaskVisible || vfxBrushActive) {
+                if (vfxMaskVisible) {
                     if (vfxMaskDirty || !devOverlay.maskTexReady ||
                         vfxMaskUploadedIsBokeh != isBokeh || vfxMaskUploadedPhase != vfxEditPhase) {
                         if (devOverlay.uploadMaskGrid(cmd, vfxLayers.maskGrid(isBokeh, vfxEditPhase))) {
@@ -3756,6 +3773,10 @@ int runGpuWallpaperMode(const GpuRunnerOptions& opt) {
         prevTime = now;
 
         if (state.paused) {
+            if (state.needsRedraw) {
+                state.needsRedraw = false;
+                state.stepAndRender(0.0f, "");
+            }
             HANDLE wake = ownedPipe.wakeEvent();
             if (wake) {
                 MsgWaitForMultipleObjectsEx(1, &wake, 100, QS_ALLINPUT, MWMO_INPUTAVAILABLE);

@@ -1,0 +1,94 @@
+{
+  "default": {
+    "sid": "CH0303",
+    "resourceId": "CH0303",
+    "bgm": "Track_300.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "All_Layer_camera",
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro_1",
+        "start": 0,
+        "end": 3.167
+      },
+      {
+        "name": "FX_intro_3",
+        "start": 3.167,
+        "end": 8.833
+      },
+      {
+        "name": "FX_intro_2",
+        "start": 3.167,
+        "end": 8.833
+      },
+      {
+        "name": "FX_intro_4",
+        "start": 8.833,
+        "end": 12.667
+      }
+    ],
+    "bones": {
+      "look": "Touch_Eye_key",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      },
+      "talk": "body_F_rot"
+    },
+    "lookClamp": {
+      "maxX": 50,
+      "maxY": 50
+    },
+    "pat1Physics": {
+      "maxX": 80,
+      "maxY": 60
+    },
+    "pat1Bounds": [
+      0.0646,
+      0.0795,
+      0.0073,
+      -0.0798,
+      -0.8028
+    ],
+    "talkBounds": [
+      0.095,
+      0.2906,
+      0.1437,
+      0.1262,
+      -1.0733
+    ],
+    "slotOverrides": {
+      "FX_lensflare_02": 0.5,
+      "FX_lensflare_01": 0.5,
+      "FX_Light_len_01": 0.5
+    }
+  }
+}

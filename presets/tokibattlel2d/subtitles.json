@@ -1,0 +1,87 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0333_memoriallobby_1_1.ogg",
+      "subtitle": "What a lovely sunrise."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0333_memoriallobby_1_2.ogg",
+      "subtitle": "You can observe this view here every day.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0333_memoriallobby_2_1.ogg",
+      "subtitle": "That said, I only have a few days of records since arriving here."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0333_memoriallobby_2_2.ogg",
+      "subtitle": "So maybe it isn't actually every day...",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0333_memoriallobby_3_1.ogg",
+      "subtitle": "Yes."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0333_memoriallobby_3_2.ogg",
+      "subtitle": "But from here, the colors feel completely different.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0333_memoriallobby_3_3.ogg",
+      "subtitle": "Both the sky and the earth glowing amber.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0333_memoriallobby_4_1.ogg",
+      "subtitle": "I like sharing views like this with you, Sensei."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0333_memoriallobby_4_2.ogg",
+      "subtitle": "This moment, where I can tell you what moved my heart...",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0333_memoriallobby_5_1.ogg",
+      "subtitle": "This instant only exists right here, right now."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0333_memoriallobby_5_2.ogg",
+      "subtitle": "And it will never come back again.",
+      "append": true
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0333_memoriallobby_6_1.ogg",
+      "subtitle": "Oh... Sensei..."
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0333_memoriallobby_6_2.ogg",
+      "subtitle": "If the very end were to come right now...",
+      "append": true
+    },
+    {
+      "anim": "Talk_07",
+      "file": "ch0333_memoriallobby_7_1.ogg",
+      "subtitle": "Could I be the last person to stay by your side..."
+    },
+    {
+      "anim": "Talk_07",
+      "file": "ch0333_memoriallobby_7_2.ogg",
+      "subtitle": "and share that final moment with you?",
+      "append": true
+    }
+  ]
+}

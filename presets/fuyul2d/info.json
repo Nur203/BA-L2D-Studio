@@ -1,0 +1,76 @@
+{
+  "default": {
+    "sid": "CH0318",
+    "resourceId": "CH0318",
+    "bgm": "Track_209.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "panBone": "All_Layer",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro_2",
+        "start": 7.567,
+        "end": 16.349
+      }
+    ],
+    "bones": {
+      "look": "Touch_Eye",
+      "pat1": "Touch_Point",
+      "talk": "Body_front"
+    },
+    "lookClamp": {
+      "maxX": 160,
+      "maxY": 95
+    },
+    "pat1Physics": {
+      "maxX": 50,
+      "maxY": 30
+    },
+    "pat1Bounds": [
+      0.1229,
+      0.135,
+      0.0909,
+      -0.0226,
+      0.5902
+    ],
+    "talkBounds": [
+      0.1777,
+      0.4423,
+      -0.2667,
+      -0.0286,
+      1.0752
+    ],
+    "slotOverrides": {
+      "FX_3_intro": 0.5,
+      "Fx_4": 0.5,
+      "Fx_6": 0.5,
+      "Fx_6_2": 0.5
+    }
+  }
+}

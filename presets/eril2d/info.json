@@ -1,0 +1,72 @@
+{
+  "default": {
+    "sid": "CH0304",
+    "resourceId": "CH0304",
+    "bgm": "Track_268.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "bones": {
+      "talk": "Chest",
+      "look": "Touch_Eye_Key",
+      "pat1": "Touch_Point"
+    },
+    "pat1Physics": {
+      "maxX": 100,
+      "maxY": 80
+    },
+    "lookClamp": {
+      "maxX": 100,
+      "maxY": 80
+    },
+    "pat1Bounds": [
+      0.0746,
+      0.1009,
+      0.0469,
+      -0.0288,
+      0.8289
+    ],
+    "talkBounds": [
+      0.0906,
+      0.2997,
+      -0.0745,
+      0.1908,
+      0.7779
+    ],
+    "slotOverrides": {
+      "intro_bloom_02": 0.15,
+      "intro_bloom_01": 0.15,
+      "bloom_05": 0.15,
+      "bloom_04": 0.15,
+      "bloom_03": 0.15,
+      "bloom_02": 0.15,
+      "bloom_01": 0.15
+    }
+  }
+}

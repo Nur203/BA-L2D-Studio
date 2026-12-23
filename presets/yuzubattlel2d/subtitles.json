@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0336_memoriallobby_1_1.ogg",
+      "subtitle": "Look, Sensei."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0336_memoriallobby_1_2.ogg",
+      "subtitle": "This is the world I protected.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0336_memoriallobby_2_1.ogg",
+      "subtitle": "Of course, I know."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0336_memoriallobby_2_2.ogg",
+      "subtitle": "I'm not the only one who's seen this view.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0336_memoriallobby_3_1.ogg",
+      "subtitle": "During the tournament, you said something like this, right?"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0336_memoriallobby_3_2.ogg",
+      "subtitle": "That this moment—this game—is our reality.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0336_memoriallobby_4_1.ogg",
+      "subtitle": "So even if this world has a set ending..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0336_memoriallobby_4_2.ogg",
+      "subtitle": "Even if everyone here walks the same script...",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0336_memoriallobby_5_1.ogg",
+      "subtitle": "The choices I made... these feelings..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0336_memoriallobby_5_2.ogg",
+      "subtitle": "Without a doubt, they're real.",
+      "append": true
+    }
+  ]
+}

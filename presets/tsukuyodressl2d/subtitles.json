@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0297_memoriallobby_1_1.ogg",
+      "subtitle": "Whoa, whoa, whoa...!"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0297_memoriallobby_1_2.ogg",
+      "subtitle": "I somehow... made it over the fence... but...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0297_memoriallobby_2_1.ogg",
+      "subtitle": "My clothes got caught..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0297_memoriallobby_2_2.ogg",
+      "subtitle": "Sensei, I can't move.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0297_memoriallobby_3_1.ogg",
+      "subtitle": "Hehe, I'm sorry."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0297_memoriallobby_3_2.ogg",
+      "subtitle": "It's because... I tried to take a shortcut...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0297_memoriallobby_4_1.ogg",
+      "subtitle": "Huh? How did you get to the other side, Sensei...?"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0297_memoriallobby_4_2.ogg",
+      "subtitle": "Hmm? There's a... side gate by the fence?",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0297_memoriallobby_5_1.ogg",
+      "subtitle": "Ugh... and here I had no idea..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0297_memoriallobby_5_2.ogg",
+      "subtitle": "Sensei, could you please pull my clothes free a little?",
+      "append": true
+    }
+  ]
+}

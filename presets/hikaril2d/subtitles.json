@@ -1,0 +1,47 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0242_memoriallobby_1.ogg",
+      "subtitle": "Here, here..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0242_memoriallobby_2_1.ogg",
+      "subtitle": "Yes... Inside... "
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0242_memoriallobby_2_2.ogg",
+      "subtitle": "Teeth...hurt... ",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0242_memoriallobby_2_3.ogg",
+      "subtitle": "Can you see, Sensei?",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0242_memoriallobby_3.ogg",
+      "subtitle": "Right side...molar..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0242_memoriallobby_4.ogg",
+      "subtitle": "Ugh, there... Ouchy-ouchy..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0242_memoriallobby_5_1.ogg",
+      "subtitle": "Then... Gonna have...to...die?"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0242_memoriallobby_5_2.ogg",
+      "subtitle": "Save me...Sensei.",
+      "append": true
+    }
+  ]
+}

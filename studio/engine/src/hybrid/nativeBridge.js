@@ -134,6 +134,68 @@ export function devSetVfx(patch = {}) {
   return devCmd({ cmd: "dev.setVfx", ...patch }, 3000);
 }
 
+let vfxInFlight = false;
+let pendingVfxPatch = null;
+let vfxScrubGuardUntil = 0;
+export function devSetVfxQueued(patch = {}, onSettled = null) {
+  vfxScrubGuardUntil = performance.now() + 280;
+  if (pendingVfxPatch) {
+    const mergedCfg = (pendingVfxPatch.cfg || patch.cfg)
+      ? { ...(pendingVfxPatch.cfg || {}), ...(patch.cfg || {}) }
+      : undefined;
+    pendingVfxPatch = { ...pendingVfxPatch, ...patch };
+    if (mergedCfg) pendingVfxPatch.cfg = mergedCfg;
+  } else {
+    pendingVfxPatch = { ...patch, ...(patch.cfg ? { cfg: { ...patch.cfg } } : {}) };
+  }
+  if (vfxInFlight) return;
+  const flush = async () => {
+    vfxInFlight = true;
+    try {
+      let lastRes = null;
+      while (pendingVfxPatch) {
+        const next = pendingVfxPatch;
+        pendingVfxPatch = null;
+        vfxScrubGuardUntil = performance.now() + 280;
+        lastRes = await devSetVfx(next);
+      }
+      if (lastRes && typeof onSettled === "function") onSettled(lastRes);
+    } finally {
+      vfxInFlight = false;
+    }
+  };
+  flush();
+}
+
+let hitboxInFlight = false;
+let pendingHitboxPatch = null;
+let hitboxScrubGuardUntil = 0;
+export function devSetHitboxQueued(patch = {}, onSettled = null) {
+  hitboxScrubGuardUntil = performance.now() + 280;
+  if (pendingHitboxPatch && pendingHitboxPatch.key === patch.key) {
+    pendingHitboxPatch = { ...pendingHitboxPatch, ...patch };
+  } else {
+    pendingHitboxPatch = { ...patch };
+  }
+  if (hitboxInFlight) return;
+  const flush = async () => {
+    hitboxInFlight = true;
+    try {
+      let lastRes = null;
+      while (pendingHitboxPatch) {
+        const next = pendingHitboxPatch;
+        pendingHitboxPatch = null;
+        hitboxScrubGuardUntil = performance.now() + 280;
+        lastRes = await devSetHitbox(next);
+      }
+      if (lastRes && typeof onSettled === "function") onSettled(lastRes);
+    } finally {
+      hitboxInFlight = false;
+    }
+  };
+  flush();
+}
+
 export function devSetPreviewCrop(patch = {}) {
   return devCmd({ cmd: "dev.setPreviewCrop", ...patch }, 2000);
 }
@@ -513,6 +575,28 @@ export function createHybridBridge() {
 
   activeRefreshHook = refreshCharacterData;
 
+  let slotInFlight = false;
+  const pendingSlotPatches = new Map();
+  const queueSlotOverride = (pattern, payload) => {
+    pendingSlotPatches.set(pattern, payload);
+    if (slotInFlight) return;
+    const flush = async () => {
+      slotInFlight = true;
+      try {
+        while (pendingSlotPatches.size > 0) {
+          const batch = Array.from(pendingSlotPatches.values());
+          pendingSlotPatches.clear();
+          for (const item of batch) {
+            await devCmd({ cmd: "dev.setSlotOverride", ...item }, 1500);
+          }
+        }
+      } finally {
+        slotInFlight = false;
+      }
+    };
+    flush();
+  };
+
   const syncSlotOverrides = (nextOverrides) => {
     const next = nextOverrides && typeof nextOverrides === "object" ? nextOverrides : {};
     const prev = lastSlotOverrides;
@@ -529,17 +613,18 @@ export function createHybridBridge() {
     const nextKeys = Object.keys(next);
     const prevKeys = Object.keys(prev);
     if (nextKeys.length === 0 && prevKeys.length > 0) {
+      pendingSlotPatches.clear();
       devCmd({ cmd: "dev.setSlotOverride", clearAll: true });
     } else {
       for (const k of prevKeys) {
         if (!(k in next)) {
-          devCmd({ cmd: "dev.setSlotOverride", pattern: k, remove: true });
+          queueSlotOverride(k, { pattern: k, remove: true });
         }
       }
       for (const k of nextKeys) {
         const a = toAlpha(next[k]);
         if (!(k in prev) || Math.abs(toAlpha(prev[k]) - a) > 1e-4) {
-          devCmd({ cmd: "dev.setSlotOverride", pattern: k, alpha: a });
+          queueSlotOverride(k, { pattern: k, alpha: a });
         }
       }
     }
@@ -736,7 +821,7 @@ export function createHybridBridge() {
   const onBlur = () => { pollFocused = false; };
 
   const pollOnce = async () => {
-    if (pollInFlight || timelineInFlight || document.visibilityState !== "visible") return;
+    if (pollInFlight || timelineInFlight || ppInFlight || zoomInFlight || vfxInFlight || hitboxInFlight || slotInFlight || document.visibilityState !== "visible") return;
     if (!pollFocused) {
       blurPollSkip = (blurPollSkip + 1) % 3;
       if (blurPollSkip !== 0) return;
@@ -779,11 +864,13 @@ export function createHybridBridge() {
         if (typeof st.selectedBone === "string" && st.selectedBone !== externalSelectedBone.value) {
           externalSelectedBone.value = st.selectedBone;
         }
-        if (typeof st.hitboxRev === "number" && st.hitboxRev !== lastHitboxRev) {
+        const guardHitbox = hitboxInFlight || pendingHitboxPatch !== null || now < hitboxScrubGuardUntil;
+        if (!guardHitbox && typeof st.hitboxRev === "number" && st.hitboxRev !== lastHitboxRev) {
           lastHitboxRev = st.hitboxRev;
           refreshHitboxes();
         }
-        if (typeof st.vfxBrushRadius === "number" && vfxState.value?.edit) {
+        const guardVfx = vfxInFlight || pendingVfxPatch !== null || now < vfxScrubGuardUntil;
+        if (!guardVfx && typeof st.vfxBrushRadius === "number" && vfxState.value?.edit) {
           if (vfxState.value.edit.brushRadius !== st.vfxBrushRadius) {
             vfxState.value = {
               ...vfxState.value,
@@ -791,7 +878,7 @@ export function createHybridBridge() {
             };
           }
         }
-        if (typeof st.vfxRev === "number" && st.vfxRev !== lastVfxRev) {
+        if (!guardVfx && typeof st.vfxRev === "number" && st.vfxRev !== lastVfxRev) {
           lastVfxRev = st.vfxRev;
           refreshVfx();
         }

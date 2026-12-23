@@ -1,0 +1,59 @@
+{
+  "default": {
+    "sid": "CH0252",
+    "resourceId": "CH0252",
+    "bgm": "Track_10032.ogg",
+    "postProcessFiles": [
+      "./effects/CH0252/LiftGammaGain.json",
+      "./effects/CH0252/ColorAdjustments.json",
+      "./effects/CH0252/ChromaticAberration.json",
+      "./effects/CH0252/DepthOfField.json",
+      "./effects/CH0252/PaniniProjection.json"
+    ],
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1.0
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1.0
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1.0
+      }
+    },
+    "slotOverrides": {
+      "fx*": 1
+    },
+    "scale": 1,
+    "cameraBone": "All_Layer",
+    "panBone": "All_Layer_Camera",
+    "bones": {
+      "pat1": "Touch_Point",
+      "look": "Touch_Eye",
+      "talk": "Spine_02"
+    },
+    "pat1Bounds": [
+      0.0763,
+      0.0781,
+      -0.0088,
+      -0.0678,
+      0.2626
+    ],
+    "talkBounds": [
+      0.1097,
+      0.2432,
+      -0.0078,
+      -0.061,
+      0
+    ]
+  }
+}

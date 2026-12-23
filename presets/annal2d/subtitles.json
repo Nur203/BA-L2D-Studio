@@ -1,0 +1,77 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0320_memoriallobby_1_1.ogg",
+      "subtitle": "I really went ahead and put it on display..."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0320_memoriallobby_1_2.ogg",
+      "subtitle": "Even though I never thought I had the courage for something like that...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0320_memoriallobby_2_1.ogg",
+      "subtitle": "Sensei... for me..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0320_memoriallobby_2_2.ogg",
+      "subtitle": "Hehe... I've never heard an award citation like that before.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0320_memoriallobby_2_3.ogg",
+      "subtitle": "Thank you very much. I'm truly honored to receive an award like this.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0320_memoriallobby_3_1.ogg",
+      "subtitle": "I thought I'd have more stories to brag about or hardships to share, but..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0320_memoriallobby_3_2.ogg",
+      "subtitle": "Right now, I'm just so overwhelmed with emotion... I don't even know what to say...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0320_memoriallobby_4_1.ogg",
+      "subtitle": "Thank you so much, Sensei."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0320_memoriallobby_4_2.ogg",
+      "subtitle": "I truly never thought a day like this would come...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0320_memoriallobby_4_3.ogg",
+      "subtitle": "It feels like all of my dreams have come true all at once.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0320_memoriallobby_5_1.ogg",
+      "subtitle": "From now on, forever..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0320_memoriallobby_5_2.ogg",
+      "subtitle": "Yes... forever...",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0320_memoriallobby_5_3.ogg",
+      "subtitle": "Hehe...",
+      "append": true
+    }
+  ]
+}

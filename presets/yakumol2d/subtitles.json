@@ -1,0 +1,47 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0228_memoriallobby_1_1.ogg",
+      "subtitle": "Oh, it's so fluffy."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0228_memoriallobby_1_2.ogg",
+      "subtitle": "This might be surprisingly nice.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0228_memoriallobby_2_1.ogg",
+      "subtitle": "Or so I thought... It really is cold, though."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0228_memoriallobby_2_2.ogg",
+      "subtitle": "Brr...",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0228_memoriallobby_3_1.ogg",
+      "subtitle": "Got it. Now it's your turn, Sensei."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0228_memoriallobby_3_2.ogg",
+      "subtitle": "Huh? Don't tell me you're making me do it alone?",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0228_memoriallobby_4.ogg",
+      "subtitle": "Good grief, that's a bit too easygoing, Sensei."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0228_memoriallobby_5.ogg",
+      "subtitle": "Red Winter's General Winter treats everyone equally, you know. Mufufu."
+    }
+  ]
+}

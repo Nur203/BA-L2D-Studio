@@ -1,0 +1,167 @@
+{
+  "default": {
+    "sid": "CH0369",
+    "resourceId": "CH0369",
+    "bgm": "Track_267.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro1",
+        "start": 0,
+        "end": 2.333
+      },
+      {
+        "name": "FX_intro2",
+        "start": 2.333,
+        "end": 4.5
+      },
+      {
+        "name": "FX_intro3",
+        "start": 4.5,
+        "end": 10.333
+      },
+      {
+        "name": "FX_intro4",
+        "start": 10.333,
+        "end": 11.833
+      },
+      {
+        "name": "FX_intro3",
+        "start": 11.833,
+        "end": 18
+      }
+    ],
+    "bones": {
+      "talk": "Spine_02",
+      "pat2": {
+        "hitbox": "L_Hand_Add",
+        "control": "Touch_Point_Rot"
+      },
+      "look": "Touch_Eye_Key",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      }
+    },
+    "pat1Bounds": [
+      0.0694,
+      0.0384,
+      0.0134,
+      0.0048,
+      0.6436
+    ],
+    "pat2Bounds": [
+      0.0678,
+      0.0687,
+      0.2293,
+      -0.4511,
+      0.6524
+    ],
+    "slotOverrides": {
+      "BG_Ocean_Fx3": 0.5,
+      "BG_Ocean_Fx2": 0.5,
+      "BG_Ocean_Fx1": 0.5,
+      "Arm_L_FX_02": 0.5,
+      "Torso_FX_07": 0.5,
+      "Torso_FX_06": 0.5,
+      "Torso_FX_04": 0.5,
+      "Torso_FX_04_1": 0.5,
+      "Torso_FX_04_2": 0.5,
+      "Torso_FX_04_3": 0.5,
+      "Torso_FX_04_5": 0.5,
+      "Torso_FX_04_6": 0.5,
+      "Torso_FX_04_4": 0.5,
+      "Arm_L_FX_c": 0.5,
+      "Arm_L_FX_b2": 0.5,
+      "Arm_L_FX_b1": 0.5,
+      "Arm_L_FX_a4": 0.5,
+      "Arm_L_FX_a3": 0.5,
+      "Arm_L_FX_a2": 0.5,
+      "hair_FX_d1": 0.5,
+      "hair_FX_d2": 0.5,
+      "hair_FX_d3": 0.5,
+      "hair_FX_d4": 0.5,
+      "hair_FX_c1": 0.5,
+      "hair_FX_c2": 0.5,
+      "hair_FX_c3": 0.5,
+      "hair_FX_c4": 0.5,
+      "hair_FX_c5": 0.5,
+      "Torso_FX_b3": 0.5,
+      "Torso_FX_b2": 0.5,
+      "Torso_FX_b1": 0.5,
+      "Torso_FX_a7": 0.5,
+      "Torso_FX_a6": 0.5,
+      "Torso_FX_a5": 0.5,
+      "Torso_FX_a4": 0.5,
+      "Torso_FX_a3": 0.5,
+      "Torso_FX_a2": 0.5,
+      "Torso_FX_a1": 0.5,
+      "hair_FX_03": 0.5,
+      "hair_FX_04": 0.5,
+      "Tail_FX_05": 0.5,
+      "Torso_FX_b": 0.5,
+      "Arm_L_FX_b": 0.5,
+      "chest_FX_b": 0.5,
+      "ib_fx": 0.5,
+      "BG_FX": 0.5,
+      "hair_FX_02": 0.5,
+      "hair_FX_01": 0.5,
+      "Arm_L_FX_f": 0.5,
+      "hair_FX_05": 0.5,
+      "Torso_FX_f": 0.5,
+      "Neck_FX_b": 0.5,
+      "Neck_FX_f": 0.5,
+      "chest_FX_f": 0.5,
+      "Arm_L_FX_a1": 0.5,
+      "Tail_FX_04": 0.5,
+      "Tail_FX_03": 0.5,
+      "Tail_FX_02": 0.5,
+      "Tail_FX_01B": 0.5,
+      "Tail_FX_01F": 0.5,
+      "Arm_L_FX_af": 0.5,
+      "FX_Sea": 0.5,
+      "FX_Sea2": 0.5,
+      "FX_Sun2": 0.5,
+      "FX_Sun": 0.5,
+      "FX_Body": 0.5,
+      "FX_Body2": 0.5,
+      "FX_01": 0.5,
+      "FX_02": 0.5
+    },
+    "talkBounds": [
+      0.1176,
+      0.2955,
+      0.0395,
+      0.0143,
+      0.9912
+    ]
+  }
+}

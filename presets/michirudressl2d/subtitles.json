@@ -1,0 +1,53 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0296_memoriallobby_1_1.ogg",
+      "subtitle": "Sensei, there's a ring inside."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0296_memoriallobby_1_2.ogg",
+      "subtitle": "It's got a shuriken charm on it—looks nice! Well then...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0296_memoriallobby_2_1.ogg",
+      "subtitle": "Huh? How are you going to put it on, Sensei?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0296_memoriallobby_2_2.ogg",
+      "subtitle": "Y-yeah, no, I don't mind, it's just...",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0296_memoriallobby_3_1.ogg",
+      "subtitle": "Wait... giving a ring to someone...?"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0296_memoriallobby_3_2.ogg",
+      "subtitle": "Isn't this kind of like a confession...?",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0296_memoriallobby_4_1.ogg",
+      "subtitle": "W-wait a second, Sensei! Wh-what..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0296_memoriallobby_4_2.ogg",
+      "subtitle": "I didn't mean it like that, really! But, um...",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0296_memoriallobby_5.ogg",
+      "subtitle": "...!"
+    }
+  ]
+}

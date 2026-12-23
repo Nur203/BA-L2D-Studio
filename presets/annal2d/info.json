@@ -1,0 +1,91 @@
+{
+  "default": {
+    "sid": "CH0320",
+    "resourceId": "CH0320",
+    "bgm": "Track_263.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "00_Main_Camera",
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_Intro1",
+        "start": 0,
+        "end": 2.333
+      },
+      {
+        "name": "FX_Intro2",
+        "start": 2.333,
+        "end": 5.5
+      },
+      {
+        "name": "FX_Intro3",
+        "start": 5.5,
+        "end": 9.667
+      },
+      {
+        "name": "FX_Intro4",
+        "start": 9.667,
+        "end": 15.667
+      }
+    ],
+    "bones": {
+      "talk": "Spine_03b",
+      "look": "Touch_Eye_Key",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      },
+      "pat2": {
+        "hitbox": "R_hand_Rot",
+        "control": "Touch_Point_Rot"
+      }
+    },
+    "pat1Bounds": [
+      0.0789,
+      0.044,
+      -0.0027,
+      -0.0155,
+      0
+    ],
+    "pat2Bounds": [
+      0.0923,
+      0.0619,
+      0.143,
+      -0.7869,
+      0
+    ],
+    "talkBounds": [
+      0.1212,
+      0.2996,
+      0.0406,
+      -0.0244,
+      0.0348
+    ]
+  }
+}

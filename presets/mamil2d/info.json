@@ -1,0 +1,106 @@
+{
+  "default": {
+    "sid": "CH0359",
+    "resourceId": "CH0359",
+    "bgm": "Track_351.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_Intro1",
+        "start": 0,
+        "end": 2.5
+      },
+      {
+        "name": "FX_Intro2",
+        "start": 2.5,
+        "end": 6
+      },
+      {
+        "name": "FX_Intro3",
+        "start": 6,
+        "end": 8.333
+      },
+      {
+        "name": "FX_Intro4",
+        "start": 8.333,
+        "end": 17.167
+      }
+    ],
+    "bones": {
+      "talk": "Body_sholder_rot",
+      "pat2": {
+        "hitbox": "hair_base",
+        "control": "Touch_Point"
+      },
+      "look": "Touch_Eye",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point"
+      }
+    },
+    "lookClamp": {
+      "maxX": 50,
+      "maxY": 20
+    },
+    "pat1Physics": {
+      "maxX": 160,
+      "maxY": 120,
+      "scaleX": 320,
+      "scaleY": 200
+    },
+    "pat1Bounds": [
+      0.1096,
+      0.0638,
+      0.016,
+      -0.1081,
+      -0.8643
+    ],
+    "pat2Bounds": [
+      0.0964,
+      0.0781,
+      0.0254,
+      -0.0463,
+      -0.8339
+    ],
+    "talkBounds": [
+      0.12,
+      0.353,
+      0.1324,
+      0.209,
+      -0.9918
+    ],
+    "slotOverrides": {
+      "FX_03": 0.5,
+      "FX_02": 0.5,
+      "FX_01": 0.5
+    }
+  }
+}

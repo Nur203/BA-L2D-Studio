@@ -1,0 +1,101 @@
+{
+  "default": {
+    "sid": "CH0297",
+    "resourceId": "CH0297",
+    "bgm": "Track_103.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro_1",
+        "start": 0,
+        "end": 2
+      },
+      {
+        "name": "FX_intro_2",
+        "start": 2,
+        "end": 5.5
+      },
+      {
+        "name": "FX_intro_3",
+        "start": 5.5,
+        "end": 12
+      },
+      {
+        "name": "FX_intro_4",
+        "start": 12,
+        "end": 18.333
+      }
+    ],
+    "bones": {
+      "talk": "Spine_03",
+      "look": "Touch_Eye_Key",
+      "pat1": "Touch_Point"
+    },
+    "lookClamp": {
+      "maxX": 160,
+      "maxY": 95,
+      "scaleX": 320,
+      "scaleY": 200
+    },
+    "pat1Physics": {
+      "maxX": 160,
+      "maxY": 120,
+      "scaleX": 320,
+      "scaleY": 200
+    },
+    "pat1Bounds": [
+      0.0642,
+      0.0792,
+      -0.0087,
+      -0.0571,
+      -0.5355
+    ],
+    "slotOverrides": {
+      "FX_top_light_03": 0.35,
+      "FX_top_light_09": 0.35,
+      "FX_top_light_010": 0.35,
+      "FX_top_light_06": 0.35,
+      "FX_top_light_04": 0.35,
+      "FX_top_light_05": 0.35,
+      "FX_top_light_02": 0.35,
+      "FX_top_light_08": 0.35,
+      "FX_top_light_07": 0.35,
+      "FX_top_light_01": 0.35
+    },
+    "talkBounds": [
+      0.1108,
+      0.2789,
+      0.0588,
+      0.0696,
+      -0.9184
+    ]
+  }
+}

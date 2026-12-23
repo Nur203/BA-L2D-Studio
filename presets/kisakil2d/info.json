@@ -1,0 +1,63 @@
+{
+  "default": {
+    "sid": "CH0139",
+    "resourceId": "CH0139",
+    "bgm": "Track_135.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "All_Layer",
+    "panBone": "BG_All",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_Intro_1",
+        "start": 9.5,
+        "end": 14
+      }
+    ],
+    "bones": {
+      "talk": "Hip_Root",
+      "look": "Touch_Eye",
+      "pat1": "Touch_Point"
+    },
+    "pat1Bounds": [
+      0.0769,
+      0.1226,
+      -0.0026,
+      -0.0215,
+      0.6253
+    ],
+    "talkBounds": [
+      0.0765,
+      0.2893,
+      0.0836,
+      -0.0614,
+      1.0697
+    ]
+  }
+}

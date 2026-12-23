@@ -1,0 +1,108 @@
+{
+  "default": {
+    "sid": "CH0321",
+    "resourceId": "CH0321",
+    "bgm": "Track_372.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "All_Layer_camera",
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro_1",
+        "start": 0,
+        "end": 2.167
+      },
+      {
+        "name": "FX_intro_2",
+        "start": 2.167,
+        "end": 4.167
+      },
+      {
+        "name": "FX_intro_3",
+        "start": 4.167,
+        "end": 8.5
+      },
+      {
+        "name": "FX_intro_4",
+        "start": 8.5,
+        "end": 11.167
+      },
+      {
+        "name": "FX_intro_5",
+        "start": 11.167,
+        "end": 14
+      },
+      {
+        "name": "FX_intro_6",
+        "start": 14,
+        "end": 19.167
+      }
+    ],
+    "bones": {
+      "talk": "Body_F_Rot",
+      "look": "Touch_Eye_Key",
+      "pat1": {
+        "hitbox": "Touch_Point",
+        "control": "Touch_Point_Rot"
+      },
+      "pat2": {
+        "hitbox": "R_hand_Rot",
+        "control": "Touch_Point_Rot"
+      }
+    },
+    "lookClamp": {
+      "scaleX": 320,
+      "scaleY": 200,
+      "maxX": 80,
+      "maxY": 47.5
+    },
+    "pat1Bounds": [
+      0.0805,
+      0.0526,
+      0.006,
+      -0.025,
+      1.2367
+    ],
+    "pat2Bounds": [
+      0.0884,
+      0.0773,
+      0.1939,
+      0.2571,
+      1.2263
+    ],
+    "talkBounds": [
+      0.204,
+      0.2227,
+      -0.1297,
+      0.2381,
+      -0.2366
+    ]
+  }
+}

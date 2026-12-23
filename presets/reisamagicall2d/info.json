@@ -1,0 +1,44 @@
+{
+  "default": {
+    "sid": "CH0326",
+    "resourceId": "CH0326",
+    "bgm": "Track_228.ogg",
+    "postProcessFiles": [
+      "./effects/CH0326/ChromaticAberration.json",
+      "./effects/CH0326/ColorAdjustments.json",
+      "./effects/CH0326/DepthOfField.json",
+      "./effects/CH0326/LiftGammaGain.json",
+      "./effects/CH0326/PaniniProjection.json"
+    ],
+    "cameraBone": "00_Main_Camera",
+    "panBone": "BG",
+    "scale": 1,
+    "bones": {
+      "look": "Touch_Eye_Key",
+      "pat1": "Touch_Point_Key",
+      "talk": "Chest_Root",
+      "cheek": "cheek_01"
+    },
+    "pat1Bounds": [
+      0.0983,
+      0.0841,
+      0.0208,
+      -0.0697,
+      0.2391
+    ],
+    "talkBounds": [
+      0.0939,
+      0.2511,
+      -0.0176,
+      0.1726,
+      0.4541
+    ],
+    "cheekBounds": [
+      0.0189,
+      0.038,
+      0.0162,
+      -0.0055,
+      0
+    ]
+  }
+}

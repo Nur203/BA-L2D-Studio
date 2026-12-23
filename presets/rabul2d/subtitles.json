@@ -1,0 +1,77 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0166_memoriallobby_1_1.ogg",
+      "subtitle": "1, 2, 3, 4, 5, 6... okay!"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0166_memoriallobby_1_2.ogg",
+      "subtitle": "All six of you are here.",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0166_memoriallobby_1_3.ogg",
+      "subtitle": "Make sure you listen to your mama, okay?",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0166_memoriallobby_2_1.ogg",
+      "subtitle": "The mama duck looks fine now, too."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0166_memoriallobby_2_2.ogg",
+      "subtitle": "That wraps this up.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0166_memoriallobby_3_1.ogg",
+      "subtitle": "Wh-Wh-What are you saying?"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0166_memoriallobby_3_2.ogg",
+      "subtitle": "Isn't that a little rude, Sensei?",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0166_memoriallobby_3_3.ogg",
+      "subtitle": "Huh? Ah! W-Well, I mean...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0166_memoriallobby_4_1.ogg",
+      "subtitle": "Oh, that's what you meant."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0166_memoriallobby_4_2.ogg",
+      "subtitle": "O-Of course! I'm a leader, so I should at least be able to do this much.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0166_memoriallobby_5_1.ogg",
+      "subtitle": "Did you really just misspeak, Sensei? Or was it on purpose...?"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0166_memoriallobby_5_2.ogg",
+      "subtitle": "Either way it's annoying. Even worse if it was on purpose.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0166_memoriallobby_5_3.ogg",
+      "subtitle": "Wait... could it really have been on purpose?",
+      "append": true
+    }
+  ]
+}

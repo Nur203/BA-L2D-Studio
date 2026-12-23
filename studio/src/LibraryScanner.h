@@ -26,6 +26,7 @@ struct StudioConfig {
   int wallpaperFps = 30;
   bool wallpaperMuted = false;
   bool startFullscreen = true;
+  std::string startupAction = "wallpaper";  // "wallpaper", "shittim", "both"
   std::string gpuPreference = "igpu";  // "igpu" or "dgpu"
   std::string playbackOtherFocused = "keep_running";       // "keep_running", "mute", "pause"
   std::string playbackOtherMaximized = "pause";            // "keep_running", "mute", "pause", "stop"
@@ -68,5 +69,7 @@ StudioConfig LoadConfig(const std::wstring& pathOverride = {},
 bool SaveConfig(const StudioConfig& cfg, const std::wstring& pathOverride = {});
 bool IsLaunchOnStartupEnabled();
 bool SetLaunchOnStartup(bool enabled);
+bool IsHighPriorityStartupEnabled();
+bool SetHighPriorityStartup(bool enabled, std::string* errorOut = nullptr);
 
 std::vector<CharacterEntry> ScanLibrary(const std::vector<std::wstring>& roots);

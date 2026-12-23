@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0335_memoriallobby_1_1.ogg",
+      "subtitle": "Don't worry."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0335_memoriallobby_1_2.ogg",
+      "subtitle": "I won't disappear.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0335_memoriallobby_2_1.ogg",
+      "subtitle": "It'll be the opposite, in fact."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0335_memoriallobby_2_2.ogg",
+      "subtitle": "I will struggle to survive no matter what it takes.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0335_memoriallobby_3_1.ogg",
+      "subtitle": "If Sensei does not give up on this world...\n"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0335_memoriallobby_3_2.ogg",
+      "subtitle": "I too, will never give up.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0335_memoriallobby_4_1.ogg",
+      "subtitle": "So... It's okay. Everything is okay.\n"
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0335_memoriallobby_4_2.ogg",
+      "subtitle": "I'll continue to be here.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0335_memoriallobby_5_1.ogg",
+      "subtitle": "I'm just saying this here... But I..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0335_memoriallobby_5_2.ogg",
+      "subtitle": "...don't hate you that much.",
+      "append": true
+    }
+  ]
+}

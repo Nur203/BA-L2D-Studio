@@ -1,0 +1,318 @@
+{
+  "default": {
+    "start": [
+      {
+        "name": "Start_Idle_01",
+        "slot": 0,
+        "loop": false,
+        "effect": {
+          "fadeOut": {
+            "delay": 16.15,
+            "duration": 0.7,
+            "color": "#FFFFFF"
+          }
+        }
+      }
+    ],
+    "additionalanim": [],
+    "idle": [
+      {
+        "name": "Idle_01",
+        "slot": 0,
+        "loop": true
+      }
+    ],
+    "idle_r": {
+      "delayMs": [
+        60000,
+        90000
+      ],
+      "main": [
+        {
+          "name": "Idle_01_R",
+          "slot": 4,
+          "loop": false,
+          "mix": 0.0
+        }
+      ],
+      "outroMix": 0.0,
+      "after": null
+    },
+    "pat": {
+      "main": [
+        {
+          "name": "Pat_01_M",
+          "slot": 1,
+          "loop": false,
+          "mix": 0.0
+        },
+        {
+          "name": "Pat_02_M",
+          "slot": 1,
+          "loop": true,
+          "mix": 0.0
+        }
+      ],
+      "after": [
+        {
+          "name": "PatEnd_01_M",
+          "slot": 1,
+          "loop": false,
+          "mix": 0.0
+        },
+        {
+          "name": "None",
+          "slot": 1,
+          "mix": 0.3
+        }
+      ]
+    },
+    "look": {
+      "main": [
+        {
+          "name": "Look_01_M",
+          "slot": 1,
+          "loop": false
+        }
+      ],
+      "after": [
+        {
+          "name": "LookEnd_01_M",
+          "slot": 1,
+          "loop": false,
+          "mix": 0.0
+        },
+        {
+          "name": "None",
+          "slot": 1,
+          "mix": 0.3
+        }
+      ]
+    }
+  },
+  "CH0358": {
+    "start": [
+      {
+        "name": "Start_Idle_01",
+        "slot": 0,
+        "loop": false,
+        "effect": {
+          "fadeOut": {
+            "delay": 16.15,
+            "duration": 0.7,
+            "color": "#FFFFFF"
+          }
+        }
+      }
+    ],
+    "additionalanim": [],
+    "idle": [
+      {
+        "name": "Idle_01",
+        "slot": 0,
+        "loop": true,
+        "effect": {
+          "fadeIn": {
+            "delay": 17.0,
+            "duration": 0.7,
+            "color": "#FFFFFF"
+          }
+        }
+      },
+      {
+        "name": "Eye_Close_01",
+        "slot": 3,
+        "loop": false,
+        "delay": 3.0,
+        "deferOnInteraction": true,
+        "mix": 0.0,
+        "outroMix": 0.0,
+        "repeatDelay": [
+          8.0,
+          15.0
+        ],
+        "extraLoop": [
+          0,
+          1
+        ]
+      }
+    ],
+    "idle_r": {
+      "delayMs": [
+        60000,
+        90000
+      ],
+      "main": [
+        {
+          "name": "Idle_01_R",
+          "slot": 4,
+          "loop": false,
+          "mix": 0.0
+        }
+      ],
+      "outroMix": 0.0,
+      "after": null
+    },
+    "pat": {
+      "main": [
+        {
+          "name": "Pat_01_M",
+          "slot": 1,
+          "loop": false,
+          "mix": 0.0
+        },
+        {
+          "name": "Pat_02_M",
+          "slot": 1,
+          "loop": true,
+          "mix": 0.0
+        }
+      ],
+      "after": [
+        {
+          "name": "PatEnd_01_M",
+          "slot": 1,
+          "loop": false,
+          "mix": 0.0
+        },
+        {
+          "name": "None",
+          "slot": 1,
+          "mix": 0.3
+        }
+      ]
+    },
+    "pat2": {
+      "main": [
+        {
+          "name": "Pat2_01_M",
+          "slot": 1,
+          "loop": false,
+          "mix": 0.0
+        },
+        {
+          "name": "Pat2_02_M",
+          "slot": 1,
+          "loop": true,
+          "mix": 0.0
+        }
+      ],
+      "after": [
+        {
+          "name": "PatEnd2_01_M",
+          "slot": 1,
+          "loop": false,
+          "mix": 0.0
+        },
+        {
+          "name": "None",
+          "slot": 1,
+          "mix": 0.3
+        }
+      ]
+    },
+    "look": {
+      "main": [
+        {
+          "name": "Look_01_M",
+          "slot": 1,
+          "loop": false
+        }
+      ],
+      "after": [
+        {
+          "name": "LookEnd_01_M",
+          "slot": 1,
+          "loop": false,
+          "mix": 0.0
+        },
+        {
+          "name": "None",
+          "slot": 1,
+          "mix": 0.3
+        }
+      ]
+    },
+    "cheek": {
+      "main": [
+        {
+          "name": "Pinch_01_M",
+          "slot": 1,
+          "loop": false,
+          "mix": 0.0
+        },
+        {
+          "name": "Pinch_02_M",
+          "slot": 1,
+          "loop": true,
+          "mix": 0.0
+        }
+      ],
+      "after": [
+        {
+          "name": "PinchEnd_01_M",
+          "slot": 1,
+          "loop": false,
+          "mix": 0.0
+        },
+        {
+          "name": "None",
+          "slot": 1,
+          "mix": 0.3
+        }
+      ]
+    },
+    "talkMix": {
+      "Talk_02_A": {
+        "slot": 2,
+        "in": 0.0,
+        "out": 0.0
+      },
+      "Talk_04_M": {
+        "slot": 1,
+        "in": 0.0,
+        "out": 0.0
+      },
+      "Talk_01_A": {
+        "slot": 2,
+        "in": 0.0,
+        "out": 0.0
+      },
+      "Talk_01_M": {
+        "slot": 1,
+        "in": 0.0,
+        "out": 0.0
+      },
+      "Talk_02_M": {
+        "slot": 1,
+        "in": 0.0,
+        "out": 0.0
+      },
+      "Talk_03_A": {
+        "slot": 2,
+        "in": 0.0,
+        "out": 0.0
+      },
+      "Talk_03_M": {
+        "slot": 1,
+        "in": 0.0,
+        "out": 0.0
+      },
+      "Talk_04_A": {
+        "slot": 2,
+        "in": 0.0,
+        "out": 0.0
+      },
+      "Talk_05_A": {
+        "slot": 2,
+        "in": 0.0,
+        "out": 0.0
+      },
+      "Talk_05_M": {
+        "slot": 1,
+        "in": 0.0,
+        "out": 0.0
+      }
+    }
+  }
+}

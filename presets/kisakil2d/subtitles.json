@@ -1,0 +1,53 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0139_memoriallobby_1_1.ogg",
+      "subtitle": "Heh, have you finally turned your eyes to me?"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0139_memoriallobby_1_2.ogg",
+      "subtitle": "Still, Sensei, won't you pause and think for a moment?",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0139_memoriallobby_2_1.ogg",
+      "subtitle": "I may appear weakened right now..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0139_memoriallobby_2_2.ogg",
+      "subtitle": "or I may simply be pretending to be.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0139_memoriallobby_3_1.ogg",
+      "subtitle": "Or perhaps I am just gauging your next move, Sensei."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0139_memoriallobby_3_2.ogg",
+      "subtitle": "Then again, I might simply trust you with all my heart.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0139_memoriallobby_4.ogg",
+      "subtitle": "Still, yes... this much I can promise you."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0139_memoriallobby_5_1.ogg",
+      "subtitle": "No matter what happens here..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0139_memoriallobby_5_2.ogg",
+      "subtitle": "I will never blame you. Not for all eternity.",
+      "append": true
+    }
+  ]
+}

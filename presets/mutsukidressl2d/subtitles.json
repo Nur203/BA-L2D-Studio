@@ -1,0 +1,58 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0246_memoriallobby_1.ogg",
+      "subtitle": "You know, despite how I act, I really do trust you, Sensei."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0246_memoriallobby_2_1.ogg",
+      "subtitle": "Huh, surprised? Because I'm always pulling pranks?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0246_memoriallobby_2_2.ogg",
+      "subtitle": "Heehee, even I don't do that for just anyone.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0246_memoriallobby_3_1.ogg",
+      "subtitle": "So yeah—what you do with that money is up to you."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0246_memoriallobby_3_2.ogg",
+      "subtitle": "I know you'll put it to good use, Sensei.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0246_memoriallobby_3_3.ogg",
+      "subtitle": "You could donate it somewhere, or use it for your work.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0246_memoriallobby_4_1.ogg",
+      "subtitle": "And if you'd rather not, you could just hold onto it..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0246_memoriallobby_4_2.ogg",
+      "subtitle": "and save it for our future together, maybe.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0246_memoriallobby_5.ogg",
+      "subtitle": "Huh? What do I mean by that?"
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0246_memoriallobby_6.ogg",
+      "subtitle": "Heeheehee. Who knows what I mean~?"
+    }
+  ]
+}

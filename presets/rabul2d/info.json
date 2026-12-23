@@ -1,0 +1,89 @@
+{
+  "default": {
+    "sid": "CH0166",
+    "resourceId": "CH0166",
+    "bgm": "Track_104.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro_2",
+        "start": 2,
+        "end": 6.833
+      },
+      {
+        "name": "FX_intro_3",
+        "start": 6.833,
+        "end": 10.5
+      },
+      {
+        "name": "FX_intro_4",
+        "start": 10.5,
+        "end": 14.5
+      },
+      {
+        "name": "FX_intro_5",
+        "start": 14.5,
+        "end": 16.333
+      }
+    ],
+    "bones": {
+      "look": "Touch_Eye",
+      "pat1": "Touch_Point",
+      "talk": "Shirt_01"
+    },
+    "lookClamp": {
+      "maxX": 160,
+      "maxY": 95,
+      "scaleX": 320,
+      "scaleY": 200
+    },
+    "pat1Physics": {
+      "maxX": 160,
+      "maxY": 120,
+      "scaleX": 320,
+      "scaleY": 200
+    },
+    "pat1Bounds": [
+      0.0768,
+      0.0922,
+      0.0475,
+      -0.0619,
+      0.4351
+    ],
+    "talkBounds": [
+      0.0833,
+      0.2074,
+      0.0154,
+      0.0131,
+      0.711
+    ]
+  }
+}

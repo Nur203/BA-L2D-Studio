@@ -1,0 +1,70 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0332_memoriallobby_1_1.ogg",
+      "subtitle": "Strange, isn't it?"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0332_memoriallobby_1_2.ogg",
+      "subtitle": "Just like at Millennium, I can look up at the night sky here too.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0332_memoriallobby_2_1.ogg",
+      "subtitle": "Yet the twinkling stars are different from the ones we know."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0332_memoriallobby_2_2.ogg",
+      "subtitle": "It's hard to put into words... an indescribable feeling.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0332_memoriallobby_3_1.ogg",
+      "subtitle": "Yes?"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0332_memoriallobby_3_2.ogg",
+      "subtitle": "Oh, thank you. I'll... take that as a compliment.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0332_memoriallobby_4_1.ogg",
+      "subtitle": "Even beneath the same night sky..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0332_memoriallobby_4_2.ogg",
+      "subtitle": "we don't always come to understand each other.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0332_memoriallobby_5_1.ogg",
+      "subtitle": "Still, since we're at least beneath the same night sky..."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0332_memoriallobby_5_2.ogg",
+      "subtitle": "it could be a starting point to understand each other, couldn't it?",
+      "append": true
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0332_memoriallobby_6_1.ogg",
+      "subtitle": "That's what I think, anyway."
+    },
+    {
+      "anim": "Talk_06",
+      "file": "ch0332_memoriallobby_6_2.ogg",
+      "subtitle": "What do you think, Sensei?",
+      "append": true
+    }
+  ]
+}

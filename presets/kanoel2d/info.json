@@ -1,0 +1,148 @@
+{
+  "default": {
+    "sid": "CH0306",
+    "resourceId": "CH0306",
+    "bgm": "Track_216.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "cameraBone": "All_Layer",
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro1",
+        "start": 0,
+        "end": 2
+      },
+      {
+        "name": "FX_intro2",
+        "start": 2,
+        "end": 4.167
+      },
+      {
+        "name": "FX_intro3",
+        "start": 6.5,
+        "end": 14.167
+      }
+    ],
+    "bones": {
+      "talk": "Spine_02",
+      "look": "Touch_Eye_Key",
+      "pat1": "Touch_Point"
+    },
+    "pat1Bounds": [
+      0.1143,
+      0.109,
+      -0.0107,
+      -0.1059,
+      -0.0418
+    ],
+    "slotOverrides": {
+      "FX_20": 0.25,
+      "FX_31": 0.25,
+      "FX_42": 0.25,
+      "FX_19": 0.25,
+      "FX_30": 0.25,
+      "FX_35": 0.25,
+      "FX_18": 0.25,
+      "FX_29": 0.25,
+      "FX_39": 0.25,
+      "FX_17": 0.25,
+      "FX_28": 0.25,
+      "FX_38": 0.25,
+      "FX_16": 0.25,
+      "FX_27": 0.25,
+      "FX_34": 0.25,
+      "FX_15": 0.25,
+      "FX_26": 0.25,
+      "FX_32": 0.25,
+      "FX_14": 0.25,
+      "FX_25": 0.25,
+      "FX_36": 0.25,
+      "FX_13": 0.25,
+      "FX_24": 0.25,
+      "FX_41": 0.25,
+      "FX_12": 0.25,
+      "FX_23": 0.25,
+      "FX_40": 0.25,
+      "FX_11": 0.25,
+      "FX_22": 0.25,
+      "FX_37": 0.25,
+      "FX_10": 0.25,
+      "FX_21": 0.25,
+      "FX_33": 0.25,
+      "FX_09": 0.25,
+      "FX_019": 0.25,
+      "FX_024": 0.25,
+      "FX_08": 0.25,
+      "FX_018": 0.25,
+      "FX_021": 0.25,
+      "FX_07": 0.25,
+      "FX_017": 0.25,
+      "FX_029": 0.25,
+      "FX_06": 0.25,
+      "FX_016": 0.25,
+      "FX_023": 0.25,
+      "FX_05": 0.25,
+      "FX_015": 0.25,
+      "FX_025": 0.25,
+      "FX_04": 0.25,
+      "FX_014": 0.25,
+      "FX_028": 0.25,
+      "FX_03": 0.25,
+      "FX_013": 0.25,
+      "FX_022": 0.25,
+      "FX_02": 0.25,
+      "FX_012": 0.25,
+      "FX_026": 0.25,
+      "FX_01": 0.25,
+      "FX_011": 0.25,
+      "FX_027": 0.25,
+      "FX_00": 0.25,
+      "FX_010": 0.25,
+      "FX_020": 0.25,
+      "mic_bloom": 0.25,
+      "mic_bloom3": 0.25,
+      "mic_bloom2": 0.25,
+      "mic_bloom4": 0.25,
+      "BG_door_light": 0.5,
+      "R_hairband_01_light": 0.5,
+      "T_llight": 0.5,
+      "T_llight2": 0.5,
+      "00_T_light": 0.5,
+      "01_T_light": 0.5
+    },
+    "talkBounds": [
+      0.1146,
+      0.3467,
+      0.0053,
+      -0.0369,
+      -0.0353
+    ]
+  }
+}

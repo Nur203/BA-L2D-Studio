@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onUnmounted } from "vue";
-import { devSetVfx } from "./nativeBridge.js";
+import { devSetVfx, devSetVfxQueued } from "./nativeBridge.js";
 import "./hybridPanel.css";
 
 const PHASES = [
@@ -44,7 +44,40 @@ const hexToRgb = (hex) => {
 };
 const colorHex = computed(() => rgbToHex(g.value.color));
 
+const applyOptimistic = (patch) => {
+  if (!props.vfx || typeof props.vfx !== "object") return;
+  const curGlitter = props.vfx.glitter || {};
+  const curEdit = props.vfx.edit || {};
+  const nextGlitter = { ...curGlitter };
+  const nextEdit = { ...curEdit };
+  if (typeof patch.opacity === "number") nextGlitter.opacity = patch.opacity;
+  if (typeof patch.brushRadius === "number") nextEdit.brushRadius = patch.brushRadius;
+  if (patch.cfg && typeof patch.cfg === "object" && Array.isArray(curGlitter.phases)) {
+    const phases = [...curGlitter.phases];
+    const pi = editPhase.value;
+    phases[pi] = { ...(phases[pi] || {}), ...patch.cfg };
+    nextGlitter.phases = phases;
+  }
+  emit("update:vfx", { ...props.vfx, glitter: nextGlitter, edit: nextEdit });
+};
+
 const send = async (patch, okMsg = "") => {
+  const isSliderPatch = !okMsg && (
+    typeof patch.opacity === "number" ||
+    typeof patch.brushRadius === "number" ||
+    (patch.cfg && typeof patch.cfg === "object")
+  );
+  if (isSliderPatch) {
+    applyOptimistic(patch);
+    devSetVfxQueued(
+      { target: "glitter", mode: "glitter", phase: editPhase.value, ...patch },
+      (res) => {
+        if (res?.ok) emit("update:vfx", res);
+        else if (res?.error) flash(res.error, true);
+      },
+    );
+    return;
+  }
   const res = await devSetVfx({ target: "glitter", mode: "glitter", phase: editPhase.value, ...patch });
   if (res?.ok) {
     emit("update:vfx", res);

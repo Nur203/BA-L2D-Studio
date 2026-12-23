@@ -1,0 +1,71 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "erika_memoriallobby_1_1.ogg",
+      "subtitle": "Welcome, Sensei."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "erika_memoriallobby_1_2.ogg",
+      "subtitle": "This is my very own secret base.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "erika_memoriallobby_2_1.ogg",
+      "subtitle": "It's where I come whenever I want some time alone."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "erika_memoriallobby_2_2.ogg",
+      "subtitle": "Though it might be a bit too big to call a secret base.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "erika_memoriallobby_3_1.ogg",
+      "subtitle": "I just... wanted to share it with you, Sensei."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "erika_memoriallobby_3_2.ogg",
+      "subtitle": "The view I always see, the air I feel here...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "erika_memoriallobby_4_1.ogg",
+      "subtitle": "Even if you ask why, I can't really put it into words."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "erika_memoriallobby_4_2.ogg",
+      "subtitle": "I guess... sharing a secret spot means something special.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "erika_memoriallobby_4_3.ogg",
+      "subtitle": "It means you're someone special to me, Sensei.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "erika_memoriallobby_5_1.ogg",
+      "subtitle": "Hehe."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "erika_memoriallobby_5_2.ogg",
+      "subtitle": "It's so quiet here, right?",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "erika_memoriallobby_5_3.ogg",
+      "subtitle": "Though my heart is being a little noisy right now.",
+      "append": true
+    }
+  ]
+}

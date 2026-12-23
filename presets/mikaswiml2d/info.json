@@ -1,0 +1,99 @@
+{
+  "default": {
+    "sid": "CH0294",
+    "resourceId": "CH0294",
+    "bgm": "Track_298.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro2",
+        "start": 2.667,
+        "end": 4.5
+      },
+      {
+        "name": "FX_intro3",
+        "start": 4.5,
+        "end": 6.167
+      },
+      {
+        "name": "FX_intro4",
+        "start": 6.167,
+        "end": 8.867
+      },
+      {
+        "name": "FX_intro5",
+        "start": 8.867,
+        "end": 16.667
+      }
+    ],
+    "bones": {
+      "look": "Touch_Eye",
+      "pat1": "Touch_Point",
+      "talk": "bone36"
+    },
+    "lookClamp": {
+      "maxX": 160,
+      "maxY": 95,
+      "scaleX": 320,
+      "scaleY": 200
+    },
+    "pat1Physics": {
+      "maxX": 160,
+      "maxY": 120,
+      "scaleX": 320,
+      "scaleY": 200
+    },
+    "pat1Bounds": [
+      0.1097,
+      0.1343,
+      0.0234,
+      -0.1405,
+      -0.0455
+    ],
+    "slotOverrides": {
+      "BG_fx03": 0.8,
+      "FX_light_02": 0.8,
+      "FX_light_03": 0.8,
+      "FX_light_01": 0.8,
+      "FX_light_04": 0.8,
+      "FX_shadow_02": 0.8,
+      "FX_shadow_01": 0.8
+    },
+    "cameraBone": "All_Layer",
+    "talkBounds": [
+      0.1552,
+      0.3907,
+      0.026,
+      0.2595,
+      -0.2358
+    ]
+  }
+}

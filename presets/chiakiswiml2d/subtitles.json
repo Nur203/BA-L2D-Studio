@@ -1,0 +1,89 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0348_memoriallobby_1_1.ogg",
+      "subtitle": "Score! Photo op!"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0348_memoriallobby_1_2.ogg",
+      "subtitle": "All curled up like that, Sensei—this framing is front-page worthy!",
+      "append": true
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0348_memoriallobby_1_3.ogg",
+      "subtitle": "If there's no scoop, Sensei, you just make one.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0348_memoriallobby_2_1.ogg",
+      "subtitle": "Tsk, tsk, tsk. How naive."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0348_memoriallobby_2_2.ogg",
+      "subtitle": "What I dropped was just the cap to this.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0348_memoriallobby_2_3.ogg",
+      "subtitle": "Literally got a juicy shot without spending a single cent!",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0348_memoriallobby_3_1.ogg",
+      "subtitle": "For being boring, Sensei, I sentence you to stay under this table!"
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0348_memoriallobby_3_2.ogg",
+      "subtitle": "Give me a juicier story, and I might... consider letting you out.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0348_memoriallobby_3_3.ogg",
+      "subtitle": "Huh? What's wrong? Why are you looking away...?",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0348_memoriallobby_4_1.ogg",
+      "subtitle": "We're still mid-interview! Look at me properly."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0348_memoriallobby_4_2.ogg",
+      "subtitle": "Why won't you look over here?",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0348_memoriallobby_4_3.ogg",
+      "subtitle": "Ah, w-wait—what is this!?",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0348_memoriallobby_5_1.ogg",
+      "subtitle": "...!"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0348_memoriallobby_5_2.ogg",
+      "subtitle": "H-hey, don't look!",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0348_memoriallobby_5_3.ogg",
+      "subtitle": "Don't come out either! Just stay still!",
+      "append": true
+    }
+  ]
+}

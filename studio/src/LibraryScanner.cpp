@@ -182,6 +182,12 @@ StudioConfig LoadConfig(const std::wstring& pathOverride, const std::wstring& ex
     if (j.contains("startFullscreen") && j["startFullscreen"].is_boolean()) {
       cfg.startFullscreen = j["startFullscreen"].get<bool>();
     }
+    if (j.contains("startupAction") && j["startupAction"].is_string()) {
+      const std::string sa = j["startupAction"].get<std::string>();
+      if (sa == "wallpaper" || sa == "shittim" || sa == "both") {
+        cfg.startupAction = sa;
+      }
+    }
     if (j.contains("gpuPreference") && j["gpuPreference"].is_string()) {
       const std::string pref = j["gpuPreference"].get<std::string>();
       cfg.gpuPreference = (pref == "dgpu") ? "dgpu" : "igpu";
@@ -229,8 +235,11 @@ StudioConfig LoadConfig(const std::wstring& pathOverride, const std::wstring& ex
     constexpr wchar_t kCliExe[] = L"AssetStudio.CLI";
 #endif
 
+    const fs::path configDir = studio::platform::GetUserConfigDir();
+
     if (cfg.baadDir.empty()) {
       const std::vector<fs::path> baadCandidates = {
+          configDir.empty() ? fs::path() : (configDir / L"tools" / L"BAAD"),
           exeDir / L"tools" / L"BAAD",
           home.empty() ? fs::path() : (home / L"Downloads" / L"BAAD"),
       };
@@ -244,6 +253,7 @@ StudioConfig LoadConfig(const std::wstring& pathOverride, const std::wstring& ex
     }
     if (cfg.assetStudioCliPath.empty()) {
       const std::vector<fs::path> cliCandidates = {
+          configDir.empty() ? fs::path() : (configDir / L"tools" / L"AssetStudioCLI" / kCliExe),
           exeDir / L"tools" / L"AssetStudioCLI" / kCliExe,
           home.empty() ? fs::path() : (home / L"Downloads" / L"BAAD" / L"AssetStudio" / kCliExe),
           home.empty() ? fs::path() : (home / L"Downloads" / L"AssetStudioCLI" / kCliExe),
@@ -282,6 +292,7 @@ bool SaveConfig(const StudioConfig& cfg, const std::wstring& pathOverride) {
       {"wallpaperFps", cfg.wallpaperFps},
       {"wallpaperMuted", cfg.wallpaperMuted},
       {"startFullscreen", cfg.startFullscreen},
+      {"startupAction", cfg.startupAction},
       {"gpuPreference", cfg.gpuPreference},
       {"uiTheme", cfg.uiTheme},
       {"playbackOtherFocused", cfg.playbackOtherFocused},
@@ -303,6 +314,14 @@ bool IsLaunchOnStartupEnabled() {
 
 bool SetLaunchOnStartup(bool enabled) {
   return studio::platform::SetLaunchOnStartup(enabled);
+}
+
+bool IsHighPriorityStartupEnabled() {
+  return studio::platform::IsHighPriorityStartupEnabled();
+}
+
+bool SetHighPriorityStartup(bool enabled, std::string* errorOut) {
+  return studio::platform::SetHighPriorityStartup(enabled, errorOut);
 }
 
 static bool HasValidCharacterInfo(const json& info) {

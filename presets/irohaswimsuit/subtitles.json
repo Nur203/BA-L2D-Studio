@@ -1,0 +1,47 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0346_memoriallobby_1_1.ogg",
+      "subtitle": "Fufu, you're making a funny face."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0346_memoriallobby_1_2.ogg",
+      "subtitle": "Don't be mad at me. It was just a joke.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0346_memoriallobby_2_1.ogg",
+      "subtitle": "The sand is so warm."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0346_memoriallobby_2_2.ogg",
+      "subtitle": "I can feel the leftover heat from the sun...",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0346_memoriallobby_3_1.ogg",
+      "subtitle": "Today was really fun."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0346_memoriallobby_3_2.ogg",
+      "subtitle": "What about you? ...Did you have fun too?",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0346_memoriallobby_4.ogg",
+      "subtitle": "\t\nShould we just...not go back?"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0346_memoriallobby_5.ogg",
+      "subtitle": "Should we run away together? \nThat sounds nice... Somewhere far, far away."
+    }
+  ]
+}

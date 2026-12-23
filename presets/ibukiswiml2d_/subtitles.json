@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0347_memoriallobby_1_1.ogg",
+      "subtitle": "Sensei, over here, over here!"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0347_memoriallobby_1_2.ogg",
+      "subtitle": "It's super cool right here!",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0347_memoriallobby_2_1.ogg",
+      "subtitle": "No matter how strong the sun is shining..."
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0347_memoriallobby_2_2.ogg",
+      "subtitle": "Look, right here it isn't hot at all!",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0347_memoriallobby_3_1.ogg",
+      "subtitle": "So, if we stay here..."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0347_memoriallobby_3_2.ogg",
+      "subtitle": "You don't have to move the parasol anymore, Sensei!",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0347_memoriallobby_4_1.ogg",
+      "subtitle": "Mmm... Yeah. Actually, Ibuki was watching..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0347_memoriallobby_4_2.ogg",
+      "subtitle": "Watching you huff and puff carrying the parasol around, Sensei.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0347_memoriallobby_5_1.ogg",
+      "subtitle": "But we'll be fine right here!"
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0347_memoriallobby_5_2.ogg",
+      "subtitle": "Let's take it easy and rest together with Ibuki, okay?",
+      "append": true
+    }
+  ]
+}

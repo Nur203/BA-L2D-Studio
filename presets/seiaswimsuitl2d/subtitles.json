@@ -1,0 +1,65 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0295_memoriallobby_1_1.ogg",
+      "subtitle": "What a nice breeze. Just as I thought, it feels somehow refreshing."
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0295_memoriallobby_1_2.ogg",
+      "subtitle": "With nothing to disturb us, this world belongs to us alone.",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0295_memoriallobby_2_1.ogg",
+      "subtitle": "Is the view from the passenger seat beautiful?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0295_memoriallobby_2_2.ogg",
+      "subtitle": "That expression... are you surprised by the scenery? Or was my invitation unexpected?",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0295_memoriallobby_3_1.ogg",
+      "subtitle": "Either way, just getting to see that look on your face is enough to satisfy me. \nIt made inviting you like this well worth it."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0295_memoriallobby_3_2.ogg",
+      "subtitle": "I'd be at a loss if you asked me for some grand reason. Just following my whim—that's all there is to it.",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0295_memoriallobby_4_1.ogg",
+      "subtitle": "What do you call something like this, I wonder? ...Hmm..."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0295_memoriallobby_4_2.ogg",
+      "subtitle": "Running away together?",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0295_memoriallobby_5_1.ogg",
+      "subtitle": "Heh... Just kidding."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0295_memoriallobby_5_2.ogg",
+      "subtitle": "Still... for a little while longer... well...",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0295_memoriallobby_5_3.ogg",
+      "subtitle": "Until I take you back, why don't you humor me in this little pastime?",
+      "append": true
+    }
+  ]
+}

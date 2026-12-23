@@ -1,0 +1,59 @@
+{
+  "default": [
+    {
+      "anim": "Talk_01",
+      "file": "ch0293_memoriallobby_1_1.ogg",
+      "subtitle": "What brings you to a place like this?"
+    },
+    {
+      "anim": "Talk_01",
+      "file": "ch0293_memoriallobby_1_2.ogg",
+      "subtitle": "Looking so exhausted, too...",
+      "append": true
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0293_memoriallobby_2_1.ogg",
+      "subtitle": "Hmm? Could you be a bit more specific?"
+    },
+    {
+      "anim": "Talk_02",
+      "file": "ch0293_memoriallobby_2_2.ogg",
+      "subtitle": "One wrong step at sea can lead to a serious accident.",
+      "append": true
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0293_memoriallobby_3_1.ogg",
+      "subtitle": "That's not very clear."
+    },
+    {
+      "anim": "Talk_03",
+      "file": "ch0293_memoriallobby_3_2.ogg",
+      "subtitle": "The right response depends on the situation, so...",
+      "append": true
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0293_memoriallobby_4_1.ogg",
+      "subtitle": "I see. I'm relieved it wasn't anything dangerous."
+    },
+    {
+      "anim": "Talk_04",
+      "file": "ch0293_memoriallobby_4_2.ogg",
+      "subtitle": "Finding your balance is the first hurdle in surfing. Everyone goes through it at first.",
+      "append": true
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0293_memoriallobby_5_1.ogg",
+      "subtitle": "Still, resting like that will make you catch a chill."
+    },
+    {
+      "anim": "Talk_05",
+      "file": "ch0293_memoriallobby_5_2.ogg",
+      "subtitle": "Right this way—I've prepared a warm drink for you.",
+      "append": true
+    }
+  ]
+}

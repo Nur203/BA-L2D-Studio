@@ -1,0 +1,113 @@
+{
+  "default": {
+    "sid": "CH0268",
+    "resourceId": "CH0268",
+    "bgm": "Track_222.ogg",
+    "postProcessFiles": [
+      "./effects/ChromaticAberration.json",
+      "./effects/ColorAdjustments.json",
+      "./effects/DepthOfField.json",
+      "./effects/LiftGammaGain.json",
+      "./effects/PaniniProjection.json"
+    ],
+    "panBone": "BG",
+    "maskCameraTrack": {
+      "beforeZoom": {
+        "pan": true,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "duringZoom": {
+        "pan": false,
+        "zoom": true,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      },
+      "afterZoom": {
+        "pan": false,
+        "zoom": false,
+        "absoluteZoom": false,
+        "zoomMultiplier": 1
+      }
+    },
+    "scale": 1,
+    "introCuts": [
+      {
+        "name": "FX_intro1",
+        "start": 0,
+        "end": 2.167
+      },
+      {
+        "name": "FX_intro2",
+        "start": 2.167,
+        "end": 3.833
+      },
+      {
+        "name": "FX_intro1",
+        "start": 3.833,
+        "end": 5.833
+      },
+      {
+        "name": "FX_intro2_1",
+        "start": 5.833,
+        "end": 8.667
+      },
+      {
+        "name": "FX_intro1",
+        "start": 8.667,
+        "end": 17
+      }
+    ],
+    "bones": {
+      "talk": "Body_1",
+      "look": "Touch_Eye",
+      "pat1": "Touch_Point"
+    },
+    "lookClamp": {
+      "maxX": 160,
+      "maxY": 95,
+      "scaleX": 320,
+      "scaleY": 200
+    },
+    "pat1Physics": {
+      "maxX": 160,
+      "maxY": 120,
+      "scaleX": 320,
+      "scaleY": 200
+    },
+    "pat1Bounds": [
+      0.0921,
+      0.1128,
+      0.0147,
+      -0.1024,
+      0.7109
+    ],
+    "talkBounds": [
+      0.1094,
+      0.2754,
+      -0.0114,
+      0.2952,
+      0.9006
+    ],
+    "slotOverrides": {
+      "FX_ground": 0.25,
+      "FX_ground4": 0.25,
+      "FX_ground2": 0.25,
+      "FX_ground5": 0.25,
+      "FX_ground3": 0.25,
+      "FX_ground6": 0.25,
+      "FX_spark": 0.25,
+      "FX_spark2": 0.25,
+      "FX_sunlight": 0.25,
+      "FX_sunlight2": 0.25,
+      "FX_lens_flare": 0.25,
+      "FX_lens_flare4": 0.25,
+      "FX_lens_flare2": 0.25,
+      "FX_lens_flare3": 0.25,
+      "FX_lens_flare5": 0.25,
+      "00_FX_ground": 0.25,
+      "00_FX_sunlight": 0.25
+    }
+  }
+}

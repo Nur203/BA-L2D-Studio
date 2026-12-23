@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(BA-L2D-Studio LANGUAGES CXX)
+project(Shittim-Chest-Studio LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -34,7 +34,7 @@ if(WIN32)
     file(ARCHIVE_EXTRACT INPUT "${WEBVIEW2_NUPKG}" DESTINATION "${WEBVIEW2_DIR}")
   endif()
 
-  add_executable(BA-L2D-Studio WIN32
+  add_executable(Shittim-Chest-Studio WIN32
     src/main.cpp
     src/StudioApp.cpp
     src/LibraryScanner.cpp
@@ -46,17 +46,17 @@ if(WIN32)
     src/platform/StudioPlatform.cpp
     resources/app.rc
   )
-  target_include_directories(BA-L2D-Studio PRIVATE
+  target_include_directories(Shittim-Chest-Studio PRIVATE
     src
     "${WEBVIEW2_DIR}/build/native/include"
   )
-  target_compile_definitions(BA-L2D-Studio PRIVATE
+  target_compile_definitions(Shittim-Chest-Studio PRIVATE
     UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN
   )
   if(MSVC)
-    target_compile_options(BA-L2D-Studio PRIVATE /utf-8 /W4)
+    target_compile_options(Shittim-Chest-Studio PRIVATE /utf-8 /W4)
   endif()
-  target_link_libraries(BA-L2D-Studio PRIVATE
+  target_link_libraries(Shittim-Chest-Studio PRIVATE
     nlohmann_json::nlohmann_json
     "${WEBVIEW2_DIR}/build/native/x64/WebView2LoaderStatic.lib"
     shlwapi
@@ -79,7 +79,7 @@ else()
   endif()
 
   if(GTK4_FOUND AND WEBKIT_FOUND)
-    add_executable(BA-L2D-Studio
+    add_executable(Shittim-Chest-Studio
       src/main_linux.cpp
       src/linux/LinuxStudioApp.cpp
       src/linux/LinuxWallpaperHost.cpp
@@ -89,28 +89,28 @@ else()
       src/ProjectProperties.cpp
       src/platform/StudioPlatform.cpp
     )
-    target_include_directories(BA-L2D-Studio PRIVATE
+    target_include_directories(Shittim-Chest-Studio PRIVATE
       src
       ${GTK4_INCLUDE_DIRS}
       ${WEBKIT_INCLUDE_DIRS}
     )
-    target_compile_options(BA-L2D-Studio PRIVATE
+    target_compile_options(Shittim-Chest-Studio PRIVATE
       -Wall -Wextra
       ${GTK4_CFLAGS_OTHER}
       ${WEBKIT_CFLAGS_OTHER}
     )
-    target_link_directories(BA-L2D-Studio PRIVATE
+    target_link_directories(Shittim-Chest-Studio PRIVATE
       ${GTK4_LIBRARY_DIRS}
       ${WEBKIT_LIBRARY_DIRS}
     )
-    target_link_libraries(BA-L2D-Studio PRIVATE
+    target_link_libraries(Shittim-Chest-Studio PRIVATE
       nlohmann_json::nlohmann_json
       ${GTK4_LIBRARIES}
       ${WEBKIT_LIBRARIES}
       pthread
     )
   else()
-    message(STATUS "GTK4 or WebKitGTK 6.0 not found; skipping BA-L2D-Studio Linux GUI target.")
+    message(STATUS "GTK4 or WebKitGTK 6.0 not found; skipping Shittim-Chest-Studio Linux GUI target.")
   endif()
 endif()
 

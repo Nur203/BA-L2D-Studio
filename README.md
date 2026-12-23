@@ -1,21 +1,94 @@
-# BA-L2D Studio
+<div align="center">
 
-Cross-platform (**Windows 11 & Linux**) native Memorial Lobby Live2D / Spine 4.2 wallpaper player and studio manager.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/shittim-logo-plana.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/shittim-logo-arona.svg">
+  <img src="docs/shittim-logo-arona.svg" alt="Shittim Chest Studio" width="84" height="84">
+</picture>
 
-## Architecture
+# Shittim Chest Studio
 
-- **`player/`** — Native C++20 Spine 4.2 wallpaper player built on **SDL3 GPU**:
-  - **Windows**: `direct3d12` (23 DXIL shaders) for desktop wallpaper mode + `vulkan` (23 SPIR-V shaders) support.
-  - **Linux**: `vulkan` (23 SPIR-V shaders) via `ba_l2d_linux`.
-  - Features: 4× MSAA HDR 16F scene rendering, URP-parity post-processing (Panini, Chromatic Aberration, Depth of Field, Color Adjustments, Lift/Gamma/Gain), Bokeh & Glitter VFX layers, BA Click FX, Spine 4.2 TouchPhysics (headpat, eye-tracking, talk lock), Ogg Opus voice/BGM audio with lip-sync & subtitles, Eco Mode, and embedded Hybrid DevTools viewport mode (live IPC, slot isolation, 1:1 capture).
-- **`studio/`** — **Shittim Chest Studio** library manager (Arona & Plana themes), character importer, Wallpaper Engine exporter, settings UI, live wallpaper host controller, and **Hybrid DevTools** (`studio/engine/` Vue + Vite UI paired with the native SDL3 GPU viewport for 1:1 Capture Preview JPG/GIF, 60 FPS timeline scrubbing, slot Isolate mode, and live config editing):
-  - **Windows**: C++20 Win32 + WebView2 + Named Pipe IPC + portable build packager (`studio/scripts/package-portable.ps1`).
-  - **Linux**: C++20 GTK4 + WebKitGTK 6.0 + Unix Domain Socket IPC + native `GtkFileDialog`.
-- **`web-fx/`** — Spine 4.2 + Vue + Vite + PixiJS web template used for Wallpaper Engine export.
+**Native Blue Archive Memorial Lobby live wallpaper player and studio for Windows 11.**
+
+[What it does](#what-it-does) · [Getting started](#getting-started) · [Build from source](#build-from-source) · [Architecture](#architecture)
+
+</div>
+
+Shittim Chest Studio runs interactive Spine 4.2 Blue Archive Memorial Lobbies natively on your desktop without needing a browser engine running in the background. It pairs a hardware-accelerated SDL3 GPU wallpaper player with an interactive **Arona & Plana** classroom manager for browsing, customizing, importing, and previewing your lobbies.
+
+> [!NOTE]
+> **`v0.1.0` targets Windows 11 (x64).** Native Linux support is planned for **`v0.2.0`**.
+
+<!-- Hero screenshot: uncomment after adding docs/screenshots/hero.png
+![Shittim Chest Studio](docs/screenshots/hero.png)
+-->
 
 ---
 
-## Quick Start — Windows 11 (x64)
+## What it does
+
+### Shittim Chest classroom with Arona & Plana
+
+Switch between **Arona (Daytime)** and **Plana (Nighttime)** live Spine 4.2 classroom themes. Both react to headpats and talks with Ogg Opus voice lines, lip-sync, hologram transitions, selectable BGM tracks, and optional subtitles. Press **`H`** (or click the eye icon) for **Clean Classroom Mode**, which smoothly slides the UI away so only the classroom stays on screen.
+
+<!-- Screenshot: uncomment after adding docs/screenshots/classroom.png
+![Arona and Plana classroom](docs/screenshots/classroom.png)
+-->
+
+### Native desktop wallpapers
+
+Wallpapers render directly through **Direct3D 12** or **Vulkan** via SDL3 GPU with 4× MSAA HDR 16F, URP-parity post-processing (Panini, Chromatic Aberration, Depth of Field, Color Adjustments, Lift/Gamma/Gain), Bokeh & Glitter VFX, Blue Archive Click FX, and Spine 4.2 TouchPhysics (headpat, eye-tracking, talk lock). Parallel PNG atlas pre-decoding keeps character loading snappy, and **Eco Mode** lets you dial back post-processing on integrated GPUs.
+
+<!-- Screenshot: uncomment after adding docs/screenshots/wallpaper.png
+![Native desktop wallpaper](docs/screenshots/wallpaper.png)
+-->
+
+### Stays out of your way
+
+Opening Shittim Chest in fullscreen (`F11`) automatically pauses the desktop wallpaper and resumes it the moment you hide back to the system tray (without overriding manual pauses). Built-in playback policies can pause, mute, or stop the wallpaper when other apps go fullscreen, maximize, play audio, when the display sleeps, or on laptop battery.
+
+You can launch automatically at Windows logon (`--startup`) with three startup modes (*restore last wallpaper silently in tray*, *open Shittim Chest*, or *both*), plus an optional **High Priority** Task Scheduler mode to bypass Windows' default startup delay.
+
+### One-click import & 66 Curated Presets
+
+Import Memorial Lobbies directly inside Studio without manual config hunting:
+- **One-click Download tools** automatically fetches the latest official `BAAD`, `BAAX`, and `AssetStudio.CLI` releases.
+- **66 Curated Presets** come bundled with pre-tuned `info.json`, post-processing, Bokeh/Glitter masks, subtitles, and `preview.gif` thumbnails (no proprietary Spine `.skel`/`.atlas`/texture or voice files are bundled—assets are extracted locally via `BAAD` + `AssetStudio.CLI`).
+- **Download all presets** lets you batch-import the entire curated library with a live progress bar, automatic skip for already-installed characters, and a **Stop** control.
+- **In-app Updates & Preset Sync** (Settings → General → **Updates**): incrementally sync newly added curated presets via SHA-256 manifest, and check/install new app releases directly from GitHub with mandatory SHA-256 verification.
+- Offline `.bundle` and raw Spine folder imports are also supported, along with Wallpaper Engine export (`web-fx/`) and batch engine updates via **Settings → General → Update all**.
+
+### Hybrid DevTools
+
+Preview and tune characters inside an embedded native SDL3 GPU viewport paired with a live Vue/Vite DevTools interface: 1:1 Capture Preview (JPG/GIF), 60 FPS timeline scrubbing, Bokeh & Glitter mask painting, hitbox and framing adjustments, slot isolation, and live JSON config editing.
+
+<!-- Screenshot: uncomment after adding docs/screenshots/devtools.png
+![Hybrid DevTools](docs/screenshots/devtools.png)
+-->
+
+---
+
+## Getting started
+
+### Windows 11 (x64 portable)
+
+1. Download **`Shittim-Chest-Studio-portable.zip`** from the **Releases** page and extract it anywhere.
+2. Run **`Shittim-Chest-Studio.exe`**.
+3. Open **Settings → General → Library Folders** and choose your Memorial Lobby folder (compatible with Wallpaper Engine's `myprojects` layout).
+4. Click **Import Character** → **Download tools**, then pick a character from **Curated preset** or click **Download all presets** to populate your library.
+
+### Useful shortcuts
+
+- **`F11`** — Toggle fullscreen (automatically pauses desktop wallpaper while visible)
+- **`H`** — Toggle Clean Classroom Mode (hide/show UI)
+- **`Alt + D`** — Open Shittim Chest DevTools
+- **`Esc`** — Exit Clean Classroom Mode or return to Lobbies
+
+---
+
+## Build from source
+
+### Windows 11 (x64)
 
 Requirements: Visual Studio 2022 (MSVC C++20), CMake 3.28+, Node.js 18+.
 
@@ -39,14 +112,7 @@ cmake --build --preset release
 .\build\Release\studio_tests.exe
 ```
 
-Launch Studio:
-```powershell
-.\build\Release\BA-L2D-Studio.exe
-```
-
-### Portable Build (Windows)
-
-To assemble a standalone portable folder and ZIP archive (`studio\release\BA-L2D-Studio-portable.zip`) bundling Studio, the native SDL3 GPU player, shaders, and web engine assets:
+To assemble a standalone portable folder, ZIP, and SHA-256 checksum (`studio\release\Shittim-Chest-Studio-portable.zip` + `.sha256`):
 
 ```powershell
 cd studio
@@ -57,55 +123,16 @@ cd studio
 
 ---
 
-## Quick Start — Linux (Ubuntu / Debian)
+## Architecture
 
-> **Note:** Native Linux hardware with Vulkan drivers (Intel, AMD, or NVIDIA) is recommended for full FPS testing.
-
-1. Clone the repository and run the automated setup & build script:
-
-```bash
-git clone https://github.com/Nur203/BA-L2D-Studio.git
-cd BA-L2D-Studio
-bash scripts/setup_and_build_linux.sh
-```
-
-The script automatically:
-- Installs build dependencies (`cmake`, `ninja-build`, `libgtk-4-dev`, `libwebkitgtk-6.0-dev`, `libvulkan-dev`, GStreamer audio plugins, `nodejs`, `npm`).
-- Builds the Studio web engine (`studio/engine/dist`, `dist-studio`, and `dist-hybrid`).
-- Downloads Linux DXC (`v1.8.2407`) to compile the 23 SPIR-V shaders.
-- Compiles `ba_l2d_linux`, `BA-L2D-Studio`, and runs `studio_tests` + a Vulkan GPU smoke test.
-
-2. Launch **Shittim Chest Studio**:
-
-```bash
-./studio/build-linux/BA-L2D-Studio
-```
-
-3. Or run the native Vulkan player directly on one of the included test wallpapers:
-
-```bash
-./player/build-linux/ba_l2d_linux --show-fps --char ./test-wallpapers/akaneunil2d
-# or
-./player/build-linux/ba_l2d_linux --show-fps --char ./test-wallpapers/maritrackl2d
-```
-
-Useful CLI flags for `ba_l2d_linux`:
-- `--show-fps` — Show live FPS / frame-time HUD
-- `--gpu dgpu` — Prefer discrete GPU (high performance)
-- `--eco` — Enable Eco Mode (disables HDR 16F / 4× MSAA / CA / DOF)
-- `--fps <N>` — Cap FPS (`0` = uncapped)
-- `--smoke-test` — Run headless/windowed 30-frame Vulkan verification
+- **`player/`** — Native C++20 SDL3 GPU wallpaper player (`ba_l2d_windows`).
+- **`studio/`** — Shittim Chest Studio desktop app (Win32 + WebView2).
+- **`studio/engine/`** — Vue + Vite frontend bundles (`dist`, `dist-studio`, `dist-hybrid`) for the web engine and Hybrid DevTools.
+- **`presets/`** — 66 curated character preset configs, VFX masks, subtitles, and `preview.gif` thumbnails (`index.json`).
+- **`web-fx/`** — Spine 4.2 + Vue + Vite + PixiJS web template used for Wallpaper Engine export.
 
 ---
 
-## Setting Up Characters
+## Development note
 
-Two ready-to-test sample wallpapers are included in **`test-wallpapers/`** (`akaneunil2d` and `maritrackl2d`).
-
-In **Shittim Chest Studio → Settings → Projects folder**, select `./test-wallpapers` (or your own directory containing Blue Archive Memorial Lobby character folders compatible with Wallpaper Engine's `myprojects` layout).
-
----
-
-## CI
-
-GitHub Actions (`.github/workflows/linux-build.yml`) automatically verifies the Linux build (`ba_l2d_linux`, `BA-L2D-Studio`, and `studio_tests`) on every push.
+Parts of this project were built with AI-assisted coding and debugging, with all features, builds, and behavior tested and curated manually on real hardware.

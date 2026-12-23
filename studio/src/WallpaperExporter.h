@@ -56,6 +56,7 @@ struct ExtractBundleOptions {
   std::string title;
   std::filesystem::path engineProdDir;
   std::filesystem::path templateDir;
+  std::filesystem::path presetDir;
   std::function<void(const std::string&)> onLog;
 };
 
@@ -68,3 +69,62 @@ ImportResult importNewCharacter(const std::filesystem::path& rawSourceDir,
                                 const std::function<void(const std::string&)>& onLog = {});
 
 ImportResult extractBundleAndImport(const ExtractBundleOptions& opts);
+
+struct DownloadToolsResult {
+  bool ok = false;
+  std::filesystem::path baadDir;
+  std::filesystem::path assetStudioCliPath;
+  std::string error;
+};
+
+DownloadToolsResult downloadImportTools(const std::filesystem::path& toolsRoot,
+                                        const std::function<void(const std::string&)>& onLog = {});
+
+inline constexpr const char* kStudioAppVersion = "0.1.0";
+inline constexpr const char* kStudioGitHubRepo = "Nur203/Shittim-Chest-Studio";
+inline constexpr const char* kStudioPresetsBranch = "main";
+
+struct SyncPresetsResult {
+  bool ok = false;
+  int totalPresets = 0;
+  int newPresets = 0;
+  int updatedFiles = 0;
+  std::string error;
+};
+
+SyncPresetsResult syncPresetsFromGitHub(const std::filesystem::path& presetsDir,
+                                        const std::function<void(const std::string&)>& onLog = {});
+
+struct CheckAppUpdateResult {
+  bool ok = false;
+  bool updateAvailable = false;
+  std::string currentVersion;
+  std::string latestVersion;
+  std::string assetName;
+  std::string assetUrl;
+  std::string sha256Url;
+  int64_t assetSize = 0;
+  std::string htmlUrl;
+  std::string notes;
+  std::string error;
+};
+
+CheckAppUpdateResult checkAppUpdateFromGitHub();
+
+struct StageAppUpdateResult {
+  bool ok = false;
+  std::filesystem::path updaterScriptPath;
+  std::filesystem::path stagingDir;
+  std::string error;
+};
+
+StageAppUpdateResult downloadAndStageAppUpdate(const std::string& assetUrl,
+                                               const std::string& assetName,
+                                               const std::filesystem::path& appDir,
+                                               const std::function<void(const std::string&)>& onLog = {},
+                                               const std::string& sha256Url = {});
+
+bool launchStagedAppUpdate(const std::filesystem::path& updaterScriptPath,
+                           const std::filesystem::path& stagingDir,
+                           const std::filesystem::path& appDir,
+                           uint32_t currentPid);
