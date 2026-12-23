@@ -133,6 +133,15 @@ cd studio
 
 ---
 
+## Credits & Disclaimer
+
+- **Original Memorial Lobby Foundation**: [Sonogami-Rinne/InteractiveBlueArchiveMemorialLobby](https://github.com/Sonogami-Rinne/InteractiveBlueArchiveMemorialLobby)
+- **Blue Archive Click FX (`ba-click-fx`)**: [CialloKing/ba-click-fx](https://github.com/CialloKing/ba-click-fx) — native C++ port in `player/src/third_party/bafx/` (licensed under **GNU GPL v2**, see `player/src/third_party/bafx/LICENSE`) and Canvas2D integration in `web-fx/`.
+- **Third-Party Extraction Tools**: Optional one-click setup downloads official upstream releases of `BAAD`, `BAAX`, and `AssetStudio.CLI` directly from their respective repositories.
+- **Asset Disclaimer**: All *Blue Archive* characters, artwork, audio, and Spine data belong to **Nexon Games** and **Yostar**. This is a non-commercial fan project; curated presets do not redistribute proprietary Spine `.skel`/`.atlas`/texture or character voice files.
+
+---
+
 ## Development note
 
 Parts of this project were built with AI-assisted coding and debugging, with all features, builds, and behavior tested and curated manually on real hardware.
