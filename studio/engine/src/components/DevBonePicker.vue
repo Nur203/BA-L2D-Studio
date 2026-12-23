@@ -13,16 +13,25 @@ const props = defineProps({
   playRule: { type: Object, default: () => ({}) },
   subtitles: { type: Array, default: () => [] },
   devControls: { type: Object, default: null },
+  hybridMode: { type: Boolean, default: false },
+  topOffset: { type: Number, default: 0 },
+  externalSelectedBone: { type: String, default: "" },
 });
 
-const emit = defineEmits(["update:slot-overrides", "update:viewport-insets", "update:active-fx-debug"]);
+const emit = defineEmits([
+  "update:slot-overrides",
+  "update:viewport-insets",
+  "update:active-fx-debug",
+  "update:active-tab",
+  "request-close",
+]);
 
 const ROLES = ["none", "camera", "pan", "eyeTrack", "talk", "headpat", "headpat2", "cheek"];
 const HEURISTIC_RE = /eye|head|touch|pat|look|hair|phys/i;
 
 const overlayRef = ref(null);
 const listRef = ref(null);
-const isOpen = ref(false);
+const isOpen = ref(Boolean(props.hybridMode));
 const pickMode = ref(false);
 const activeTab = ref("bones");
 const searchQuery = ref("");
@@ -158,6 +167,7 @@ const savePpJsonFiles = async () => {
 watch(() => props.devControls, syncPpStateFromHost, { immediate: true });
 watch(activeTab, (tab) => {
   if (tab === "postprocess") syncPpStateFromHost();
+  if (tab === "preview") setPureModeState(true);
 });
 const slotVertsScratch = [];
 const copyStatus = ref("");
@@ -185,7 +195,7 @@ let statusTimer = null;
 
 const SINGLETON_ROLES = new Set(["camera", "pan", "eyeTrack", "talk", "headpat", "headpat2", "cheek"]);
 
-const setBoneRole = (boneName, role) => {
+const setBoneRole = (boneName, role, syncNative = true) => {
   if (!boneName) return;
   if (SINGLETON_ROLES.has(role)) {
     for (const k of Object.keys(roleMap)) {
@@ -193,6 +203,9 @@ const setBoneRole = (boneName, role) => {
     }
   }
   roleMap[boneName] = role;
+  if (syncNative) {
+    props.devControls?.devSetBoneRole?.(boneName, role);
+  }
 };
 
 const seedExistingRole = (key, entry, targetMap, nextControlMap) => {
@@ -236,7 +249,7 @@ const autoMapRoles = (overwrite = false) => {
     if (!target) return null;
     const existingKey = Object.keys(roleMap).find((k) => roleMap[k] === role) || null;
     if (!overwrite && existingKey) return existingKey;
-    setBoneRole(target, role);
+    setBoneRole(target, role, false);
     return target;
   };
 
@@ -261,6 +274,9 @@ const autoMapRoles = (overwrite = false) => {
     for (const k of Object.keys(roleMap)) {
       if (roleMap[k] === "cheek") roleMap[k] = "none";
     }
+  }
+  if (overwrite) {
+    props.devControls?.devAutoMapBones?.(true);
   }
 };
 
@@ -501,7 +517,7 @@ const scanBones = () => {
     roleMap[name] = "none";
   }
   for (const [boneName, mappedRole] of Object.entries(existingMap)) {
-    if (boneName in roleMap) setBoneRole(boneName, mappedRole);
+    if (boneName in roleMap) setBoneRole(boneName, mappedRole, false);
   }
   boneParentMap.value = pMap;
   boneChildrenMap.value = cMap;
@@ -1056,7 +1072,7 @@ const syncTrackState = () => {
 
 const stopAnimPoll = () => {
   if (animPollTimer !== null) {
-    clearInterval(animPollTimer);
+    cancelAnimationFrame(animPollTimer);
     animPollTimer = null;
   }
 };
@@ -1064,11 +1080,15 @@ const stopAnimPoll = () => {
 const startAnimPoll = () => {
   stopAnimPoll();
   if (!IS_DEV || !isOpen.value || (!timelineOpen.value && activeTab.value !== "anims")) return;
-  syncTrackState();
-  animPollTimer = setInterval(syncTrackState, 50);
+  const tick = () => {
+    if (!document.hidden) syncTrackState();
+    animPollTimer = requestAnimationFrame(tick);
+  };
+  animPollTimer = requestAnimationFrame(tick);
 };
 
 const playAnimRow = (name) => {
+  setPureModeState(true);
   props.devControls?.devPlayAnim?.(activeTrack.value, name, animLoop.value);
   syncTrackState();
 };
@@ -1137,13 +1157,20 @@ const clearTrackOne = () => {
 };
 
 const resetIdleAnim = () => {
+  setPureModeState(false);
   props.devControls?.devResetIdle?.();
   syncTrackState();
 };
 
+const setPureModeState = (enabled) => {
+  const next = Boolean(enabled);
+  if (pureMode.value === next) return;
+  pureMode.value = next;
+  props.devControls?.devSetPureMode?.(next);
+};
+
 const togglePureMode = () => {
-  pureMode.value = !pureMode.value;
-  props.devControls?.devSetPureMode?.(pureMode.value);
+  setPureModeState(!pureMode.value);
 };
 
 watch(
@@ -1310,11 +1337,17 @@ const totalAMPairs = computed(() =>
 
 const startIdleFadeRows = computed(() => {
   const rows = [];
-  const startEntry = editablePlayRule.value?.start?.find((e) => e && (e.slot ?? 0) === 0);
+  const rule = editablePlayRule.value;
+  const homeMain = Array.isArray(rule?.home?.main) ? rule.home.main : null;
+  const startEntry =
+    rule?.start?.find((e) => e && (e.slot ?? 0) === 0) ||
+    homeMain?.find((e) => e && (e.slot ?? 0) === 0 && (e.loop === false || /^start/i.test(e.name || "")));
   if (startEntry) {
     rows.push({ id: "start-fadeOut", label: "start fadeOut", effectKey: "fadeOut", entry: startEntry });
   }
-  const idleEntry = editablePlayRule.value?.idle?.find((e) => e && (e.slot ?? 0) === 0);
+  const idleEntry =
+    rule?.idle?.find((e) => e && (e.slot ?? 0) === 0) ||
+    homeMain?.find((e) => e && e !== startEntry && (e.slot ?? 0) === 0 && (e.loop !== false || /^idle/i.test(e.name || "")));
   if (idleEntry) {
     rows.push({ id: "idle-fadeIn", label: "idle fadeIn", effectKey: "fadeIn", entry: idleEntry });
   }
@@ -1451,6 +1484,10 @@ watch(activeTab, () => {
 });
 
 const closePanel = () => {
+  if (props.hybridMode) {
+    emit("request-close");
+    return;
+  }
   isOpen.value = false;
   pickMode.value = false;
   hoveredSlotName.value = "";
@@ -1466,6 +1503,10 @@ const onKeyDown = (e) => {
   }
   if (e.altKey && (e.key === "b" || e.key === "B")) {
     e.preventDefault();
+    if (props.hybridMode) {
+      emit("request-close");
+      return;
+    }
     isOpen.value = !isOpen.value;
     if (!isOpen.value) {
       pickMode.value = false;
@@ -1510,7 +1551,15 @@ const isEditingTime = ref(false);
 const manualTimeInput = ref("0.000");
 let drawerResizeDrag = null;
 
-watch([isOpen, activeTab, activeTrack, timelineOpen], startAnimPoll);
+watch(
+  [isOpen, drawerExpanded, activeTab],
+  () => {
+    emit("update:active-tab", isOpen.value && drawerExpanded.value ? activeTab.value : null);
+  },
+  { immediate: true },
+);
+
+watch([isOpen, activeTab, activeTrack, timelineOpen], startAnimPoll, { immediate: true });
 
 const activeFxDebug = computed(() =>
   !IS_DEV || !isOpen.value || !drawerExpanded.value
@@ -1549,8 +1598,12 @@ const TAB_TITLES = {
   bokeh: "Bokeh",
   glitter: "Glitter",
   postprocess: "Post-Processing",
+  preview: "Capture Preview",
+  json: "Raw JSON",
 };
 const tabTitle = computed(() => TAB_TITLES[activeTab.value] || "Lobby DevTools");
+
+const ghostResizeX = ref(null);
 
 const clampDrawerWidth = (w) => {
   const maxW = Math.max(280, Math.min(680, Math.floor(window.innerWidth * 0.8)));
@@ -1560,6 +1613,7 @@ const clampDrawerWidth = (w) => {
 const sideOffsetPx = computed(() =>
   drawerExpanded.value ? RAIL_WIDTH + drawerWidth.value : RAIL_WIDTH,
 );
+const dockStyle = computed(() => (props.topOffset > 0 ? { top: `${props.topOffset}px` } : {}));
 const drawerStyle = computed(() => ({ width: `${drawerWidth.value}px` }));
 const timelineStyle = computed(() =>
   dockSide.value === "left"
@@ -1576,6 +1630,14 @@ const onRailTabClick = (tabKey) => {
   }
 };
 
+const openTab = (tabKey) => {
+  activeTab.value = tabKey;
+  drawerExpanded.value = true;
+  isOpen.value = true;
+};
+
+defineExpose({ openTab });
+
 const toggleDockSide = () => {
   dockSide.value = dockSide.value === "left" ? "right" : "left";
 };
@@ -1583,14 +1645,24 @@ const toggleDockSide = () => {
 const onDrawerResizeMove = (e) => {
   if (!drawerResizeDrag) return;
   const dx = e.clientX - drawerResizeDrag.startX;
-  const nextW =
+  const nextW = clampDrawerWidth(
     dockSide.value === "left"
       ? drawerResizeDrag.startW + dx
-      : drawerResizeDrag.startW - dx;
-  drawerWidth.value = clampDrawerWidth(nextW);
+      : drawerResizeDrag.startW - dx,
+  );
+  if (props.hybridMode) {
+    drawerResizeDrag.pendingW = nextW;
+    ghostResizeX.value = RAIL_WIDTH + nextW;
+  } else {
+    drawerWidth.value = nextW;
+  }
 };
 
 const stopDrawerResize = () => {
+  if (props.hybridMode && drawerResizeDrag && typeof drawerResizeDrag.pendingW === "number") {
+    drawerWidth.value = clampDrawerWidth(drawerResizeDrag.pendingW);
+  }
+  ghostResizeX.value = null;
   drawerResizeDrag = null;
   isResizing.value = false;
   window.removeEventListener("pointermove", onDrawerResizeMove);
@@ -1605,7 +1677,11 @@ const onDrawerResizeDown = (e) => {
   drawerResizeDrag = {
     startX: e.clientX,
     startW: drawerWidth.value,
+    pendingW: drawerWidth.value,
   };
+  if (props.hybridMode) {
+    ghostResizeX.value = RAIL_WIDTH + drawerWidth.value;
+  }
   try {
     e.currentTarget?.setPointerCapture?.(e.pointerId);
   } catch (_) {}
@@ -1613,6 +1689,30 @@ const onDrawerResizeDown = (e) => {
   window.addEventListener("pointerup", stopDrawerResize);
   window.addEventListener("pointercancel", stopDrawerResize);
 };
+
+if (IS_DEV) {
+  watch([pickMode, selectedBoneName, hoveredBoneName, hoveredSlotName], () => {
+    props.devControls?.devSetOverlay?.({
+      showBones: pickMode.value,
+      selectedBone: selectedBoneName.value,
+      hoveredBone: hoveredBoneName.value,
+      hoveredSlot: hoveredSlotName.value,
+    });
+  });
+
+  watch(
+    () => props.externalSelectedBone,
+    (bn) => {
+      if (!props.hybridMode || !bn || bn === selectedBoneName.value) return;
+      selectedBoneName.value = bn;
+      expandBoneAncestors(bn);
+      nextTick(() => {
+        const el = listRef.value?.querySelector(`[data-bone="${CSS.escape(bn)}"]`);
+        el?.scrollIntoView({ block: "nearest" });
+      });
+    },
+  );
+}
 
 const emitViewportInsets = () => {
   if (!IS_DEV || !isOpen.value) {
@@ -1649,7 +1749,9 @@ onMounted(() => {
   if (!IS_DEV) return;
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("resize", onWindowResize);
-  rafId = requestAnimationFrame(renderOverlay);
+  if (!props.hybridMode) {
+    rafId = requestAnimationFrame(renderOverlay);
+  }
   nextTick(emitViewportInsets);
 });
 
@@ -1670,7 +1772,7 @@ onUnmounted(() => {
 <template>
   <template v-if="IS_DEV">
     <canvas
-      v-if="isOpen"
+      v-if="isOpen && !hybridMode"
       ref="overlayRef"
       class="dbp-overlay"
       :style="{
@@ -1681,8 +1783,14 @@ onUnmounted(() => {
       @pointerdown="onStagePointerDown"
     />
 
+    <div
+      v-if="hybridMode && ghostResizeX !== null"
+      class="dbp-ghost-splitter"
+      :style="{ left: `${ghostResizeX}px`, top: `${topOffset}px` }"
+    />
+
     <button
-      v-if="!isOpen"
+      v-if="!isOpen && !hybridMode"
       type="button"
       class="dbp-pill"
       title="Open Lobby DevTools (Alt+B)"
@@ -1692,9 +1800,10 @@ onUnmounted(() => {
     </button>
 
     <aside
-      v-else
+      v-else-if="isOpen"
       class="dbp-dock"
       :class="[`is-${dockSide}`, { 'is-collapsed': !drawerExpanded, 'is-resizing': isResizing }]"
+      :style="dockStyle"
     >
       <nav class="dbp-rail" aria-label="Lobby DevTools Navigation">
         <div class="dbp-rail-tabs">
@@ -1823,10 +1932,38 @@ onUnmounted(() => {
               <line x1="16.95" y1="7.05" x2="19.07" y2="4.93" />
             </svg>
           </button>
+
+          <button
+            v-if="hybridMode"
+            type="button"
+            class="dbp-rail-btn"
+            :class="{ 'is-active': activeTab === 'preview' && drawerExpanded, 'is-selected-tab': activeTab === 'preview' }"
+            title="Capture Preview (1:1)"
+            aria-label="Capture Preview"
+            @click="onRailTabClick('preview')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </button>
+
+          <button
+            v-if="hybridMode"
+            type="button"
+            class="dbp-rail-btn dbp-rail-json"
+            :class="{ 'is-active': activeTab === 'json' && drawerExpanded, 'is-selected-tab': activeTab === 'json' }"
+            title="Raw JSON Editor"
+            aria-label="Raw JSON Editor"
+            @click="onRailTabClick('json')"
+          >
+            <span class="dbp-json-glyph">{ }</span>
+          </button>
         </div>
 
         <div class="dbp-rail-footer">
           <button
+            v-if="!hybridMode"
             type="button"
             class="dbp-rail-btn"
             :title="dockSide === 'left' ? 'Dock Right' : 'Dock Left'"
@@ -1895,6 +2032,7 @@ onUnmounted(() => {
               <button type="button" class="dbp-btn" @click="expandAllBones">Expand All</button>
               <button type="button" class="dbp-btn" @click="collapseAllBones">Collapse All</button>
             </div>
+            <slot name="bones-hitbox" />
             <div class="dbp-talk">
               Talk ({{ talkAnims.length }}): {{ talkAnims.join(", ") || "none" }}
             </div>
@@ -2276,8 +2414,14 @@ onUnmounted(() => {
           </div>
         </template>
 
-        <div id="dbp-bokeh-mount" v-show="activeTab === 'bokeh'" class="dbp-body dbp-fx-mount" />
-        <div id="dbp-glitter-mount" v-show="activeTab === 'glitter'" class="dbp-body dbp-fx-mount" />
+        <div id="dbp-bokeh-mount" v-show="activeTab === 'bokeh'" class="dbp-body dbp-fx-mount">
+          <slot name="tab-bokeh" />
+        </div>
+        <div id="dbp-glitter-mount" v-show="activeTab === 'glitter'" class="dbp-body dbp-fx-mount">
+          <slot name="tab-glitter" />
+        </div>
+        <slot v-if="activeTab === 'preview'" name="tab-preview" />
+        <slot v-if="activeTab === 'json'" name="tab-json" />
 
         <div v-if="activeTab === 'postprocess'" class="dbp-body" style="padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;">
           <label
@@ -2342,30 +2486,30 @@ onUnmounted(() => {
 
             <div style="display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 6px; background: rgba(255,255,255,0.03);">
               <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
-                <strong style="font-size: 12px;">Color Adjustments</strong>
+                <strong style="font-family: var(--font-display, 'Outfit', sans-serif); font-size: 12px;">Color Adjustments</strong>
                 <input type="checkbox" class="dbp-check" :checked="ppState.colorAdjustments" @change="updatePpKey('colorAdjustments', $event.target.checked)" />
               </label>
               <template v-if="ppLoaded">
                 <label style="display: grid; grid-template-columns: 78px 1fr 64px; align-items: center; gap: 6px; font-size: 11px;">
                   <span>Exposure</span>
-                  <input type="range" min="-3" max="5" step="0.05" :value="ppParams.postExposure" @input="updatePpNum('postExposure', $event.target.value)" />
+                  <input type="range" class="dbp-slider" min="-3" max="5" step="0.05" :value="ppParams.postExposure" @input="updatePpNum('postExposure', $event.target.value)" />
                   <input type="number" step="0.05" class="dbp-input dbp-mono" style="padding: 2px 4px;" :value="ppParams.postExposure" @input="updatePpNum('postExposure', $event.target.value)" />
                 </label>
                 <label style="display: grid; grid-template-columns: 78px 1fr 64px; align-items: center; gap: 6px; font-size: 11px;">
                   <span>Contrast</span>
-                  <input type="range" min="-100" max="100" step="1" :value="ppParams.contrast" @input="updatePpNum('contrast', $event.target.value)" />
+                  <input type="range" class="dbp-slider" min="-100" max="100" step="1" :value="ppParams.contrast" @input="updatePpNum('contrast', $event.target.value)" />
                   <input type="number" step="1" class="dbp-input dbp-mono" style="padding: 2px 4px;" :value="ppParams.contrast" @input="updatePpNum('contrast', $event.target.value)" />
                 </label>
                 <label style="display: grid; grid-template-columns: 78px 1fr 64px; align-items: center; gap: 6px; font-size: 11px;">
                   <span>Saturation</span>
-                  <input type="range" min="-100" max="100" step="1" :value="ppParams.saturation" @input="updatePpNum('saturation', $event.target.value)" />
+                  <input type="range" class="dbp-slider" min="-100" max="100" step="1" :value="ppParams.saturation" @input="updatePpNum('saturation', $event.target.value)" />
                   <input type="number" step="1" class="dbp-input dbp-mono" style="padding: 2px 4px;" :value="ppParams.saturation" @input="updatePpNum('saturation', $event.target.value)" />
                 </label>
                 <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 2px;">
                   <span style="font-size: 11px; opacity: 0.75;">Filter RGB</span>
                   <label v-for="ch in ['r', 'g', 'b']" :key="ch" style="display: grid; grid-template-columns: 24px 1fr 64px; align-items: center; gap: 6px; font-size: 11px;">
                     <span style="text-transform: uppercase; opacity: 0.85;">{{ ch }}</span>
-                    <input type="range" min="0" max="2" step="0.01" :value="ppParams.colorFilter[ch]" @input="updatePpVec('colorFilter', ch, $event.target.value)" />
+                    <input type="range" class="dbp-slider" min="0" max="2" step="0.01" :value="ppParams.colorFilter[ch]" @input="updatePpVec('colorFilter', ch, $event.target.value)" />
                     <input type="number" step="0.01" min="0" max="2" class="dbp-input dbp-mono" style="padding: 2px 4px;" :value="ppParams.colorFilter[ch]" @input="updatePpVec('colorFilter', ch, $event.target.value)" />
                   </label>
                 </div>
@@ -2374,7 +2518,7 @@ onUnmounted(() => {
 
             <div style="display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; border-radius: 6px; background: rgba(255,255,255,0.03);">
               <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
-                <strong style="font-size: 12px;">Lift / Gamma / Gain</strong>
+                <strong style="font-family: var(--font-display, 'Outfit', sans-serif); font-size: 12px;">Lift / Gamma / Gain</strong>
                 <input type="checkbox" class="dbp-check" :checked="ppState.liftGammaGain" @change="updatePpKey('liftGammaGain', $event.target.checked)" />
               </label>
               <template v-if="ppLoaded">
@@ -2388,6 +2532,7 @@ onUnmounted(() => {
                     <span style="text-transform: uppercase; opacity: 0.8;" :title="ch === 'w' ? 'Master (W)' : ch.toUpperCase()">{{ ch === 'x' ? 'R' : ch === 'y' ? 'G' : ch === 'z' ? 'B' : 'W' }}</span>
                     <input
                       type="range"
+                      class="dbp-slider"
                       :min="ch === 'w' ? -1 : 0"
                       :max="ch === 'w' ? 1 : 2"
                       step="0.01"
@@ -2409,49 +2554,49 @@ onUnmounted(() => {
 
             <div style="display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 6px; background: rgba(255,255,255,0.03);">
               <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
-                <strong style="font-size: 12px;">Chromatic Aberration</strong>
+                <strong style="font-family: var(--font-display, 'Outfit', sans-serif); font-size: 12px;">Chromatic Aberration</strong>
                 <input type="checkbox" class="dbp-check" :checked="ppState.chromaticAberration" @change="updatePpKey('chromaticAberration', $event.target.checked)" />
               </label>
               <label v-if="ppLoaded" style="display: grid; grid-template-columns: 78px 1fr 64px; align-items: center; gap: 6px; font-size: 11px;">
                 <span>Intensity</span>
-                <input type="range" min="0" max="1" step="0.01" :value="ppParams.caIntensity" @input="updatePpNum('caIntensity', $event.target.value)" />
+                <input type="range" class="dbp-slider" min="0" max="1" step="0.01" :value="ppParams.caIntensity" @input="updatePpNum('caIntensity', $event.target.value)" />
                 <input type="number" step="0.01" min="0" max="1" class="dbp-input dbp-mono" style="padding: 2px 4px;" :value="ppParams.caIntensity" @input="updatePpNum('caIntensity', $event.target.value)" />
               </label>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 6px; background: rgba(255,255,255,0.03);">
               <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
-                <strong style="font-size: 12px;">Depth of Field</strong>
+                <strong style="font-family: var(--font-display, 'Outfit', sans-serif); font-size: 12px;">Depth of Field</strong>
                 <input type="checkbox" class="dbp-check" :checked="ppState.depthOfField" @change="updatePpKey('depthOfField', $event.target.checked)" />
               </label>
               <label v-if="ppLoaded" style="display: grid; grid-template-columns: 78px 1fr 64px; align-items: center; gap: 6px; font-size: 11px;">
                 <span>Max Radius</span>
-                <input type="range" min="0" max="6" step="0.05" :value="ppParams.dofRadius" @input="updatePpNum('dofRadius', $event.target.value)" />
+                <input type="range" class="dbp-slider" min="0" max="6" step="0.05" :value="ppParams.dofRadius" @input="updatePpNum('dofRadius', $event.target.value)" />
                 <input type="number" step="0.05" min="0" class="dbp-input dbp-mono" style="padding: 2px 4px;" :value="ppParams.dofRadius" @input="updatePpNum('dofRadius', $event.target.value)" />
               </label>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 6px; background: rgba(255,255,255,0.03);">
               <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
-                <strong style="font-size: 12px;">Panini Projection</strong>
+                <strong style="font-family: var(--font-display, 'Outfit', sans-serif); font-size: 12px;">Panini Projection</strong>
                 <input type="checkbox" class="dbp-check" :checked="ppState.paniniProjection" @change="updatePpKey('paniniProjection', $event.target.checked)" />
               </label>
               <template v-if="ppLoaded">
                 <label style="display: grid; grid-template-columns: 78px 1fr 64px; align-items: center; gap: 6px; font-size: 11px;">
                   <span>Distance</span>
-                  <input type="range" min="0" max="1" step="0.01" :value="ppParams.paniniDistance" @input="updatePpNum('paniniDistance', $event.target.value)" />
+                  <input type="range" class="dbp-slider" min="0" max="1" step="0.01" :value="ppParams.paniniDistance" @input="updatePpNum('paniniDistance', $event.target.value)" />
                   <input type="number" step="0.01" min="0" max="1" class="dbp-input dbp-mono" style="padding: 2px 4px;" :value="ppParams.paniniDistance" @input="updatePpNum('paniniDistance', $event.target.value)" />
                 </label>
                 <label style="display: grid; grid-template-columns: 78px 1fr 64px; align-items: center; gap: 6px; font-size: 11px;">
                   <span>CropToFit</span>
-                  <input type="range" min="0" max="1" step="0.01" :value="ppParams.paniniCrop" @input="updatePpNum('paniniCrop', $event.target.value)" />
+                  <input type="range" class="dbp-slider" min="0" max="1" step="0.01" :value="ppParams.paniniCrop" @input="updatePpNum('paniniCrop', $event.target.value)" />
                   <input type="number" step="0.01" min="0" max="1" class="dbp-input dbp-mono" style="padding: 2px 4px;" :value="ppParams.paniniCrop" @input="updatePpNum('paniniCrop', $event.target.value)" />
                 </label>
               </template>
             </div>
 
             <div v-if="!ppLoaded" style="font-size: 11px; opacity: 0.65; text-align: center; padding: 6px 0;">
-              Belum ada config effects JSON yang termuat.
+              No effects JSON config loaded yet.
             </div>
           </div>
 
@@ -2461,7 +2606,7 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <footer v-if="activeTab !== 'bokeh' && activeTab !== 'glitter' && activeTab !== 'postprocess'" class="dbp-footer">
+        <footer v-if="activeTab !== 'bokeh' && activeTab !== 'glitter' && activeTab !== 'postprocess' && activeTab !== 'preview' && activeTab !== 'json'" class="dbp-footer">
           <template v-if="activeTab === 'bones' || activeTab === 'slots'">
             <button type="button" class="dbp-btn" @click="copyInfoJson">Copy info.json</button>
             <button type="button" class="dbp-btn dbp-btn-primary" @click="saveInfoJson">Save info.json</button>
@@ -2671,11 +2816,11 @@ onUnmounted(() => {
   top: 10px;
   left: 10px;
   z-index: 9999;
-  background: rgba(15, 22, 34, 0.88);
+  background: rgba(var(--st-panel-rgb, 15, 22, 34), 0.88);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(148, 163, 184, 0.22);
   color: #e2e8f0;
-  font: 500 11px/1.2 "Noto Sans", system-ui, sans-serif;
+  font: 500 11px/1.2 var(--font-body, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif);
   padding: 6px 12px;
   border-radius: 999px;
   cursor: pointer;
@@ -2683,8 +2828,8 @@ onUnmounted(() => {
 }
 
 .dbp-pill:hover {
-  border-color: #128afa;
-  background: rgba(18, 138, 250, 0.16);
+  border-color: var(--st-accent, #128afa);
+  background: rgba(var(--st-accent-rgb, 18, 138, 250), 0.16);
 }
 
 .dbp-dock {
@@ -2694,7 +2839,7 @@ onUnmounted(() => {
   z-index: 9999;
   display: flex;
   flex-direction: row;
-  font: 400 11px/1.35 "Noto Sans", system-ui, sans-serif;
+  font: 400 11px/1.35 var(--font-body, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif);
   color: #e2e8f0;
   pointer-events: none;
 }
@@ -2722,7 +2867,7 @@ onUnmounted(() => {
   align-items: center;
   padding: 8px 0;
   box-sizing: border-box;
-  background: rgba(11, 17, 27, 0.94);
+  background: rgba(var(--st-bar-rgb, 11, 17, 27), 0.94);
   backdrop-filter: blur(12px);
   border-right: 1px solid rgba(148, 163, 184, 0.16);
 }
@@ -2774,8 +2919,8 @@ onUnmounted(() => {
 
 .dbp-rail-btn.is-active {
   color: #ffffff;
-  background: rgba(18, 138, 250, 0.22);
-  border-color: rgba(18, 138, 250, 0.45);
+  background: rgba(var(--st-accent-rgb, 18, 138, 250), 0.22);
+  border-color: rgba(var(--st-accent-rgb, 18, 138, 250), 0.45);
 }
 
 .dbp-rail-btn.is-active::before {
@@ -2786,7 +2931,7 @@ onUnmounted(() => {
   bottom: 6px;
   width: 3px;
   border-radius: 2px;
-  background: #128afa;
+  background: var(--st-accent, #128afa);
 }
 
 .dbp-dock.is-right .dbp-rail-btn.is-active::before {
@@ -2910,8 +3055,8 @@ onUnmounted(() => {
   margin-left: auto;
   flex-shrink: 0;
   z-index: 1;
-  background: #0f1622;
-  box-shadow: -8px 0 8px -4px rgba(15, 22, 34, 0.95);
+  background: var(--st-panel, #0f1622);
+  box-shadow: -8px 0 8px -4px rgba(var(--st-panel-rgb, 15, 22, 34), 0.95);
 }
 
 .dbp-drawer {
@@ -2923,7 +3068,7 @@ onUnmounted(() => {
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
-  background: rgba(15, 22, 34, 0.88);
+  background: rgba(var(--st-panel-rgb, 15, 22, 34), 0.88);
   backdrop-filter: blur(12px);
   border-right: 1px solid rgba(148, 163, 184, 0.16);
   transition: width 150ms ease;
@@ -2957,14 +3102,29 @@ onUnmounted(() => {
 
 .dbp-resize-handle:hover,
 .dbp-dock.is-resizing .dbp-resize-handle {
-  background: rgba(18, 138, 250, 0.45);
+  background: rgba(var(--st-accent-rgb, 18, 138, 250), 0.45);
+}
+
+.dbp-ghost-splitter {
+  position: fixed;
+  bottom: 0;
+  width: 2px;
+  background: var(--st-accent, #128afa);
+  box-shadow: 0 0 8px rgba(var(--st-accent-rgb, 18, 138, 250), 0.85);
+  z-index: 10005;
+  pointer-events: none;
+}
+
+.dbp-json-glyph {
+  font: 700 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: -0.05em;
 }
 
 .dbp-header {
   flex-shrink: 0;
   padding: 10px 12px 8px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-  background: rgba(11, 17, 27, 0.45);
+  background: rgba(var(--st-bar-rgb, 11, 17, 27), 0.45);
 }
 
 .dbp-header-top {
@@ -2976,6 +3136,7 @@ onUnmounted(() => {
 }
 
 .dbp-title {
+  font-family: var(--font-display, "Outfit", "Segoe UI", sans-serif);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -2988,7 +3149,7 @@ onUnmounted(() => {
   background: rgba(16, 185, 129, 0.18);
   border: 1px solid rgba(16, 185, 129, 0.4);
   color: #6ee7b7;
-  font: 500 10px/1.2 "Noto Sans", system-ui, sans-serif;
+  font: 500 10px/1.2 var(--font-body, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif);
 }
 
 .dbp-badge {
@@ -3018,6 +3179,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--st-accent-rgb, 18, 138, 250), 0.34) transparent;
 }
 
 .dbp-body::-webkit-scrollbar {
@@ -3030,8 +3193,12 @@ onUnmounted(() => {
 }
 
 .dbp-body::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.24);
-  border-radius: 3px;
+  background: rgba(var(--st-accent-rgb, 18, 138, 250), 0.34);
+  border-radius: 99px;
+}
+
+.dbp-body::-webkit-scrollbar-thumb:hover {
+  background: var(--st-accent, #128afa);
 }
 
 .dbp-body::-webkit-scrollbar-thumb:hover {
@@ -3050,7 +3217,7 @@ onUnmounted(() => {
   gap: 6px;
   padding: 8px 12px;
   border-top: 1px solid rgba(148, 163, 184, 0.16);
-  background: rgba(11, 17, 27, 0.55);
+  background: rgba(var(--st-bar-rgb, 11, 17, 27), 0.55);
 }
 
 .dbp-mono {
@@ -3079,12 +3246,12 @@ onUnmounted(() => {
 }
 
 .dbp-btn {
-  background: rgba(30, 41, 59, 0.72);
+  background: rgba(var(--st-btn-rgb, 30, 41, 59), 0.78);
   color: #e2e8f0;
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  border: 1px solid rgba(var(--st-border-rgb, 148, 163, 184), 0.24);
   border-radius: 5px;
   padding: 4px 8px;
-  font: 500 11px/1.2 "Noto Sans", system-ui, sans-serif;
+  font: 500 11px/1.2 var(--font-body, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif);
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
@@ -3092,8 +3259,8 @@ onUnmounted(() => {
 }
 
 .dbp-btn:hover:not(:disabled) {
-  background: rgba(51, 65, 85, 0.85);
-  border-color: rgba(148, 163, 184, 0.4);
+  background: rgba(var(--st-btn-hover-rgb, 51, 65, 85), 0.9);
+  border-color: rgba(var(--st-border-rgb, 148, 163, 184), 0.42);
 }
 
 .dbp-btn:disabled {
@@ -3102,8 +3269,8 @@ onUnmounted(() => {
 }
 
 .dbp-btn.is-active {
-  background: rgba(18, 138, 250, 0.24);
-  border-color: #128afa;
+  background: rgba(var(--st-accent-rgb, 18, 138, 250), 0.24);
+  border-color: var(--st-accent, #128afa);
   color: #ffffff;
 }
 
@@ -3114,14 +3281,14 @@ onUnmounted(() => {
 }
 
 .dbp-btn-primary {
-  background: #128afa;
-  border-color: #128afa;
+  background: var(--st-accent, #128afa);
+  border-color: var(--st-accent, #128afa);
   color: #ffffff;
 }
 
 .dbp-btn-primary:hover:not(:disabled) {
-  background: #0c74d6;
-  border-color: #0c74d6;
+  background: var(--st-jprimary-hover, #0c74d6);
+  border-color: var(--st-jprimary-hover, #0c74d6);
 }
 
 .dbp-btn-play {
@@ -3141,7 +3308,7 @@ onUnmounted(() => {
   border: 1px solid rgba(148, 163, 184, 0.22);
   border-radius: 5px;
   overflow: hidden;
-  background: rgba(11, 17, 27, 0.55);
+  background: rgba(var(--st-bar-rgb, 11, 17, 27), 0.55);
   flex-shrink: 0;
 }
 
@@ -3151,7 +3318,7 @@ onUnmounted(() => {
   border-right: 1px solid rgba(148, 163, 184, 0.16);
   color: #94a3b8;
   padding: 4px 8px;
-  font: 500 11px/1.2 "Noto Sans", system-ui, sans-serif;
+  font: 500 11px/1.2 var(--font-body, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif);
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease;
 }
@@ -3166,7 +3333,7 @@ onUnmounted(() => {
 }
 
 .dbp-seg-btn.is-active {
-  background: #128afa;
+  background: var(--st-accent, #128afa);
   color: #ffffff;
 }
 
@@ -3178,21 +3345,27 @@ onUnmounted(() => {
 
 .dbp-input,
 .dbp-select {
-  background: rgba(11, 17, 27, 0.72);
+  background: rgba(var(--st-bar-rgb, 11, 17, 27), 0.72);
   color: #e2e8f0;
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  color-scheme: dark;
+  border: 1px solid rgba(var(--st-border-rgb, 148, 163, 184), 0.22);
   border-radius: 5px;
   padding: 4px 7px;
-  font: 400 11px/1.25 "Noto Sans", system-ui, sans-serif;
+  font: 400 11px/1.25 var(--font-body, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif);
   box-sizing: border-box;
   min-width: 0;
   outline: none;
   transition: border-color 150ms ease;
 }
 
+.dbp-select option {
+  background: var(--st-panel, #0f1622);
+  color: #e2e8f0;
+}
+
 .dbp-input:focus,
 .dbp-select:focus {
-  border-color: #128afa;
+  border-color: var(--st-accent, #128afa);
 }
 
 .dbp-bone-row {
@@ -3212,8 +3385,8 @@ onUnmounted(() => {
 }
 
 .dbp-bone-row.is-selected {
-  background: rgba(18, 138, 250, 0.16);
-  border-color: rgba(18, 138, 250, 0.35);
+  background: rgba(var(--st-accent-rgb, 18, 138, 250), 0.16);
+  border-color: rgba(var(--st-accent-rgb, 18, 138, 250), 0.35);
 }
 
 .dbp-ellipsis {
@@ -3233,13 +3406,13 @@ onUnmounted(() => {
 .dbp-slider {
   flex: 1;
   min-width: 60px;
-  accent-color: #128afa;
+  accent-color: var(--st-accent, #128afa);
 }
 
 .dbp-slider-sm {
   flex: 1;
   min-width: 50px;
-  accent-color: #128afa;
+  accent-color: var(--st-accent, #128afa);
 }
 
 .dbp-val {
@@ -3255,22 +3428,22 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 4px;
   padding: 6px;
-  background: rgba(11, 17, 27, 0.55);
+  background: rgba(var(--st-bar-rgb, 11, 17, 27), 0.55);
   border: 1px solid rgba(148, 163, 184, 0.14);
   border-radius: 5px;
 }
 
 .dbp-batch {
   padding: 6px 8px;
-  border: 1px solid rgba(18, 138, 250, 0.4);
-  background: rgba(18, 138, 250, 0.12);
+  border: 1px solid rgba(var(--st-accent-rgb, 18, 138, 250), 0.4);
+  background: rgba(var(--st-accent-rgb, 18, 138, 250), 0.12);
   border-radius: 5px;
 }
 
 .dbp-batch-label {
   font-size: 10px;
   font-weight: 600;
-  color: #93c5fd;
+  color: var(--st-accent-soft, #93c5fd);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -3282,12 +3455,12 @@ onUnmounted(() => {
   padding: 7px 8px;
   border-radius: 6px;
   border: 1px solid rgba(148, 163, 184, 0.14);
-  background: rgba(11, 17, 27, 0.42);
+  background: rgba(var(--st-bar-rgb, 11, 17, 27), 0.42);
 }
 
 .dbp-slot-item.is-overridden {
-  border-color: rgba(18, 138, 250, 0.45);
-  background: rgba(18, 138, 250, 0.1);
+  border-color: rgba(var(--st-accent-rgb, 18, 138, 250), 0.45);
+  background: rgba(var(--st-accent-rgb, 18, 138, 250), 0.1);
 }
 
 .dbp-slot-item.is-checked {
@@ -3312,7 +3485,7 @@ onUnmounted(() => {
 
 .dbp-check {
   margin: 0;
-  accent-color: #128afa;
+  accent-color: var(--st-accent, #128afa);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -3333,7 +3506,7 @@ onUnmounted(() => {
   padding: 4px 6px;
   border-radius: 5px;
   border: 1px solid rgba(148, 163, 184, 0.1);
-  background: rgba(11, 17, 27, 0.35);
+  background: rgba(var(--st-bar-rgb, 11, 17, 27), 0.35);
   min-width: 0;
 }
 
@@ -3342,7 +3515,7 @@ onUnmounted(() => {
 }
 
 .dbp-anim-name:hover {
-  color: #60a5fa;
+  color: var(--st-accent-hi, #60a5fa);
 }
 
 .dbp-anim-dur {
@@ -3379,16 +3552,17 @@ onUnmounted(() => {
   padding: 8px;
   border-radius: 6px;
   border: 1px solid rgba(148, 163, 184, 0.14);
-  background: rgba(11, 17, 27, 0.42);
+  background: rgba(var(--st-bar-rgb, 11, 17, 27), 0.42);
 }
 
 .dbp-rule-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  font-family: var(--font-display, "Outfit", "Segoe UI", sans-serif);
   font-size: 11px;
   font-weight: 600;
-  color: #60a5fa;
+  color: var(--st-accent-hi, #60a5fa);
   text-transform: lowercase;
   padding-bottom: 2px;
 }
@@ -3464,7 +3638,7 @@ onUnmounted(() => {
   padding: 7px 8px;
   border-radius: 6px;
   border: 1px solid rgba(148, 163, 184, 0.14);
-  background: rgba(11, 17, 27, 0.42);
+  background: rgba(var(--st-bar-rgb, 11, 17, 27), 0.42);
 }
 
 .dbp-sub-anim {
@@ -3498,11 +3672,11 @@ onUnmounted(() => {
   gap: 6px;
   padding: 8px 12px;
   box-sizing: border-box;
-  background: rgba(15, 22, 34, 0.88);
+  background: rgba(var(--st-panel-rgb, 15, 22, 34), 0.88);
   backdrop-filter: blur(12px);
   border-top: 1px solid rgba(148, 163, 184, 0.18);
   color: #e2e8f0;
-  font: 400 11px/1.25 "Noto Sans", system-ui, sans-serif;
+  font: 400 11px/1.25 var(--font-body, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif);
   transition: left 150ms ease, right 150ms ease;
 }
 
@@ -3518,7 +3692,7 @@ onUnmounted(() => {
   flex: 1;
   min-width: 0;
   font-size: 11px;
-  color: #93c5fd;
+  color: var(--st-accent-soft, #93c5fd);
   padding: 0 6px;
 }
 
@@ -3546,15 +3720,15 @@ onUnmounted(() => {
   line-height: 12px;
   font-size: 9px;
   color: #cbd5e1;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(var(--st-card-rgb, 15, 23, 42), 0.88);
+  border: 1px solid rgba(var(--st-border-rgb, 148, 163, 184), 0.4);
   border-radius: 3px;
   cursor: pointer;
 }
 
 .dbp-tl-marker:hover {
   color: #fff;
-  border-color: #60a5fa;
+  border-color: var(--st-accent-hi, #60a5fa);
 }
 
 .dbp-tl-slider {
@@ -3585,11 +3759,11 @@ onUnmounted(() => {
   position: fixed;
   bottom: 10px;
   z-index: 9999;
-  background: rgba(15, 22, 34, 0.88);
+  background: rgba(var(--st-panel-rgb, 15, 22, 34), 0.88);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(148, 163, 184, 0.22);
   color: #e2e8f0;
-  font: 500 11px/1.2 "Noto Sans", system-ui, sans-serif;
+  font: 500 11px/1.2 var(--font-body, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif);
   padding: 5px 10px;
   border-radius: 999px;
   cursor: pointer;
@@ -3597,7 +3771,7 @@ onUnmounted(() => {
 }
 
 .dbp-tl-pill:hover {
-  border-color: #128afa;
-  background: rgba(18, 138, 250, 0.16);
+  border-color: var(--st-accent, #128afa);
+  background: rgba(var(--st-accent-rgb, 18, 138, 250), 0.16);
 }
 </style>

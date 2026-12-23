@@ -63,10 +63,15 @@ std::wstring toLowerWide(const std::wstring& s) {
 
 fs::path resolveDefaultTemplateDir(const fs::path& exeDir) {
     std::error_code ec;
-    const fs::path localTpl = exeDir / L"templates";
-    if (fs::exists(localTpl / L"project.json", ec)) return localTpl;
-    const fs::path studioTpl = LR"(C:\Nur\BA-L2D-Studio\engine\templates)";
-    if (fs::exists(studioTpl / L"project.json", ec)) return studioTpl;
+    const fs::path candidates[] = {
+        exeDir / "templates",
+        exeDir / ".." / "templates",
+        exeDir / ".." / ".." / ".." / "studio" / "engine" / "templates",
+    };
+    for (const auto& cand : candidates) {
+        if (fs::exists(cand / "project.json", ec) && !ec) return cand.lexically_normal();
+        ec.clear();
+    }
     return {};
 }
 
@@ -78,7 +83,15 @@ std::wstring getSettingsPath() {
 
 std::string makeCharacterKey(const fs::path& charDir) {
     const fs::path norm = charDir.lexically_normal();
+#ifdef _WIN32
     return wideToUtf8(toLowerWide(norm.wstring()));
+#else
+    std::string u8 = platform::pathToUtf8(norm);
+    for (char& ch : u8) {
+        if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+    }
+    return u8;
+#endif
 }
 
 json loadCharacterPropertyOverrides(const std::string& charKey, const std::wstring& pathOverride) {

@@ -1,6 +1,7 @@
 #include "platform/StudioPlatform.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <chrono>
 #include <cstdlib>
@@ -14,6 +15,7 @@
 #include <cstdio>
 #include <cwctype>
 #include <cstring>
+#include <fcntl.h>
 #include <limits.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -252,10 +254,12 @@ bool AtomicWriteFile(const fs::path& target,
     }
   }
 
+  static std::atomic<uint64_t> s_tmpSeq{0};
+  const uint64_t seq = s_tmpSeq.fetch_add(1, std::memory_order_relaxed);
 #ifdef _WIN32
   const std::wstring tmpPath =
       target.wstring() + L"." + std::to_wstring(GetCurrentProcessId()) + L"." +
-      std::to_wstring(GetTickCount64()) + L".tmp";
+      std::to_wstring(GetTickCount64()) + L"." + std::to_wstring(seq) + L".tmp";
 
   HANDLE h = CreateFileW(tmpPath.c_str(), GENERIC_WRITE, 0, nullptr,
                          CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -291,22 +295,31 @@ bool AtomicWriteFile(const fs::path& target,
   }
   return true;
 #else
-  const std::string tmpPath = target.string() + "." + std::to_string(getpid()) + ".tmp";
-  {
-    std::ofstream f(tmpPath, std::ios::binary | std::ios::trunc);
-    if (!f) {
-      if (errorOut) *errorOut = "Failed to open temp file";
-      return false;
+  const std::string tmpPath =
+      target.string() + "." + std::to_string(getpid()) + "." + std::to_string(seq) + ".tmp";
+  const int fd = ::open(tmpPath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+  if (fd < 0) {
+    if (errorOut) *errorOut = "Failed to open temp file";
+    return false;
+  }
+  const auto* bytes = static_cast<const uint8_t*>(data);
+  size_t writtenTotal = 0;
+  bool ok = true;
+  while (writtenTotal < size) {
+    const ssize_t n = ::write(fd, bytes + writtenTotal, size - writtenTotal);
+    if (n < 0) {
+      if (errno == EINTR) continue;
+      ok = false;
+      break;
     }
-    if (size > 0) {
-      f.write(static_cast<const char*>(data), static_cast<std::streamsize>(size));
-    }
-    f.flush();
-    if (!f.good()) {
-      std::remove(tmpPath.c_str());
-      if (errorOut) *errorOut = "Failed to write temp file";
-      return false;
-    }
+    writtenTotal += static_cast<size_t>(n);
+  }
+  if (ok && ::fsync(fd) != 0) ok = false;
+  if (::close(fd) != 0) ok = false;
+  if (!ok) {
+    std::remove(tmpPath.c_str());
+    if (errorOut) *errorOut = "Failed to write temp file";
+    return false;
   }
   if (std::rename(tmpPath.c_str(), target.c_str()) != 0) {
     std::remove(tmpPath.c_str());

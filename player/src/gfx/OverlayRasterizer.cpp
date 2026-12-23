@@ -5,7 +5,13 @@
 #include <array>
 #include <cmath>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
 
 #ifdef _MSC_VER
 #pragma warning(push, 0)
@@ -34,7 +40,25 @@ struct FontFace {
     bool loaded = false;
 };
 
-bool loadFontFile(const char* path, FontFace& out) {
+std::filesystem::path getExecutableDir() {
+#ifdef _WIN32
+    wchar_t buf[32768]{};
+    const DWORD len = GetModuleFileNameW(nullptr, buf, static_cast<DWORD>(std::size(buf)));
+    if (len > 0 && len < std::size(buf)) {
+        return std::filesystem::path(buf).parent_path();
+    }
+#else
+    char buf[4096]{};
+    const ssize_t len = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
+    if (len > 0) {
+        buf[len] = '\0';
+        return std::filesystem::path(buf).parent_path();
+    }
+#endif
+    return {};
+}
+
+bool loadFontFile(const std::filesystem::path& path, FontFace& out) {
     std::ifstream f(path, std::ios::binary | std::ios::ate);
     if (!f) return false;
     const std::streamsize sz = f.tellg();
@@ -570,8 +594,23 @@ bool OverlayRasterizer::init() {
     m_impl->primary = {};
     m_impl->cjk = {};
 
+    const std::filesystem::path exeDir = getExecutableDir();
+    if (!exeDir.empty()) {
+        const std::filesystem::path bundledCandidates[] = {
+            exeDir / "assets" / "fonts" / "NotoSans-Medium.ttf",
+            exeDir / "NotoSans-Medium.ttf",
+            exeDir / ".." / "assets" / "fonts" / "NotoSans-Medium.ttf",
+            exeDir / ".." / ".." / "assets" / "fonts" / "NotoSans-Medium.ttf",
+            exeDir / ".." / ".." / ".." / "player" / "assets" / "fonts" / "NotoSans-Medium.ttf"
+        };
+        for (const auto& candidate : bundledCandidates) {
+            if (loadFontFile(candidate, m_impl->primary)) break;
+        }
+    }
+
 #ifdef _WIN32
     constexpr const char* kPrimaryPaths[] = {
+        "C:\\Windows\\Fonts\\NotoSans-Medium.ttf",
         "C:\\Windows\\Fonts\\segoeui.ttf",
         "C:\\Windows\\Fonts\\arial.ttf"
     };
@@ -582,19 +621,27 @@ bool OverlayRasterizer::init() {
     };
 #else
     constexpr const char* kPrimaryPaths[] = {
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/noto/NotoSans-Medium.ttf",
+        "/usr/share/fonts/google-noto/NotoSans-Medium.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Medium.ttf",
         "/usr/share/fonts/noto/NotoSans-Regular.ttf",
-        "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"
+        "/usr/share/fonts/google-noto/NotoSans-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+        "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     };
     constexpr const char* kCjkPaths[] = {
         "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
         "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
         "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
     };
 #endif
 
-    for (const char* p : kPrimaryPaths) {
-        if (loadFontFile(p, m_impl->primary)) break;
+    if (!m_impl->primary.loaded) {
+        for (const char* p : kPrimaryPaths) {
+            if (loadFontFile(std::filesystem::path(p), m_impl->primary)) break;
+        }
     }
     for (const char* p : kCjkPaths) {
         if (loadFontFile(p, m_impl->cjk)) break;

@@ -4,7 +4,7 @@
 
 inline std::string GetStudioUiHtml() {
   std::string html;
-  html.reserve(112000);
+  html.reserve(300000);
 
   html += R"HTML(<!DOCTYPE html>
 <html lang="en" data-theme="arona">
@@ -53,41 +53,41 @@ inline std::string GetStudioUiHtml() {
   }
 
   html[data-theme="plana"] {
-    --sky-start: #090f1b;
-    --sky-end: #0e1829;
-    --accent: #78c2ff;
-    --accent-hover: #97d1ff;
-    --accent-text: #071424;
-    --accent-soft: rgba(120, 194, 255, 0.16);
-    --accent-ring: rgba(120, 194, 255, 0.42);
-    --glass: rgba(10, 18, 32, 0.78);
-    --glass-strong: rgba(13, 23, 41, 0.92);
-    --glass-subtle: rgba(16, 28, 48, 0.72);
-    --glass-card: rgba(18, 30, 52, 0.74);
-    --glass-input: rgba(9, 16, 28, 0.82);
-    --border: rgba(120, 194, 255, 0.18);
-    --border-strong: rgba(120, 194, 255, 0.34);
-    --spec-edge: rgba(173, 219, 255, 0.16);
-    --shadow-panel: 0 22px 52px rgba(0, 0, 0, 0.52);
-    --shadow-soft: 0 10px 26px rgba(0, 0, 0, 0.38);
-    --text: #edf4ff;
-    --text-soft: #b2c7e0;
-    --muted: #7f99b8;
+    --sky-start: #0d0a16;
+    --sky-end: #161026;
+    --accent: #ec63b5;
+    --accent-hover: #f472b6;
+    --accent-text: #ffffff;
+    --accent-soft: rgba(236, 99, 181, 0.18);
+    --accent-ring: rgba(236, 99, 181, 0.42);
+    --glass: rgba(17, 13, 29, 0.80);
+    --glass-strong: rgba(22, 16, 38, 0.94);
+    --glass-subtle: rgba(25, 19, 41, 0.76);
+    --glass-card: rgba(31, 23, 52, 0.76);
+    --glass-input: rgba(15, 11, 26, 0.86);
+    --border: rgba(244, 114, 182, 0.20);
+    --border-strong: rgba(244, 114, 182, 0.38);
+    --spec-edge: rgba(249, 168, 212, 0.18);
+    --shadow-panel: 0 22px 52px rgba(6, 3, 14, 0.58);
+    --shadow-soft: 0 10px 26px rgba(6, 3, 14, 0.42);
+    --text: #f5effb;
+    --text-soft: #cbbcd8;
+    --muted: #9685a8;
     --live: #34d399;
     --live-soft: rgba(52, 211, 153, 0.16);
-    --danger: #f87171;
-    --danger-soft: rgba(248, 113, 113, 0.15);
-    --scrim: linear-gradient(90deg, rgba(9, 15, 27, 0.08) 0%, rgba(9, 15, 27, 0.22) 38%, rgba(9, 15, 27, 0.50) 68%, rgba(14, 24, 41, 0.64) 100%);
-    --halo-filter: hue-rotate(138deg) saturate(1.25) brightness(1.14);
-    --thumb-bg: rgba(15, 26, 46, 0.85);
-    --scroll-track: rgba(120, 194, 255, 0.06);
-    --scroll-thumb: rgba(120, 194, 255, 0.28);
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, 0.18);
+    --scrim: linear-gradient(90deg, rgba(13, 10, 22, 0.08) 0%, rgba(13, 10, 22, 0.24) 38%, rgba(13, 10, 22, 0.52) 68%, rgba(22, 16, 38, 0.66) 100%);
+    --thumb-bg: rgba(25, 19, 41, 0.88);
+    --scroll-track: rgba(244, 114, 182, 0.07);
+    --scroll-thumb: rgba(244, 114, 182, 0.32);
   }
 
-  * { box-sizing: border-box; user-select: none; }
+  * { box-sizing: border-box; user-select: none; scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    background: linear-gradient(155deg, var(--sky-start), var(--sky-end));
+    background: transparent;
     color: var(--text);
     font-family: var(--font-body);
     font-size: 14px;
@@ -341,9 +341,13 @@ inline std::string GetStudioUiHtml() {
     font-family: var(--font-body); font-size: 13px;
     outline: none; cursor: pointer;
   }
-  .sel:focus, select:focus { border-color: var(--accent); }
-  html[data-theme="plana"] select, html[data-theme="plana"] .sel { background-color: #0e1829; color: #edf4ff; }
-  html[data-theme="plana"] select option, html[data-theme="plana"] .sel option { background: #0e1829; color: #edf4ff; }
+  .sel:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-ring); }
+  html[data-theme="plana"] select, html[data-theme="plana"] .sel {
+    background-color: #161026; color: var(--text);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.2L6 7.8l3.5-3.6' stroke='%23d8b4fe' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 9px center;
+  }
+  html[data-theme="plana"] select option, html[data-theme="plana"] .sel option { background: #161026; color: #f5effb; }
   html[data-theme="arona"] select option, html[data-theme="arona"] .sel option { background: #f7fbff; color: #14263d; }
 
   /* Two-Column Workpage Split */
@@ -391,6 +395,22 @@ inline std::string GetStudioUiHtml() {
     line-height: 1.25;
     transition: background 0.2s ease, color 0.2s ease;
   }
+  .speech-bubble[data-speaker="arona"] {
+    border-color: rgba(18, 136, 246, 0.34);
+    box-shadow: var(--shadow-soft), 0 0 18px rgba(18, 136, 246, 0.14), inset 0 1px 0 var(--spec-edge);
+  }
+  .speech-bubble[data-speaker="arona"] .speech-speaker {
+    background: rgba(18, 136, 246, 0.14);
+    color: #1288f6;
+  }
+  html[data-theme="plana"] .speech-bubble[data-speaker="arona"] {
+    border-color: rgba(56, 189, 248, 0.48);
+    box-shadow: var(--shadow-soft), 0 0 20px rgba(18, 136, 246, 0.24), inset 0 1px 0 rgba(186, 230, 253, 0.24);
+  }
+  html[data-theme="plana"] .speech-bubble[data-speaker="arona"] .speech-speaker {
+    background: rgba(56, 189, 248, 0.18);
+    color: #56c2ff;
+  }
   .speech-bubble[data-speaker="plana"] {
     border-color: rgba(236, 72, 153, 0.38);
     box-shadow: var(--shadow-soft), 0 0 18px rgba(236, 72, 153, 0.14), inset 0 1px 0 var(--spec-edge);
@@ -414,23 +434,23 @@ inline std::string GetStudioUiHtml() {
 
   /* Drag-Resize Handle for Right Workspace Panel */
   .panel-resizer {
-    flex: 0 0 10px; width: 10px;
+    flex: 0 0 14px; width: 14px;
     margin: 22px 0 24px;
     cursor: ew-resize;
-    position: relative; z-index: 5;
+    position: relative; z-index: 6;
     display: flex; align-items: center; justify-content: center;
     touch-action: none;
   }
   .panel-resizer::after {
     content: "";
-    width: 3px; height: 48px; border-radius: 999px;
+    width: 3px; height: 92px; border-radius: 999px;
     background: var(--border-strong);
-    opacity: 0.55;
-    transition: opacity 0.14s, background 0.14s, height 0.14s;
+    opacity: 0.35;
+    transition: opacity 0.16s, background 0.16s, height 0.16s;
   }
   .panel-resizer:hover::after,
   .panel-resizer.dragging::after {
-    opacity: 1; background: var(--accent); height: 76px;
+    opacity: 0.9; background: var(--accent); height: 124px;
   }
 
   /* Right Memorial Lobby Workspace */
@@ -454,35 +474,48 @@ inline std::string GetStudioUiHtml() {
     display: none;
   }
   .panel-collapse-btn {
-    position: absolute; top: 10px; right: 12px; z-index: 3;
-    width: 28px; height: 28px; border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--glass-card); color: var(--text-soft);
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 8;
+    width: 24px; height: 58px; border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--glass-strong);
+    backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--spec-edge);
+    color: var(--text-soft);
     display: inline-flex; align-items: center; justify-content: center;
     cursor: pointer;
-    transition: background 0.14s, border-color 0.14s, color 0.14s;
+    transition: transform 0.16s ease, background 0.16s, border-color 0.16s, color 0.16s, box-shadow 0.16s;
   }
   .panel-collapse-btn:hover {
-    background: var(--glass-strong); border-color: var(--border-strong); color: var(--text);
+    transform: translate(-50%, -50%) scale(1.06);
+    background: var(--glass-strong);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--accent), inset 0 1px 0 var(--spec-edge);
+  }
+  .panel-collapse-btn:active {
+    transform: translate(-50%, -50%) scale(0.96);
   }
   .panel-expand-tab {
     display: none;
-    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
     z-index: 8;
-    padding: 10px 12px;
-    border-radius: 12px;
+    padding: 11px 14px 11px 11px;
+    border-radius: 999px;
     border: 1px solid var(--border-strong);
     background: var(--glass-strong);
-    backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(150%);
     box-shadow: var(--shadow-soft), inset 0 1px 0 var(--spec-edge);
     color: var(--text);
     font-family: var(--font-display); font-size: 13px; font-weight: 600;
     align-items: center; gap: 6px;
     cursor: pointer;
-    transition: background 0.14s, border-color 0.14s, color 0.14s;
+    transition: transform 0.16s ease, background 0.16s, border-color 0.16s, color 0.16s, box-shadow 0.16s;
   }
   .panel-expand-tab:hover {
+    transform: translate(-2px, -50%);
     border-color: var(--accent); color: var(--accent);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--accent), inset 0 1px 0 var(--spec-edge);
   }
   .stage-layout.panel-collapsed .panel-expand-tab {
     display: inline-flex;
@@ -492,7 +525,7 @@ inline std::string GetStudioUiHtml() {
   .selected-hero {
     flex: 0 0 auto;
     position: relative;
-    padding: 15px 46px 15px 16px;
+    padding: 15px 16px;
     background: linear-gradient(180deg, var(--glass-subtle) 0%, transparent 100%);
     border-bottom: 1px solid var(--border);
   }
@@ -761,6 +794,19 @@ inline std::string GetStudioUiHtml() {
     min-width: 44px; text-align: right;
     font-size: 12.5px; color: var(--text-soft);
     font-variant-numeric: tabular-nums;
+    cursor: text; border-radius: 5px; padding: 1px 5px;
+    transition: background-color .12s ease, color .12s ease;
+  }
+  .prop-val:hover, .dt-val:hover {
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .inline-val-input {
+    width: 60px; height: 22px; padding: 0 6px; box-sizing: border-box;
+    border-radius: 5px; border: 1px solid var(--accent);
+    background: var(--glass-strong); color: var(--text);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 12px; text-align: right; font-variant-numeric: tabular-nums;
+    outline: none; box-shadow: 0 0 0 2px var(--accent-soft);
   }
   .we-check input[type="checkbox"] {
     width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer;
@@ -857,10 +903,11 @@ inline std::string GetStudioUiHtml() {
   .field input, .field select {
     height: 34px; padding: 0 10px; border-radius: 8px;
     border: 1px solid var(--border);
-    background: var(--glass-input); color: var(--text);
+    background-color: var(--glass-input); color: var(--text);
     font-family: var(--font-body); font-size: 13.5px;
     outline: none; user-select: text;
   }
+  .field select { padding-right: 28px; }
   .field input:focus, .field select:focus { border-color: var(--accent); }
   .field-row { display: flex; gap: 7px; }
   .field-row input { flex: 1; min-width: 0; }
@@ -879,15 +926,17 @@ inline std::string GetStudioUiHtml() {
   .imp-log {
     display: none; max-height: 150px; overflow-y: auto;
     padding: 9px 10px; border-radius: 8px;
-    background: rgba(9, 15, 27, 0.85); color: #d6e6fa;
+    background: var(--glass-input); color: var(--text);
+    border: 1px solid var(--border);
     font-size: 12px; line-height: 1.45; white-space: pre-wrap; user-select: text;
   }
   .imp-log.show { display: block; }
   .modal-err { color: var(--danger); font-size: 13px; min-height: 16px; }
   .confirm-text { margin: 0; font-size: 14px; color: var(--text); }
   .confirm-sub { margin: 0; font-size: 13px; color: var(--text-soft); word-break: break-all; }
+)HTML";
 
-  /* Toast Notifications */
+  html += R"HTML(  /* Hitbox Overlay & DevTools Controls */
   .hitbox-overlay {
     position: fixed; inset: 0; z-index: 4; pointer-events: none; display: none;
   }
@@ -895,12 +944,12 @@ inline std::string GetStudioUiHtml() {
   .hb-box {
     position: absolute; border-radius: 10px;
     border: 2px dashed var(--accent);
-    background: rgba(18, 136, 246, 0.14);
+    background: var(--accent-soft);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
   }
   .hb-box.talk {
     border-color: var(--live);
-    background: rgba(13, 150, 104, 0.14);
+    background: var(--live-soft);
   }
   .hb-tag {
     position: absolute; top: 4px; left: 6px;
@@ -910,7 +959,6 @@ inline std::string GetStudioUiHtml() {
     border: 1px solid var(--border-strong);
   }
 
-  /* Shittim DevTools Floating Drawer */
   .devtools-btn {
     width: 32px; height: 32px; padding: 0; border-radius: 9px;
     border: 1px solid var(--border);
@@ -920,26 +968,6 @@ inline std::string GetStudioUiHtml() {
   }
   .devtools-btn:hover { background: var(--glass-strong); border-color: var(--border-strong); color: var(--text); }
   .devtools-btn.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-
-  .dt-panel {
-    position: fixed; top: 64px; right: 16px; z-index: 65;
-    width: 376px; max-width: calc(100vw - 32px);
-    max-height: calc(100vh - 80px);
-    border-radius: 16px;
-    background: var(--glass-strong);
-    backdrop-filter: blur(22px) saturate(150%);
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-panel), inset 0 1px 0 var(--spec-edge);
-    display: none; flex-direction: column; overflow: hidden;
-  }
-  .dt-panel.open { display: flex; }
-  .dt-head {
-    flex: 0 0 auto; padding: 11px 14px;
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  }
-  .dt-head-left { display: flex; align-items: center; gap: 8px; }
-  .dt-title { margin: 0; font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--text); }
   .dt-badge {
     padding: 2px 8px; border-radius: 999px;
     background: var(--accent-soft); color: var(--accent);
@@ -971,7 +999,7 @@ inline std::string GetStudioUiHtml() {
   .dt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .dt-slider { display: flex; flex-direction: column; gap: 3px; }
   .dt-slider-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--text); }
-  .dt-val { font-size: 12px; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+  .dt-val { font-size: 12px; color: var(--text-soft); font-variant-numeric: tabular-nums; cursor: text; border-radius: 5px; padding: 1px 5px; transition: background-color .12s ease, color .12s ease; }
   .dt-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
   .dt-expr-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
   .dt-expr-btn {
@@ -996,16 +1024,9 @@ inline std::string GetStudioUiHtml() {
   .dt-input {
     flex: 1; min-width: 0; height: 28px; padding: 0 8px; border-radius: 7px;
     border: 1px solid var(--border); background: var(--glass-input); color: var(--text);
-    font-family: var(--font-body); font-size: 12.5px; outline: none;
+    font-family: var(--font-body); font-size: 12.5px; outline: none; user-select: text;
   }
-  .dt-input:focus { border-color: var(--accent); }
-  .dt-import-box { display: none; flex-direction: column; gap: 6px; padding: 8px 14px; border-top: 1px solid var(--border); background: var(--glass-subtle); }
-  .dt-import-box.open { display: flex; }
-  .dt-import-box textarea {
-    width: 100%; height: 74px; resize: vertical; padding: 7px 8px; border-radius: 8px;
-    border: 1px solid var(--border); background: var(--glass-input); color: var(--text);
-    font-family: var(--font-body); font-size: 12px; outline: none;
-  }
+  .dt-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-ring); }
   .dt-foot {
     flex: 0 0 auto; padding: 9px 12px; border-top: 1px solid var(--border);
     background: var(--glass-subtle); display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
@@ -1060,11 +1081,125 @@ inline std::string GetStudioUiHtml() {
       animation: none !important;
     }
   }
+
+  /* Blue Archive 2-Stage Vertical Squash Transition Overlay (Arona & Plana) */
+  #ba-transition-root {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    pointer-events: none;
+    visibility: hidden;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    contain: strict;
+  }
+  #ba-transition-root.ba-active {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  #ba-stage {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+    overflow: hidden;
+  }
+  #ba-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #ba-slit-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    will-change: opacity;
+    background: linear-gradient(180deg, rgba(146,214,255,0.92) 0%, rgba(255,255,255,1) 46%, rgba(235,249,255,1) 54%, rgba(168,224,255,0.92) 100%);
+  }
+  #ba-logo-layer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  #ba-logo-wrap {
+    width: min(47vh, 64vw);
+    height: min(47vh, 64vw);
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+    opacity: 0;
+    display: grid;
+    place-items: center;
+  }
+  #ba-logo-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    display: block;
+  }
+  #ba-halo-group, #ba-s-group {
+    will-change: opacity;
+  }
+  body.is-booting {
+    background: transparent !important;
+  }
+  body.is-booting .backdrop,
+  body.is-booting .shell {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
 </style>
 </head>
 )HTML";
 
-  html += R"HTML(<body>
+  html += R"HTML(<body class="is-booting">
+<div id="ba-transition-root" class="ba-active" aria-hidden="true">
+  <div id="ba-stage">
+    <canvas id="ba-canvas"></canvas>
+    <div id="ba-slit-glow"></div>
+    <div id="ba-logo-layer">
+      <div id="ba-logo-wrap">
+        <svg id="ba-logo-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="ba-halo-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="4.0" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            <filter id="ba-s-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="0" stdDeviation="1.8" flood-color="#ffffff" flood-opacity="0.58"/>
+              <feDropShadow id="ba-s-glow-flood" dx="0" dy="0" stdDeviation="5.5" flood-color="#7cd0ff" flood-opacity="0.28"/>
+            </filter>
+            <linearGradient id="ba-halo-grad" x1="15%" y1="10%" x2="85%" y2="90%">
+              <stop id="ba-halo-stop-0" offset="0%" stop-color="#8ed8ff" stop-opacity="0.92"/>
+              <stop id="ba-halo-stop-1" offset="50%" stop-color="#dff6ff" stop-opacity="0.96"/>
+              <stop id="ba-halo-stop-2" offset="100%" stop-color="#76ceff" stop-opacity="0.92"/>
+            </linearGradient>
+          </defs>
+          <g id="ba-halo-group" opacity="0">
+            <circle id="ba-halo-aura" cx="120" cy="120" r="106" fill="none" stroke="#8ed8ff" stroke-opacity="0.24" stroke-width="16" filter="url(#ba-halo-glow)"/>
+            <circle cx="120" cy="120" r="106" fill="none" stroke="url(#ba-halo-grad)" stroke-width="11"/>
+          </g>
+          <g id="ba-s-group" filter="url(#ba-s-glow)" opacity="0">
+            <polygon fill="#ffffff" points="88.25,37.50 151.75,37.50 166.24,62.60 73.76,62.60"/>
+            <polygon fill="#ffffff" points="136.00,65.20 167.51,65.20 151.75,92.50"/>
+            <polygon fill="#ffffff" points="104.12,65.20 135.24,119.10 119.36,146.60 88.25,92.70"/>
+            <polygon fill="#ffffff" points="136.52,121.30 167.63,175.00 151.75,202.50 88.25,202.50 72.37,175.00 88.25,147.50 104.12,175.00 135.88,175.00 120.64,148.80"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="backdrop" id="backdrop">
   <div class="bg-static-sky"></div>
   <div class="bg-static-room"></div>
@@ -1124,7 +1259,7 @@ inline std::string GetStudioUiHtml() {
       <button type="button" id="btnImport" class="btn-ba"><span>Import character</span></button>
       <button type="button" id="btnUpdateAll" class="btn">Update all</button>
       <button type="button" id="btnRefresh" class="btn" title="Rescan library">Refresh</button>
-      <button type="button" id="btnCloseToTray" class="devtools-btn is-hidden" title="Close to system tray" aria-label="Close to system tray" style="border-color:rgba(244,63,94,.28);color:#e11d48;">
+      <button type="button" id="btnCloseToTray" class="devtools-btn is-hidden" title="Close to system tray" aria-label="Close to system tray" style="border-color:var(--danger-soft);color:var(--danger);">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </button>
     </div>
@@ -1138,28 +1273,25 @@ inline std::string GetStudioUiHtml() {
       </div>
     </section>
 
-    <div class="panel-resizer" id="panelResizer" role="separator" aria-orientation="vertical" aria-label="Resize workspace panel" title="Drag to resize workspace"></div>
+    <div class="panel-resizer" id="panelResizer" role="separator" aria-orientation="vertical" aria-label="Resize workspace panel" title="Drag to resize workspace">
+      <button type="button" id="btnCollapsePanel" class="panel-collapse-btn" title="Hide workspace panel" aria-label="Hide workspace panel">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
 
     <section class="workspace-panel" id="workspacePanel">
       <div class="selected-hero">
-        <button type="button" id="btnCollapsePanel" class="panel-collapse-btn" title="Hide workspace panel" aria-label="Hide workspace panel">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <div class="hero-empty" id="heroEmpty">Select a Memorial Lobby below to set it as your desktop wallpaper or edit it in Studio.</div>
+        <div class="hero-empty" id="heroEmpty">Select a Memorial Lobby below to set it as your desktop wallpaper or preview &amp; edit it.</div>
         <div class="hero-row" id="heroBody" style="display:none;">
           <div class="hero-thumb" id="heroPreview"></div>
           <div class="hero-info">
             <div class="hero-title-row">
               <h2 class="hero-title" id="heroTitle"></h2>
-              <div class="hero-meta" id="heroMeta"></div>
             </div>
             <div class="hero-actions">
               <button type="button" id="btnWallpaper" class="btn-ba"><span>Use as wallpaper</span></button>
-              <button type="button" id="btnStudio" class="btn">Open in Studio</button>
+              <button type="button" id="btnStudio" class="btn">Preview &amp; edit</button>
               <button type="button" id="btnToggleInspector" class="btn" title="Configure this wallpaper's settings">Wallpaper settings</button>
-              <button type="button" id="btnExport" class="btn">Export WE</button>
-              <button type="button" id="btnFolder" class="btn">Open folder</button>
-              <button type="button" id="btnDelete" class="btn danger">Delete</button>
             </div>
           </div>
         </div>
@@ -1228,7 +1360,7 @@ inline std::string GetStudioUiHtml() {
   </div>
   <div class="ctx-item" id="ctxOpenStudio">
     <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10z"/></svg></span>
-    <span>Open in Studio</span>
+    <span>Preview &amp; edit</span>
   </div>
   <div class="ctx-sep"></div>
   <div class="ctx-item" id="ctxOpenFolder">
@@ -1316,14 +1448,14 @@ inline std::string GetStudioUiHtml() {
 
       <div id="impExtractPane" style="display:flex;flex-direction:column;gap:10px;">
         <div class="field">
-          <label>BAAD folder (baad.exe and baax.exe)</label>
+          <label id="impBaadLabel">BAAD folder (baad.exe and baax.exe)</label>
           <div class="field-row">
             <input id="impBaadDir" type="text" placeholder="Locate folder containing baad.exe and baax.exe" autocomplete="off">
             <button type="button" id="impBrowseBaad" class="btn">Browse</button>
           </div>
         </div>
         <div class="field">
-          <label>AssetStudio CLI (AssetStudio.CLI.exe)</label>
+          <label id="impCliLabel">AssetStudio CLI (AssetStudio.CLI.exe)</label>
           <div class="field-row">
             <input id="impCliPath" type="text" placeholder="Locate AssetStudio.CLI.exe" autocomplete="off">
             <button type="button" id="impBrowseCli" class="btn">Browse</button>
@@ -1424,7 +1556,7 @@ inline std::string GetStudioUiHtml() {
     <div class="modal-body">
       <p class="confirm-text" id="delSummary"></p>
       <p class="confirm-sub" id="delPath"></p>
-      <p class="confirm-sub">The folder will be moved to the Windows Recycle Bin so you can restore it anytime.</p>
+      <p class="confirm-sub" id="delTrashNote">The folder will be moved to the Windows Recycle Bin so you can restore it anytime.</p>
       <div class="modal-err" id="delErr"></div>
     </div>
     <div class="modal-foot">
@@ -1473,7 +1605,7 @@ inline std::string GetStudioUiHtml() {
         <label class="we-check"><input id="setStartFullscreen" type="checkbox" checked></label>
       </div>
       <div class="prop-row-inline">
-        <span class="prop-label">Run Shittim Chest on Windows startup</span>
+        <span class="prop-label" id="setStartupLabel">Run Shittim Chest on Windows startup</span>
         <label class="we-check"><input id="setLaunchOnStartup" type="checkbox"></label>
       </div>
 
@@ -1533,7 +1665,7 @@ inline std::string GetStudioUiHtml() {
       <div class="field">
         <label for="setProjectsDir">Projects folder (myprojects)</label>
         <div class="field-row">
-          <input id="setProjectsDir" type="text" placeholder="Wallpaper Engine myprojects folder" autocomplete="off">
+          <input id="setProjectsDir" type="text" placeholder="e.g. C:\Program Files (x86)\Steam\steamapps\common\wallpaper_engine\projects\myprojects" autocomplete="off">
           <button type="button" id="setBrowseProjects" class="btn">Browse</button>
           <button type="button" id="setClearProjects" class="btn" title="Clear projects folder">Clear</button>
         </div>
@@ -1553,6 +1685,9 @@ inline std::string GetStudioUiHtml() {
         <select id="setBgmTrack" class="sel" style="width:100%;">
           <option value="aoharu">Aoharu (Original)</option>
           <option value="aoharu_concert">Aoharu (Sound Archive Concert)</option>
+          <option value="aoharu_band">Aoharu (Band Arrange)</option>
+          <option value="re_aoharu">RE Aoharu</option>
+          <option value="aoharu_orchestra">Aoharu (Sound Archive Orchestra)</option>
         </select>
       </div>
       <div class="prop-row">
@@ -1563,18 +1698,18 @@ inline std::string GetStudioUiHtml() {
         <input id="setBgmVol" class="prop-range" type="range" min="0" max="1" step="0.05">
       </div>
       <div class="prop-row-inline">
-        <span class="prop-label">Enable BGM</span>
-        <label class="we-check"><input id="setBgmEnabled" type="checkbox"></label>
+        <span class="prop-label">Mute BGM</span>
+        <label class="we-check"><input id="setBgmMute" type="checkbox"></label>
       </div>
       <div class="prop-row">
         <div class="prop-row-inline">
-          <span class="prop-label">Assistant voice volume (Arona &amp; Plana)</span>
+          <span class="prop-label">Arona &amp; Plana voice volume</span>
           <span class="prop-val" id="setVoiceVolVal">85%</span>
         </div>
         <input id="setVoiceVol" class="prop-range" type="range" min="0" max="1" step="0.05">
       </div>
       <div class="prop-row-inline">
-        <span class="prop-label">Mute assistant voice</span>
+        <span class="prop-label">Mute Arona &amp; Plana</span>
         <label class="we-check"><input id="setVoiceMute" type="checkbox"></label>
       </div>
     </div>
@@ -1728,7 +1863,10 @@ inline std::string GetStudioUiHtml() {
     defaultProjectsDir: "",
     theme: localStorage.getItem("shittim_theme") === "plana" ? "plana" : "arona",
     bgmEnabled: localStorage.getItem("shittim_bgm_enabled") !== "off",
-    bgmTrack: localStorage.getItem("shittim_bgm_track") === "aoharu_concert" ? "aoharu_concert" : "aoharu",
+    bgmTrack: (() => {
+      const saved = localStorage.getItem("shittim_bgm_track");
+      return ["aoharu", "aoharu_concert", "aoharu_band", "re_aoharu", "aoharu_orchestra"].includes(saved) ? saved : "aoharu";
+    })(),
     bgmVolume: (() => {
       const raw = localStorage.getItem("shittim_bgm_vol");
       const v = raw === null ? 0.35 : Number(raw);
@@ -1753,6 +1891,9 @@ inline std::string GetStudioUiHtml() {
   const SHITTIM_BGM_TRACKS = {
     aoharu: { label: "Aoharu (Original)", file: "bgm/Track_34_Nor_Aoharu.ogg" },
     aoharu_concert: { label: "Aoharu (Sound Archive Concert)", file: "bgm/Sound_Archive_Concert_Aoharu.ogg" },
+    aoharu_band: { label: "Aoharu (Band Arrange)", file: "bgm/Track_152_Mitsukiyo_Aoharu_Band_Arrange.ogg" },
+    re_aoharu: { label: "RE Aoharu", file: "bgm/Track_59_Nor_RE_Aoharu.ogg" },
+    aoharu_orchestra: { label: "Aoharu (Sound Archive Orchestra)", file: "bgm/Sound_Archive_Orchestra_Aoharu.ogg" },
   };
 
   const SHITTIM_THEMES = {
@@ -2146,6 +2287,7 @@ inline std::string GetStudioUiHtml() {
     let audio = null;
     let blobUrl = null;
     let playToken = 0;
+    let activeOnDone = null;
     let decodeCtx = null;
     let lipEnv = null;
     const LIP_FPS = 30;
@@ -2200,6 +2342,7 @@ inline std::string GetStudioUiHtml() {
       const myToken = ++playToken;
       const cfg = getDevCfg();
       if (!filename || cfg.voice.muted || cfg.voice.volume <= 0.001) return false;
+      activeOnDone = (typeof onDone === "function") ? onDone : null;
       const url = resolveVoiceUrl(filename);
       const vol = Math.max(0, Math.min(1, cfg.voice.volume));
       lipSyncEnabled = Boolean(opts && opts.lipSync);
@@ -2208,12 +2351,14 @@ inline std::string GetStudioUiHtml() {
 
       const finish = () => {
         if (myToken !== playToken) return;
+        const cb = activeOnDone;
+        activeOnDone = null;
         lipSyncEnabled = false;
         lipEnv = null;
         if (audio) { try { audio.onended = null; audio.onerror = null; } catch (_) {} audio = null; }
         revokeBlob();
         if (typeof ShittimBgm !== "undefined") ShittimBgm.setDucked(false);
-        if (typeof onDone === "function") onDone();
+        if (typeof cb === "function") cb("ended");
       };
 
       fetch(url)
@@ -2251,12 +2396,14 @@ inline std::string GetStudioUiHtml() {
 
     function sync() {
       const cfg = getDevCfg();
-      if (cfg.voice.muted) { stop(); return; }
+      if (cfg.voice.muted) { stop(true, "muted"); return; }
       if (audio) audio.volume = Math.max(0, Math.min(1, cfg.voice.volume));
     }
 
-    function stop() {
+    function stop(notifyDone = false, reason = "stopped") {
       playToken++;
+      const cb = activeOnDone;
+      activeOnDone = null;
       lipSyncEnabled = false;
       lipEnv = null;
       if (typeof ShittimBgm !== "undefined") ShittimBgm.setDucked(false);
@@ -2265,7 +2412,10 @@ inline std::string GetStudioUiHtml() {
         audio = null;
       }
       revokeBlob();
+      if (notifyDone && typeof cb === "function") cb(reason);
     }
+
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stop(true, "hidden"); });
 
     return { play, sync, stop, isLipSyncActive, getLipLevel };
   })();
@@ -2309,8 +2459,8 @@ inline std::string GetStudioUiHtml() {
       const cur = audio;
       const step = (now) => {
         if (audio !== cur) return;
-        const k = Math.min(1, (now - t0) / durationMs);
-        cur.volume = startVol + (endVol - startVol) * k;
+        const k = Math.max(0, Math.min(1, (now - t0) / durationMs));
+        cur.volume = Math.max(0, Math.min(1, startVol + (endVol - startVol) * k));
         if (k < 1) { fadeRaf = requestAnimationFrame(step); }
         else { fadeRaf = 0; if (onDone) onDone(); }
       };
@@ -2425,7 +2575,8 @@ inline std::string GetStudioUiHtml() {
       }
       const pct = Math.round(state.bgmVolume * 100) + "%";
       ["dtBgmTrack", "setBgmTrack"].forEach((k) => { const n = document.getElementById(k); if (n) n.value = id; });
-      ["dtBgmEnabled", "setBgmEnabled"].forEach((k) => { const n = document.getElementById(k); if (n) n.checked = Boolean(state.bgmEnabled); });
+      const bgmMuteEl = document.getElementById("setBgmMute");
+      if (bgmMuteEl) bgmMuteEl.checked = !state.bgmEnabled;
       ["dtBgmVol", "setBgmVol"].forEach((k) => { const n = document.getElementById(k); if (n) n.value = String(state.bgmVolume); });
       ["dtBgmVolVal", "setBgmVolVal"].forEach((k) => { const n = document.getElementById(k); if (n) n.textContent = pct; });
     }
@@ -2446,7 +2597,7 @@ inline std::string GetStudioUiHtml() {
         loadTrack(state.bgmTrack);
       } else {
         disarmUnlock();
-        fadeTo(0, 200, () => { if (!state.bgmEnabled && audio) audio.pause(); });
+        fadeTo(0, 200, () => { if (!state.bgmEnabled) disposeAudio(); });
       }
     }
 
@@ -2455,7 +2606,10 @@ inline std::string GetStudioUiHtml() {
       state.bgmVolume = v;
       if (persist) localStorage.setItem("shittim_bgm_vol", String(v));
       syncUi();
-      if (audio && !audio.paused) fadeTo(targetVolume(), 120);
+      if (audio && !audio.paused) {
+        stopFade();
+        audio.volume = targetVolume();
+      }
     }
 
     function setDucked(flag) {
@@ -2469,6 +2623,7 @@ inline std::string GetStudioUiHtml() {
 
     function pauseForStudio() {
       studioPaused = true;
+      disarmUnlock();
       if (audio && !audio.paused) {
         fadeTo(0, 180, () => { if (studioPaused && audio) audio.pause(); });
       }
@@ -2858,39 +3013,40 @@ inline std::string GetStudioUiHtml() {
         idleVoiceTimer = 0;
         if (!canPlay()) return;
         idleVoiceBusy = true;
-        const finishCycle = () => {
+        const finishCycle = (immediate = false) => {
           if (myToken !== idleVoiceToken) return;
           idleVoiceBusy = false;
           idleLoopCount = 0;
           idleTargetLoops = rollIdleTargetLoops(prof);
           idleWaitingForLoop = true;
-          hideSpeech(350);
+          hideSpeech(immediate ? 0 : 350);
         };
 )HTML";
 
   html += R"HTML(        const comp = companionProfile;
         const hasDuo = isFirst && comp && companionIdleAnim === comp.anim && Array.isArray(comp.followUpPool) && comp.followUpPool.length;
         const onAronaDone = () => {
-          if (!canPlay()) { idleVoiceBusy = false; return; }
-          if (hasDuo) {
+          if (!canPlay()) { idleVoiceBusy = false; hideSpeech(0); return; }
+          if (hasDuo && !getDevCfg().voice.muted) {
             const fPick = comp.followUpPool[Math.floor(Math.random() * comp.followUpPool.length)];
             idleFollowUpTimer = setTimeout(() => {
               idleFollowUpTimer = 0;
-              if (!canPlay()) { idleVoiceBusy = false; return; }
-              const ok = ShittimVoice.play(fPick, finishCycle);
+              if (!canPlay()) { idleVoiceBusy = false; hideSpeech(0); return; }
+              const ok = ShittimVoice.play(fPick, (reason) => finishCycle(reason === "muted" || reason === "hidden"));
               if (ok) setClassroomVoiceSpeech(fPick);
-              else finishCycle();
+              else finishCycle(true);
             }, Math.max(0, Number(comp.followUpGapMs) || 350));
           } else {
-            finishCycle();
+            finishCycle(getDevCfg().voice.muted);
           }
         };
         const seqGapMs = Math.max(0, Number(prof.seqGapMs) || 350);
         const playSeq = (idx) => {
-          if (!canPlay()) { idleVoiceBusy = false; return; }
+          if (!canPlay()) { idleVoiceBusy = false; hideSpeech(0); return; }
           if (idx >= seq.length) { onAronaDone(); return; }
-          const nextStep = () => {
-            if (!canPlay()) { idleVoiceBusy = false; return; }
+          const nextStep = (reason) => {
+            if (!canPlay()) { idleVoiceBusy = false; hideSpeech(0); return; }
+            if (reason === "muted" || reason === "hidden") { finishCycle(true); return; }
             if (idx + 1 >= seq.length) { onAronaDone(); return; }
             idleFollowUpTimer = setTimeout(() => {
               idleFollowUpTimer = 0;
@@ -2922,8 +3078,7 @@ inline std::string GetStudioUiHtml() {
         if (idleLoopCount >= (idleTargetLoops || 2)) {
           startIdleTalkDelay(false);
         }
-      } else {
-        if (idleVoiceTimer) { clearTimeout(idleVoiceTimer); idleVoiceTimer = 0; }
+      } else if (!idleVoiceTimer) {
         startIdleTalkDelay(idlePendingIsFirst);
       }
     }
@@ -2938,6 +3093,8 @@ inline std::string GetStudioUiHtml() {
       if (transitionTimer) { clearTimeout(transitionTimer); transitionTimer = 0; }
       if (closeExitTimer) { clearTimeout(closeExitTimer); closeExitTimer = 0; }
       if (talkResetTimer) { clearTimeout(talkResetTimer); talkResetTimer = 0; }
+      clearVoiceCues();
+      clearBlinkTimer();
       clearIdleVoiceTimers();
       clearPendingHold();
     }
@@ -3224,6 +3381,7 @@ void main() {
       return holoFbo;
     }
 
+    const HOLO_TRI_CORNER_RADIUS = 0.04; // 0 = sharp, 0.04 = subtle rounded (matches SHARD_CORNER_RADIUS), max 0.35
     function createHoloTriPipeline() {
       if (!gl) return null;
       const vsSrc = `
@@ -3247,11 +3405,12 @@ varying vec2 v_local;
 varying float v_alpha;
 varying float v_shade;
 uniform vec3 u_color;
+uniform vec3 u_color2;
 uniform float u_pass;
 float sdBaTriangle(vec2 p) {
-  vec2 v0 = vec2(-0.9609375, -0.7265625);
-  vec2 v1 = vec2( 0.9609375, -0.7265625);
-  vec2 v2 = vec2( 0.0,        0.9140625);
+  vec2 v0 = vec2(-0.8660254, -0.5);
+  vec2 v1 = vec2( 0.8660254, -0.5);
+  vec2 v2 = vec2( 0.0,        1.0);
   vec2 e0 = v1 - v0, e1 = v2 - v1, e2 = v0 - v2;
   vec2 o0 = p - v0,  o1 = p - v1,  o2 = p - v2;
   vec2 n0 = o0 - e0 * clamp(dot(o0, e0) / dot(e0, e0), 0.0, 1.0);
@@ -3263,20 +3422,28 @@ float sdBaTriangle(vec2 p) {
              && (e2.x * o2.y - e2.y * o2.x >= 0.0);
   return sqrt(d2) * (inside ? -1.0 : 1.0);
 }
+float sdBaTriangleRounded(vec2 p, float r) {
+  float cr = clamp(r, 0.0, 0.42);
+  if (cr <= 0.0001) return sdBaTriangle(p);
+  float s = max(0.08, 1.0 - cr * 2.0);
+  return sdBaTriangle(p / s) * s - cr;
+}
 void main() {
-  float r = 0.018;
-  float sc = 1.0 - r;
-  float d = sdBaTriangle(v_local / sc) * sc - r;
+  float d = sdBaTriangleRounded(v_local, ${Math.max(0, Math.min(0.42, HOLO_TRI_CORNER_RADIUS)).toFixed(4)});
+  vec3 baseCol = mix(u_color, u_color2, clamp(v_shade * 0.72, 0.0, 1.0));
   if (u_pass < 0.5) {
-    float halo = exp(-max(d, 0.0) * 1.80) * 1.08;
+    float halo = exp(-max(d, 0.0) * 2.15) * 0.82;
     if (halo <= 0.006) discard;
-    gl_FragColor = vec4(mix(u_color, vec3(1.0), 0.38 * v_shade * halo), halo * v_alpha);
+    gl_FragColor = vec4(mix(baseCol, vec3(1.0), 0.45 * halo), halo * v_alpha * 0.65);
     return;
   }
-  float cov = 1.0 - smoothstep(-0.032, 0.032, d);
+  float cov = 1.0 - smoothstep(-0.018, 0.018, d);
   if (cov <= 0.004) discard;
-  vec3 col = mix(u_color, vec3(1.0), clamp(v_shade, 0.0, 1.0));
-  gl_FragColor = vec4(col, cov * v_alpha);
+  float grad = clamp(0.48 + v_local.y * 0.42 + v_local.x * 0.22, 0.0, 1.0);
+  float rim = smoothstep(-0.11, -0.004, d) * 0.44;
+  vec3 col = mix(baseCol, vec3(1.0), clamp(0.18 + grad * 0.48 + v_shade * 0.24 + rim, 0.0, 0.96));
+  float glassAlpha = cov * v_alpha * (0.58 + grad * 0.36 + rim * 0.25);
+  gl_FragColor = vec4(col, clamp(glassAlpha, 0.0, 0.96));
 }`;
       const compile = (type, src) => {
         const sh = gl.createShader(type);
@@ -3304,6 +3471,7 @@ void main() {
         aShade: gl.getAttribLocation(prog, "a_shade"),
         uMvp: gl.getUniformLocation(prog, "u_mvp"),
         uColor: gl.getUniformLocation(prog, "u_color"),
+        uColor2: gl.getUniformLocation(prog, "u_color2"),
         uPass: gl.getUniformLocation(prog, "u_pass"),
         buf: new Float32Array(40 * 6 * 6),
       };
@@ -3349,16 +3517,14 @@ void main() {
       return { cx: (minX + maxX) * 0.5, cy: (minY + maxY) * 0.5, w: Math.max(40, maxX - minX), h: maxY - minY };
     }
 
-    function drawHoloTriangles(charBox, mvpMat, col, effGlow, alphaAmt, userGlow, layer) {
+    function drawHoloTriangles(charBox, mvpMat, col, effGlow, mixAmt, alphaAmt, userGlow, layer) {
       if (!holoTri || !gl || !charBox) return;
-      const now = performance.now();
+      if (effGlow <= 0.01 || alphaAmt <= 0.015) return;
       const totalMs = Math.max(400, Number(getDevCfg().stage.holoDurationMs) || 1000);
-      const phaseMs = closeMode === "demat" ? Math.max(120, totalMs * 0.28) : Math.max(180, totalMs * 0.42);
-      const phaseP = Math.max(0, Math.min(1, (now - holoPhaseStart) / phaseMs));
+      const phaseMs = closeMode === "demat" ? Math.max(120, totalMs * 0.28) : Math.max(380, totalMs * 0.96);
+      const phaseP = Math.max(0, Math.min(1, ((holoClock - holoPhaseClockStart) * 1000) / phaseMs));
       const seed = Math.floor(holoPhaseStart) * 0.0173 + layer * 97.1;
       const sizeScale = Math.min(1.45, 0.65 + userGlow * 0.35);
-      // Stratified 4-quadrant distribution: guaranteed balanced left/right AND top/bottom every burst
-      // Back layer (0): 4 large triangles (1 per quadrant); Front layer (1): 8 small triangles (2 per quadrant)
       const QUADS = [[-1, 1], [1, 1], [-1, -1], [1, -1]];
       const count = layer === 0 ? 4 : 8;
       const heroIdx = Math.floor(triHash(seed + 0.7) * 4) % 4;
@@ -3366,7 +3532,7 @@ void main() {
       const buf = holoTri.buf;
       let ptr = 0;
       let drawn = 0;
-      const QUAD = [[-2.6, -2.6], [2.6, -2.6], [2.6, 2.6], [-2.6, -2.6], [2.6, 2.6], [-2.6, 2.6]];
+      const QUAD = [[-2.4, -2.4], [2.4, -2.4], [2.4, 2.4], [-2.4, -2.4], [2.4, 2.4], [-2.4, 2.4]];
       const spanX = Math.max(charBox.w, charBox.h * 0.58);
       const spanY = charBox.h;
 
@@ -3374,13 +3540,12 @@ void main() {
         const s = seed + i * 31.7;
         const q = QUADS[i % 4];
         const qx = q[0], qy = q[1];
-        // Back geometric shards materialize slightly earlier; small bright shards pop & drift upward
         const startT = layer === 0 ? (0.04 + triHash(s + 1.1) * 0.16) : (0.10 + triHash(s + 1.1) * 0.24);
-        const lifeT = layer === 0 ? (0.62 + triHash(s + 2.3) * 0.22) : (0.52 + triHash(s + 2.3) * 0.26);
+        const rawLifeT = layer === 0 ? (0.62 + triHash(s + 2.3) * 0.22) : (0.54 + triHash(s + 2.3) * 0.24);
+        const lifeT = Math.max(0.15, Math.min(rawLifeT, 0.98 - startT));
         const u = (phaseP - startT) / lifeT;
         if (u <= 0.001 || u >= 0.999) continue;
 
-        // Smooth small -> big -> small scale arc matching slow-mo BA hologram shards
         const scaleEnv = Math.pow(Math.sin(u * Math.PI), 0.70);
         const nx = qx * (layer === 0 ? (0.05 + triHash(s + 3.7) * 0.22) : (0.08 + triHash(s + 3.7) * 0.28));
         const ny = qy * (layer === 0 ? (0.05 + triHash(s + 5.3) * 0.22) : (0.05 + triHash(s + 5.3) * 0.28));
@@ -3389,8 +3554,8 @@ void main() {
         const dir = triHash(s + 11.3) > 0.5 ? 1 : -1;
 
         const baseR = layer === 0
-          ? (0.048 + triHash(s + 13.9) * 0.040)
-          : (0.010 + triHash(s + 13.9) * 0.011);
+          ? (0.052 + triHash(s + 13.9) * 0.042)
+          : (0.012 + triHash(s + 13.9) * 0.013);
         const radius = spanY * baseR * sizeScale * scaleEnv;
         if (radius <= 0.5) continue;
 
@@ -3398,13 +3563,13 @@ void main() {
         const cy = charBox.cy + (ny + vy * u) * spanY;
         const isHero = layer === 0 && i === heroIdx;
         const baseAlpha = layer === 0
-          ? (isHero ? 0.86 : (0.38 + triHash(s + 17.3) * 0.22))
-          : (0.90 + triHash(s + 17.3) * 0.10);
-        const triAlpha = Math.min(0.98, baseAlpha * scaleEnv * Math.min(1.25, effGlow) * alphaAmt);
+          ? (isHero ? 0.84 : (0.42 + triHash(s + 17.3) * 0.24))
+          : (0.86 + triHash(s + 17.3) * 0.12);
+        const triAlpha = Math.min(0.96, baseAlpha * scaleEnv * Math.min(1.25, effGlow) * alphaAmt);
         if (triAlpha <= 0.02) continue;
         const shade = layer === 0
-          ? (isHero ? 0.82 : (0.08 + triHash(s + 19.1) * 0.14))
-          : (0.92 + triHash(s + 19.1) * 0.08);
+          ? (isHero ? 0.85 : (0.18 + triHash(s + 19.1) * 0.45))
+          : (0.45 + triHash(s + 19.1) * 0.55);
 
         for (let v = 0; v < 6; v++) {
           const lx = QUAD[v][0], ly = QUAD[v][1];
@@ -3419,9 +3584,13 @@ void main() {
       }
       if (drawn === 0) return;
 
+      const isPink = col[0] > col[2];
+      const col2 = isPink ? [0.76, 0.74, 1.0] : [0.72, 0.93, 1.0];
+
       gl.useProgram(holoTri.prog);
       gl.uniformMatrix4fv(holoTri.uMvp, false, mvpMat.values);
       gl.uniform3f(holoTri.uColor, col[0], col[1], col[2]);
+      gl.uniform3f(holoTri.uColor2, col2[0], col2[1], col2[2]);
       gl.bindBuffer(gl.ARRAY_BUFFER, holoTri.vbo);
       gl.bufferData(gl.ARRAY_BUFFER, buf.subarray(0, ptr), gl.DYNAMIC_DRAW);
       const stride = 6 * 4;
@@ -3438,9 +3607,9 @@ void main() {
       gl.uniform1f(holoTri.uPass, 0.0);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
       gl.drawArrays(gl.TRIANGLES, 0, drawn * 6);
-      // Pass 1: Crisp sharp BA triangle core
+      // Pass 1: Crisp 60-deg frosted glass triangle with additive prism overlap
       gl.uniform1f(holoTri.uPass, 1.0);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
       gl.drawArrays(gl.TRIANGLES, 0, drawn * 6);
       gl.disableVertexAttribArray(holoTri.aPos);
       gl.disableVertexAttribArray(holoTri.aLocal);
@@ -3475,7 +3644,7 @@ void main() {
         ? opts.charBox
         : ((effGlow > 0.01 && alphaAmt > 0.01) ? extractCharBounds(skel) : null);
       if (charBox && !(opts && opts.skipBackTri)) {
-        drawHoloTriangles(charBox, activeMvp, col, effGlow, alphaAmt, userGlow, 0);
+        drawHoloTriangles(charBox, activeMvp, col, effGlow, mixAmt, alphaAmt, userGlow, 0);
       }
 
       // Step 1: Render the untouched Spine character normally into offscreen transparent FBO
@@ -3521,7 +3690,7 @@ void main() {
       gl.useProgram(null);
 
       if (charBox && !(opts && opts.skipFrontTri)) {
-        drawHoloTriangles(charBox, activeMvp, col, effGlow, alphaAmt, userGlow, 1);
+        drawHoloTriangles(charBox, activeMvp, col, effGlow, mixAmt, alphaAmt, userGlow, 1);
       }
     }
 
@@ -3558,40 +3727,54 @@ void main() {
       applyBoneWorldOffset(touchPointBone, patLerpX, patLerpY, 0.9, 0.65, unit * 1.2, unit * 0.85);
     }
 
-    function updateHologramState(now) {
+    let holoPhaseClockStart = 0;
+
+    function releaseHoloFbo() {
+      if (gl && holoFbo) {
+        try { gl.deleteFramebuffer(holoFbo.fbo); gl.deleteTexture(holoFbo.tex); } catch (_) {}
+      }
+      holoFbo = null;
+    }
+
+    function updateHologramState() {
       const totalMs = Math.max(400, Number(getDevCfg().stage.holoDurationMs) || 1000);
       const dematMs = Math.max(120, totalMs * 0.28);
-      const matMs = Math.max(180, totalMs * 0.42);
+      const matMs = Math.max(380, totalMs * 0.96);
+      const holdMs = Math.max(90, totalMs * 0.213);
+      const overlayEndMs = Math.max(holdMs + 90, totalMs * 0.415);
       const b = el("speechBubble");
+      const elapsed = Math.max(0, (holoClock - holoPhaseClockStart) * 1000);
 
       if (closeMode === "demat") {
-        const p = Math.min(1, (now - holoPhaseStart) / dematMs);
+        const p = Math.min(1, elapsed / dematMs);
         seatedHoloMix = Math.min(1, p * 2.4);
         seatedHoloGlow = Math.sin(Math.min(1, p) * Math.PI);
         seatedAlpha = p < 0.42 ? 1.0 : Math.max(0, 1 - (p - 0.42) / 0.58);
         if (b) b.style.opacity = String(Math.max(0, 1 - p * 1.8));
       } else if (closeMode === "mat") {
-        const p = Math.min(1, (now - holoPhaseStart) / matMs);
-        const holdFrac = 0.52;
-        if (p < holdFrac) {
-          const hp = p / holdFrac;
+        const p = Math.min(1, elapsed / matMs);
+        if (elapsed < holdMs) {
+          const hp = elapsed / holdMs;
           closeAlpha = Math.min(1, hp * 2.2);
           holoMix = 1.0;
           holoGlowAmt = 0.45 + 0.55 * Math.sin(Math.min(1, hp) * Math.PI * 0.85);
           if (b) b.style.opacity = "0";
         } else {
-          const dp = (p - holdFrac) / (1 - holdFrac);
-          const ease = 1 - Math.pow(1 - dp, 2);
+          const ovDp = Math.min(1, (elapsed - holdMs) / (overlayEndMs - holdMs));
+          const ovEase = 1 - Math.pow(1 - ovDp, 2);
+          const triDp = Math.min(1, (elapsed - holdMs) / Math.max(1, matMs - holdMs));
+          const triFade = Math.pow(triDp, 1.45);
           closeAlpha = 1.0;
-          holoMix = Math.max(0, 1 - ease);
-          holoGlowAmt = Math.max(0, 1 - ease);
-          if (b) b.style.opacity = String(ease);
+          holoMix = Math.max(0, 1 - ovEase);
+          holoGlowAmt = Math.max(0, 1 - triFade);
+          if (b) b.style.opacity = String(ovEase);
         }
         if (p >= 1) {
           closeMode = "active";
           closeAlpha = 1;
           holoMix = 0;
           holoGlowAmt = 0;
+          releaseHoloFbo();
           if (b) b.style.opacity = "";
           updateStageHint();
           onStateChanged();
@@ -3603,7 +3786,6 @@ void main() {
       if (!gl || !skeleton || !animState) return;
       const dim = resizeCanvas();
       if (!dim) return;
-      const now = performance.now();
       holoClock += dt;
       const animDt = dt * Math.max(0.1, Number(getDevCfg().stage.timeScale || 1.0));
 
@@ -3614,7 +3796,7 @@ void main() {
       skeleton.updateWorldTransform(window.spine.Physics.update);
 
       if (closeMode === "demat" || closeMode === "mat") {
-        updateHologramState(now);
+        updateHologramState();
       } else if (closeMode === "exiting") {
         closeAlpha = Math.max(0, closeAlpha - (dt > 0 ? dt * 3.8 : 1));
         if (closeAlpha <= 0) {
@@ -3623,6 +3805,7 @@ void main() {
           seatedHoloMix = 0;
           seatedHoloGlow = 0;
           seatedAlpha = 1;
+          releaseHoloFbo();
           updateStageHint();
           updateHitboxOverlay();
           scheduleClassroomIdleVoices();
@@ -3630,7 +3813,7 @@ void main() {
         }
       }
 
-      if (state.theme === "plana") gl.clearColor(0.035, 0.059, 0.106, 1);
+      if (state.theme === "plana") gl.clearColor(0.051, 0.039, 0.086, 1);
       else gl.clearColor(0.831, 0.918, 1.0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
 
@@ -3982,7 +4165,9 @@ void main() {
       try { if (shader) shader.dispose(); } catch (_) {}
       try { if (batcher) batcher.dispose(); } catch (_) {}
       if (gl) {
-        try { if (holoFbo) { gl.deleteFramebuffer(holoFbo.fbo); gl.deleteTexture(holoFbo.tex); } } catch (_) {}
+        releaseHoloFbo();
+        try { if (holoComp) { if (holoComp.prog) gl.deleteProgram(holoComp.prog); if (holoComp.vbo) gl.deleteBuffer(holoComp.vbo); } } catch (_) {}
+        try { if (holoTri) { if (holoTri.prog) gl.deleteProgram(holoTri.prog); if (holoTri.vbo) gl.deleteBuffer(holoTri.vbo); } } catch (_) {}
         try {
           const ext = gl.getExtension("WEBGL_lose_context");
           if (ext) ext.loseContext();
@@ -4040,9 +4225,9 @@ void main() {
       return true;
     }
 
-    function pickIdleForTheme(themeName, skelData) {
+    function pickIdleForTheme(themeName, skelData, forceRandom = false) {
       const wanted = getDevCfg(themeName).stage.idle;
-      if (wanted && wanted !== "random" && skelData.findAnimation(wanted)) {
+      if (!forceRandom && wanted && wanted !== "random" && skelData.findAnimation(wanted)) {
         lastIdleByTheme[themeName] = wanted;
         return wanted;
       }
@@ -4081,7 +4266,9 @@ void main() {
           probeSt.update(0.1);
           probeSt.apply(probe);
           for (const s of probe.slots) {
-            if (s.getAttachment() && s.color.a > 0.01) bgNames.add(s.data.name);
+            const nm = s.data.name || "";
+            const isFurniture = !/wateringpot/i.test(nm) && /(?:^|_)(?:desk|chair|pot\d*|pot_night)(?:$|_)/i.test(nm);
+            if (isFurniture || (s.getAttachment() && s.color.a > 0.01)) bgNames.add(nm);
           }
         }
         bgSlotNames = bgNames;
@@ -4351,6 +4538,7 @@ void main() {
       // Beat 2: Dematerialize seated character (~280ms)
       closeMode = "demat";
       holoPhaseStart = performance.now();
+      holoPhaseClockStart = holoClock;
       await new Promise((r) => { transitionTimer = setTimeout(r, dematMs); });
       transitionTimer = 0;
       const ok = await loadTask;
@@ -4390,6 +4578,7 @@ void main() {
       holoGlowAmt = 1.0;
       closeMode = "mat";
       holoPhaseStart = performance.now();
+      holoPhaseClockStart = holoClock;
       setDefaultSpeech();
       if (exitDone) playWorkInNow();
       else { workInPending = true; pendingWorkIn = playWorkInNow; }
@@ -4397,9 +4586,28 @@ void main() {
       onStateChanged();
     }
 
+    function restoreSeated() {
+      if (ready && animState && skeleton && idleAnim && skeleton.data.findAnimation(idleAnim)) {
+        animState.clearTrack(2);
+        animState.clearTrack(3);
+        animState.clearTrack(5);
+        animState.clearTrack(6);
+        skeleton.setToSetupPose();
+        animState.setAnimation(1, idleAnim, true);
+        if (companionIdleAnim && skeleton.data.findAnimation(companionIdleAnim)) {
+          animState.setAnimation(4, companionIdleAnim, true);
+        } else {
+          animState.clearTrack(4);
+        }
+        animState.apply(skeleton);
+        if (window.spine) skeleton.updateWorldTransform(window.spine.Physics.reset);
+      }
+    }
+
     function replayTransition() {
       if (!ready || !animState) return;
       clearCloseTimers();
+      talkToken++;
       closeSpeaking = false;
       workInPending = false;
       ShittimVoice.stop();
@@ -4410,14 +4618,16 @@ void main() {
       closeAlpha = 0;
       holoMix = 0;
       holoGlowAmt = 0;
+      seatedHoloMix = 0;
+      seatedHoloGlow = 0;
+      seatedAlpha = 1;
       closeMode = "idle";
-      if (skeleton && idleAnim && skeleton.data.findAnimation(idleAnim)) {
-        animState.setAnimation(1, idleAnim, true);
-      }
+      restoreSeated();
       enterCloseUp();
     }
 
     let voiceCueTimers = [];
+    let maxExprTrack = 6;
 
     function clearVoiceCues() {
       for (const tid of voiceCueTimers) clearTimeout(tid);
@@ -4442,6 +4652,7 @@ void main() {
         for (const layer of spec.layers) {
           if (!layer || !layer.anim || !d.findAnimation(String(layer.anim))) continue;
           const tr = Number.isInteger(layer.track) ? layer.track : nextTrack++;
+          if (tr > maxExprTrack) maxExprTrack = tr;
           closeAnimState.setAnimation(tr, String(layer.anim), Boolean(layer.loop));
           if (!layer.loop && layer.holdMs != null) {
             closeAnimState.addEmptyAnimation(tr, Number(layer.mixOut) || 0.22, Math.max(0, Number(layer.holdMs) / 1000));
@@ -4485,8 +4696,9 @@ void main() {
               blink.timeScale = Math.min(1.0, Math.max(0.45, rawDur / 0.16));
             }
           }
-          closeAnimState.setEmptyAnimation(5, Math.max(0.28, mixOut * 0.85));
-          closeAnimState.setEmptyAnimation(6, Math.max(0.28, mixOut * 0.85));
+          for (let tr = 5; tr <= maxExprTrack; tr++) {
+            closeAnimState.setEmptyAnimation(tr, Math.max(0.28, mixOut * 0.85));
+          }
           blinkClearTimer = setTimeout(() => {
             blinkClearTimer = 0;
             if (myTok !== talkToken || !closeSkeleton || !closeAnimState) return;
@@ -4499,8 +4711,9 @@ void main() {
           }, 240);
         } else {
           closeAnimState.setEmptyAnimation(3, Math.max(0.25, mixOut));
-          closeAnimState.setEmptyAnimation(5, Math.max(0.25, mixOut * 0.85));
-          closeAnimState.setEmptyAnimation(6, Math.max(0.25, mixOut * 0.85));
+          for (let tr = 5; tr <= maxExprTrack; tr++) {
+            closeAnimState.setEmptyAnimation(tr, Math.max(0.25, mixOut * 0.85));
+          }
         }
         activeExpr = "";
         onStateChanged();
@@ -4595,22 +4808,26 @@ void main() {
       clearVoiceCues();
       if (talkResetTimer) { clearTimeout(talkResetTimer); talkResetTimer = 0; }
       closeSpeaking = true;
-      const resetWhenDone = () => {
+      const resetWhenDone = (immediate = false) => {
         if (myTalkToken !== talkToken) return;
         closeSpeaking = false;
         clearVoiceCues();
-        hideSpeech(420);
+        hideSpeech(immediate ? 0 : 420);
         if (talkResetTimer) { clearTimeout(talkResetTimer); talkResetTimer = 0; }
-        talkResetTimer = setTimeout(() => {
-          talkResetTimer = 0;
-          if (myTalkToken !== talkToken) return;
-          if (closeSkeleton && closeAnimState) setExpression("", 0.55, true);
-        }, 260);
+        if (immediate) {
+          if (closeSkeleton && closeAnimState) setExpression("", 0.35, true);
+        } else {
+          talkResetTimer = setTimeout(() => {
+            talkResetTimer = 0;
+            if (myTalkToken !== talkToken) return;
+            if (closeSkeleton && closeAnimState) setExpression("", 0.55, true);
+          }, 260);
+        }
       };
 
       const playStep = (idx) => {
         if (myTalkToken !== talkToken) return;
-        if (idx >= steps.length) { resetWhenDone(); return; }
+        if (idx >= steps.length) { resetWhenDone(false); return; }
         const step = steps[idx];
         clearVoiceCues();
         if (step.text) setSpeech(step.text);
@@ -4630,10 +4847,14 @@ void main() {
         } else if (closeSkeleton && closeAnimState && (step.expression || step.overlay || (Array.isArray(step.layers) && step.layers.length))) {
           hasVisual = applyExpressionLayers(step, 0.25, true);
         }
-        const onStepDone = () => {
+        const onStepDone = (reason) => {
           if (myTalkToken !== talkToken) return;
+          if (reason === "muted" || reason === "hidden") {
+            resetWhenDone(true);
+            return;
+          }
           if (idx + 1 < steps.length) playStep(idx + 1);
-          else resetWhenDone();
+          else resetWhenDone(false);
         };
         const startedAudio = step.voice
           ? ShittimVoice.play(step.voice, onStepDone, { lipSync: step.lipSync !== false })
@@ -4673,6 +4894,8 @@ void main() {
       }
       const a = playGuarded(closeAnimState, d, 1, name + "_A", false);
       const m = playGuarded(closeAnimState, d, 2, name + "_M", false);
+      if (a) closeAnimState.addEmptyAnimation(1, 0.25, 0);
+      if (m) closeAnimState.addEmptyAnimation(2, 0.25, 0);
       return a || m;
     }
 
@@ -4702,17 +4925,6 @@ void main() {
       if (b) b.style.opacity = "";
       if (closeMode === "idle") return;
 
-      const restoreSeated = () => {
-        if (ready && animState && skeleton && idleAnim && skeleton.data.findAnimation(idleAnim)) {
-          animState.setAnimation(1, idleAnim, true);
-          if (companionIdleAnim && skeleton.data.findAnimation(companionIdleAnim)) {
-            animState.setAnimation(4, companionIdleAnim, true);
-          } else {
-            animState.clearTrack(4);
-          }
-        }
-      };
-
       if (!closeSkeleton || !closeAnimState) {
         closeMode = "idle";
         closeAlpha = 0;
@@ -4737,19 +4949,26 @@ void main() {
       }, (playedA || playedM) ? 180 : 0);
     }
 
-    function applyClassroomIdle(wanted) {
+    function applyClassroomIdle(wanted, forceRandom = false) {
       if (!ready || !skeleton || !animState) return;
       const next = (wanted === "random" || !wanted)
-        ? pickIdleForTheme(state.theme, skeleton.data)
+        ? pickIdleForTheme(state.theme, skeleton.data, forceRandom)
         : (skeleton.data.findAnimation(wanted) ? wanted : idleAnim);
       if (!next) return;
       idleAnim = next;
       resolveTouchAnims(skeleton.data, idleAnim);
+      animState.clearTrack(2);
+      animState.clearTrack(3);
+      animState.clearTrack(5);
+      animState.clearTrack(6);
+      skeleton.setToSetupPose();
       rollCompanionIdle(state.theme, skeleton.data);
       if (closeMode === "idle") {
         animState.setAnimation(1, idleAnim, true);
         scheduleClassroomIdleVoices();
       }
+      animState.apply(skeleton);
+      if (window.spine) skeleton.updateWorldTransform(window.spine.Physics.reset);
       if (window.spine) charFocus = computeCharFocus(window.spine, skeleton.data, idleAnim);
       if (gl) renderFrame(0);
     }
@@ -4844,6 +5063,37 @@ void main() {
       syncLoop();
     }
 
+    function resumeFromStudio(randomizeIdle = false) {
+      studioPaused = false;
+      if (closeMode !== "idle") {
+        clearCloseTimers();
+        talkToken++;
+        closeSpeaking = false;
+        workInPending = false;
+        ShittimVoice.stop();
+        patting = false; patPointerId = -1;
+        looking = false; lookPointerId = -1;
+        holoMix = 0; holoGlowAmt = 0;
+        seatedHoloMix = 0; seatedHoloGlow = 0; seatedAlpha = 1;
+        closeMode = "idle";
+        closeAlpha = 0;
+        closeScreenRect = null;
+        releaseHoloFbo();
+        restoreSeated();
+        const b = el("speechBubble");
+        if (b) b.style.opacity = "";
+        updateStageHint();
+        updateHitboxOverlay();
+        scheduleClassroomIdleVoices();
+        onStateChanged();
+      }
+      if (randomizeIdle && ready && skeleton && animState) {
+        applyClassroomIdle("random", true);
+      }
+      ShittimBgm.resumeFromStudio();
+      syncLoop();
+    }
+
     function getStatus() {
       return {
         ready,
@@ -4860,7 +5110,7 @@ void main() {
 
     document.addEventListener("visibilitychange", syncLoop);
     window.addEventListener("blur", () => { windowFocused = false; endPat(); endLook(); clearPendingHold(); syncLoop(); });
-    window.addEventListener("focus", () => { windowFocused = true; studioPaused = false; ShittimBgm.resumeFromStudio(); syncLoop(); });
+    window.addEventListener("focus", () => { windowFocused = true; syncLoop(); });
     window.addEventListener("resize", () => { if (ready && gl) renderFrame(0); });
 
     return {
@@ -4868,7 +5118,7 @@ void main() {
       handleStagePointerDown, handleStagePointerMove, handleStagePointerUp,
       handleKeyboardInteract, backToClassroom, replayTransition,
       setExpression, triggerTalk, triggerTestAnim,
-      hasCloseAnim, applyClassroomIdle, onLayoutChange, pauseForStudio, syncLoop,
+      hasCloseAnim, applyClassroomIdle, onLayoutChange, pauseForStudio, resumeFromStudio, syncLoop,
       getStatus, updateHitboxOverlay, setStateListener: (fn) => { onStateChanged = fn; },
     };
   })();
@@ -4935,6 +5185,7 @@ void main() {
     });
   })();
 
+  el("btnCollapsePanel").addEventListener("pointerdown", (e) => e.stopPropagation());
   el("btnCollapsePanel").addEventListener("click", () => setPanelCollapsed(true));
   el("btnExpandPanel").addEventListener("click", () => setPanelCollapsed(false));
 
@@ -4959,6 +5210,8 @@ void main() {
     state.theme = themeName === "plana" ? "plana" : "arona";
     document.documentElement.setAttribute("data-theme", state.theme);
     if (persist) localStorage.setItem("shittim_theme", state.theme);
+    if (window.baTransition) window.baTransition.setTheme(state.theme);
+    post({ type: "setUiTheme", theme: state.theme });
     document.querySelectorAll(".theme-btn[data-theme-pick]").forEach((b) => {
       b.classList.toggle("active", b.dataset.themePick === state.theme);
     });
@@ -5105,7 +5358,9 @@ void main() {
     const c = state.chars.find((x) => x.index === idx);
     if (!c) return;
     state.deleteIdx = idx;
-    el("delSummary").textContent = `Move "${c.title}" to the Recycle Bin?`;
+    el("delSummary").textContent = state.isLinux
+      ? `Move "${c.title}" to Trash?`
+      : `Move "${c.title}" to the Recycle Bin?`;
     el("delPath").textContent = c.fullPath || "";
     el("delErr").textContent = "";
     openModal("deleteModal");
@@ -5115,10 +5370,339 @@ void main() {
     post({ type: "setWallpaper", index: idx });
   }
 
+  let baTrBootCoverDone = Promise.resolve();
+  let baTrRevealedBoot = false;
+  (() => {
+    const root = el("ba-transition-root");
+    if (!root) return;
+    const stage = el("ba-stage");
+    const canvas = el("ba-canvas");
+    const slitGlow = el("ba-slit-glow");
+    const logoWrap = el("ba-logo-wrap");
+    const haloGroup = el("ba-halo-group");
+    const sGroup = el("ba-s-group");
+    const haloAura = el("ba-halo-aura");
+    const haloStop0 = el("ba-halo-stop-0");
+    const haloStop1 = el("ba-halo-stop-1");
+    const haloStop2 = el("ba-halo-stop-2");
+    const sGlowFlood = el("ba-s-glow-flood");
+    const ctx = canvas.getContext("2d", { alpha: true });
+    const COVER_DURATION = 650;
+    const REVEAL_DURATION = 620;
+    const SHARD_CORNER_RADIUS = 0.04; // 0 = sharp, 0.04 = subtle rounded, 0.15-0.35 = very rounded
+    const SCHALE_PIECES = [
+      [[-31.75, -82.50], [31.75, -82.50], [46.24, -57.40], [-46.24, -57.40]],
+      [[16.00, -54.80], [47.51, -54.80], [31.75, -27.50]],
+      [[-15.88, -54.80], [15.24, -0.90], [-0.64, 26.60], [-31.75, -27.30]],
+      [[16.52, 1.30], [47.63, 55.00], [31.75, 82.50], [-31.75, 82.50], [-47.63, 55.00], [-31.75, 27.50], [-15.88, 55.00], [15.88, 55.00], [0.64, 28.80]]
+    ];
+    const THEMES = {
+      arona: {
+        meshC0: [142, 212, 255], meshC1: [188, 230, 255], meshC2: [223, 244, 255],
+        centerLift: 24, facetSpread: 7.5,
+        centerGlowRgba0: "rgba(255, 255, 255, 0.34)", centerGlowRgba1: "rgba(218, 244, 255, 0.14)",
+        bloomRgb: [236, 250, 255], haloAura: "#4eb8ff", haloStops: ["#76cdff", "#dff6ff", "#60c4ff"],
+        sGlow: "#4eb8ff", ghostSFill: "rgba(110, 200, 255, 0.50)", ghostHaloStroke: "rgba(155, 224, 255, 0.44)",
+        slitBg: "linear-gradient(180deg, rgba(142, 212, 255, 0.96) 0%, rgba(255, 255, 255, 1) 46%, rgba(235, 249, 255, 1) 54%, rgba(166, 227, 255, 0.96) 100%)",
+        shardPalettes: {
+          cool: { c0: [118, 200, 255], c1: [186, 232, 255] }, heroLight: { c0: [216, 242, 255], c1: [252, 255, 255] },
+          pureWhite: { c0: [236, 250, 255], c1: [255, 255, 255] }, accentBig: { c0: [92, 192, 255], c1: [184, 234, 255] },
+          accentSmall: { c0: [72, 184, 255], c1: [158, 224, 255] }, softMid: { c0: [158, 220, 255], c1: [220, 244, 255] },
+          blushWhite: { c0: [232, 248, 255], c1: [255, 255, 255] }
+        }
+      },
+      plana: {
+        meshC0: [204, 206, 248], meshC1: [225, 217, 247], meshC2: [241, 220, 241],
+        centerLift: 20, facetSpread: 6.5,
+        centerGlowRgba0: "rgba(255, 246, 254, 0.34)", centerGlowRgba1: "rgba(247, 218, 240, 0.14)",
+        bloomRgb: [252, 246, 255], haloAura: "#f7b7da", haloStops: ["#f9d4ec", "#ffeff9", "#f8cde8"],
+        sGlow: "#f7b7da", ghostSFill: "rgba(240, 162, 194, 0.52)", ghostHaloStroke: "rgba(248, 196, 222, 0.42)",
+        slitBg: "linear-gradient(180deg, rgba(217, 214, 250, 0.96) 0%, rgba(255, 255, 255, 1) 46%, rgba(255, 242, 250, 1) 54%, rgba(247, 214, 234, 0.96) 100%)",
+        shardPalettes: {
+          cool: { c0: [176, 192, 252], c1: [214, 220, 255] }, heroLight: { c0: [218, 212, 255], c1: [246, 242, 255] },
+          pureWhite: { c0: [232, 234, 255], c1: [255, 255, 255] }, accentBig: { c0: [255, 164, 196], c1: [255, 216, 232] },
+          accentSmall: { c0: [255, 152, 208], c1: [255, 210, 236] }, softMid: { c0: [208, 202, 252], c1: [238, 230, 255] },
+          blushWhite: { c0: [255, 226, 240], c1: [255, 252, 255] }
+        }
+      }
+    };
+    let activeThemeName = state.theme === "plana" ? "plana" : "arona";
+    let activeTheme = THEMES[activeThemeName];
+    let trState = "idle", rafId = 0, phaseStartTime = 0, pendingResolve = null;
+    let vw = 0, vh = 0, dpr = 1, meshTriangles = [], shards = [], sparks = [];
+    function createRng(seed) {
+      let a = seed >>> 0;
+      return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    }
+    const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (e0, e1, x) => { const t = clamp01((x - e0) / (e1 - e0)); return t * t * (3 - 2 * t); };
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+    const easeInCubic = (t) => t * t * t;
+    const easeInQuad = (t) => t * t;
+    const easeOutQuad = (t) => 1 - (1 - t) * (1 - t);
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    function sampleThemeMeshColor(nx, ny, th) {
+      const d = clamp01(nx * 0.34 + ny * 0.66);
+      let r, g, b;
+      if (d < 0.5) { const t = d * 2; r = lerp(th.meshC0[0], th.meshC1[0], t); g = lerp(th.meshC0[1], th.meshC1[1], t); b = lerp(th.meshC0[2], th.meshC1[2], t); }
+      else { const t = (d - 0.5) * 2; r = lerp(th.meshC1[0], th.meshC2[0], t); g = lerp(th.meshC1[1], th.meshC2[1], t); b = lerp(th.meshC1[2], th.meshC2[2], t); }
+      const lift = Math.max(0, 1 - Math.hypot((nx - 0.5) * 1.35, (ny - 0.5) * 1.50)) * th.centerLift;
+      return [Math.min(255, r + lift), Math.min(255, g + lift), Math.min(255, b + lift)];
+    }
+    function applyThemeVisuals() {
+      const th = activeTheme;
+      if (haloAura) haloAura.setAttribute("stroke", th.haloAura);
+      if (haloStop0) haloStop0.setAttribute("stop-color", th.haloStops[0]);
+      if (haloStop1) haloStop1.setAttribute("stop-color", th.haloStops[1]);
+      if (haloStop2) haloStop2.setAttribute("stop-color", th.haloStops[2]);
+      if (sGlowFlood) sGlowFlood.setAttribute("flood-color", th.sGlow);
+      if (slitGlow) slitGlow.style.background = th.slitBg;
+    }
+    function recolorMesh() {
+      const th = activeTheme;
+      for (let i = 0; i < meshTriangles.length; i++) {
+        const tri = meshTriangles[i], [br, bg, bb] = sampleThemeMeshColor(tri.nx, tri.ny, th), delta = tri.deltaSeed * th.facetSpread;
+        tri.r = Math.max(0, Math.min(255, br + delta)); tri.g = Math.max(0, Math.min(255, bg + delta)); tri.b = Math.max(0, Math.min(255, bb + delta));
+      }
+    }
+    function buildMesh() {
+      const rng = createRng(20261222), side = Math.max(185, Math.min(360, vh / 2.75)), rowH = side * 0.8660254;
+      const cols = Math.ceil(vw / side) + 2, rows = Math.ceil(vh / rowH) + 2, grid = [];
+      for (let r = 0; r <= rows; r++) {
+        const pts = [], shift = (r & 1) ? side * 0.5 : 0, y = -rowH * 0.45 + r * rowH;
+        for (let c = 0; c <= cols; c++) pts.push({ x: -side + c * side + shift, y });
+        grid.push(pts);
+      }
+      const tris = [];
+      for (let r = 0; r < rows; r++) {
+        const rowA = grid[r], rowB = grid[r + 1], odd = (r & 1) !== 0;
+        for (let c = 0; c < cols; c++) {
+          const a = rowA[c], b = rowA[c + 1], d = rowB[c], e = rowB[c + 1];
+          const pair = odd ? [[a, e, d], [a, b, e]] : [[a, b, d], [b, e, d]];
+          for (let i = 0; i < 2; i++) {
+            const [p0, p1, p2] = pair[i];
+            tris.push({ x0: p0.x, y0: p0.y, x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, nx: ((p0.x + p1.x + p2.x) / 3) / Math.max(1, vw), ny: ((p0.y + p1.y + p2.y) / 3) / Math.max(1, vh), deltaSeed: rng() - 0.48, phase: rng() * Math.PI * 2, r: 0, g: 0, b: 0 });
+          }
+        }
+      }
+      meshTriangles = tris; recolorMesh();
+    }
+)HTML";
+  html += R"HTML(    function buildShards() {
+      const unitH = vh, spec = [
+        { sx: -0.14, sy: 0.24, ex: 0.160, ey: 0.330, r: 0.265, rotS: -0.34, rotE: -0.09, spin: 0.14, delay: 0.00, alpha: 0.68, palKey: "cool" },
+        { sx: 0.26, sy: -0.22, ex: 0.332, ey: 0.085, r: 0.165, rotS: 3.24, rotE: 2.92, spin: -0.16, delay: 0.01, alpha: 0.64, palKey: "cool" },
+        { sx: 0.58, sy: -0.22, ex: 0.552, ey: 0.068, r: 0.160, rotS: 2.82, rotE: 3.12, spin: 0.14, delay: 0.01, alpha: 0.80, palKey: "pureWhite" },
+        { sx: 0.86, sy: -0.20, ex: 0.635, ey: 0.235, r: 0.258, rotS: 2.48, rotE: 1.66, spin: -0.18, delay: 0.00, alpha: 0.78, palKey: "accentBig" },
+        { sx: 1.10, sy: -0.12, ex: 0.818, ey: 0.165, r: 0.238, rotS: 2.52, rotE: 2.86, spin: 0.14, delay: 0.02, alpha: 0.58, palKey: "cool" },
+        { sx: 1.08, sy: 0.56, ex: 0.600, ey: 0.462, r: 0.142, rotS: 3.28, rotE: 2.90, spin: -0.18, delay: 0.03, alpha: 0.74, palKey: "softMid" },
+        { sx: 0.86, sy: 1.10, ex: 0.528, ey: 0.668, r: 0.112, rotS: 1.24, rotE: 1.62, spin: 0.20, delay: 0.02, alpha: 0.84, palKey: "accentSmall" },
+        { sx: -0.10, sy: 1.06, ex: 0.312, ey: 0.630, r: 0.335, rotS: 3.60, rotE: 3.26, spin: -0.14, delay: 0.00, alpha: 0.80, palKey: "heroLight" },
+        { sx: -0.12, sy: 1.14, ex: 0.162, ey: 0.845, r: 0.195, rotS: 2.54, rotE: 2.88, spin: 0.14, delay: 0.02, alpha: 0.82, palKey: "blushWhite" },
+        { sx: 0.42, sy: 1.20, ex: 0.402, ey: 0.895, r: 0.205, rotS: 0.14, rotE: 0.42, spin: 0.16, delay: 0.03, alpha: 0.68, palKey: "softMid" },
+        { sx: 0.74, sy: 1.22, ex: 0.702, ey: 0.915, r: 0.215, rotS: -0.02, rotE: -0.28, spin: -0.14, delay: 0.03, alpha: 0.82, palKey: "blushWhite" },
+        { sx: 1.14, sy: 1.18, ex: 0.955, ey: 0.985, r: 0.140, rotS: -0.72, rotE: -0.44, spin: 0.16, delay: 0.05, alpha: 0.52, palKey: "blushWhite" }
+      ];
+      shards = spec.map((it) => {
+        const rad = it.r * unitH;
+        return { startX: it.sx * vw, startY: it.sy * vh, endX: it.ex * vw, endY: it.ey * vh, rotStart: it.rotS, rotEnd: it.rotE, surgeSpin: it.spin, delay: it.delay, maxAlpha: it.alpha, palKey: it.palKey, radius: rad, verts: [[Math.cos(-Math.PI / 2) * rad, Math.sin(-Math.PI / 2) * rad], [Math.cos(-Math.PI / 2 + (Math.PI * 2) / 3) * rad, Math.sin(-Math.PI / 2 + (Math.PI * 2) / 3) * rad], [Math.cos(-Math.PI / 2 + (Math.PI * 4) / 3) * rad, Math.sin(-Math.PI / 2 + (Math.PI * 4) / 3) * rad]] };
+      });
+      sparks = [
+        { type: "tri", nx: 0.20, ny: 0.19, size: 0.021, alpha: 0.95, delay: 0.02 }, { type: "cross", nx: 0.40, ny: 0.19, size: 0.015, alpha: 0.92, delay: 0.02 },
+        { type: "circle", nx: 0.60, ny: 0.19, size: 0.018, alpha: 0.88, delay: 0.03 }, { type: "cross", nx: 0.20, ny: 0.47, size: 0.015, alpha: 0.92, delay: 0.03 },
+        { type: "tri", nx: 0.40, ny: 0.47, size: 0.019, alpha: 0.95, delay: 0.01 }, { type: "plus", nx: 0.60, ny: 0.47, size: 0.019, alpha: 0.95, delay: 0.01 },
+        { type: "plus", nx: 0.40, ny: 0.77, size: 0.020, alpha: 0.92, delay: 0.02 }, { type: "cross", nx: 0.60, ny: 0.77, size: 0.016, alpha: 0.90, delay: 0.03 },
+        { type: "tri", nx: 0.74, ny: 0.52, size: 0.015, alpha: 0.36, delay: 0.04 }, { type: "tri", nx: 0.69, ny: 0.69, size: 0.014, alpha: 0.32, delay: 0.04 }
+      ];
+    }
+    function resizeCanvas() {
+      vw = window.innerWidth; vh = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(vw * dpr)); canvas.height = Math.max(1, Math.round(vh * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); buildMesh(); buildShards();
+      if (trState === "hold" || trState === "revealing") { ctx.clearRect(0, 0, vw, vh); renderMesh(1, performance.now()); }
+    }
+    function renderCoverGhostLogo(progress) {
+      const alpha = smoothstep(0.02, 0.14, progress) * (1 - smoothstep(0.30, 0.54, progress));
+      if (alpha <= 0.004) return;
+      const sf = (Math.min(vh * 0.47, vw * 0.64) / 240) * lerp(1.06, 0.98, easeOutCubic(clamp01(progress / 0.54)));
+      ctx.save(); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = alpha; ctx.translate(vw * 0.5, vh * 0.5); ctx.scale(sf, sf);
+      ctx.beginPath(); ctx.arc(0, 0, 106, 0, Math.PI * 2); ctx.strokeStyle = activeTheme.ghostHaloStroke; ctx.lineWidth = 11; ctx.stroke();
+      ctx.fillStyle = activeTheme.ghostSFill;
+      for (let p = 0; p < SCHALE_PIECES.length; p++) { const poly = SCHALE_PIECES[p]; ctx.beginPath(); ctx.moveTo(poly[0][0], poly[0][1]); for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+    }
+    function renderMesh(alpha, now) {
+      if (alpha <= 0.001) return;
+      ctx.save(); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = alpha; ctx.lineJoin = "round"; ctx.lineWidth = 1.15;
+      const t = now * 0.0014;
+      for (let i = 0; i < meshTriangles.length; i++) {
+        const tri = meshTriangles[i], sh = Math.sin(t + tri.phase) * 1.8;
+        const fill = `rgb(${Math.min(255, Math.max(0, (tri.r + sh) | 0))},${Math.min(255, Math.max(0, (tri.g + sh) | 0))},${Math.min(255, Math.max(0, (tri.b + sh) | 0))})`;
+        ctx.beginPath(); ctx.moveTo(tri.x0, tri.y0); ctx.lineTo(tri.x1, tri.y1); ctx.lineTo(tri.x2, tri.y2); ctx.closePath();
+        ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = fill; ctx.stroke();
+      }
+      const rad = Math.max(vw, vh) * 0.48, glow = ctx.createRadialGradient(vw * 0.5, vh * 0.5, 0, vw * 0.5, vh * 0.5, rad);
+      glow.addColorStop(0, activeTheme.centerGlowRgba0); glow.addColorStop(0.55, activeTheme.centerGlowRgba1); glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, vw, vh); ctx.restore();
+    }
+    function traceRoundedTriangle(verts, cornerRatio) {
+      ctx.beginPath();
+      const r = Math.max(0, Math.min(0.45, Number(cornerRatio) || 0));
+      if (r <= 0.0001) {
+        ctx.moveTo(verts[0][0], verts[0][1]);
+        ctx.lineTo(verts[1][0], verts[1][1]);
+        ctx.lineTo(verts[2][0], verts[2][1]);
+        ctx.closePath();
+        return;
+      }
+      for (let k = 0; k < 3; k++) {
+        const prev = verts[(k + 2) % 3], curr = verts[k], next = verts[(k + 1) % 3];
+        const dx1 = prev[0] - curr[0], dy1 = prev[1] - curr[1], len1 = Math.hypot(dx1, dy1) || 1;
+        const dx2 = next[0] - curr[0], dy2 = next[1] - curr[1], len2 = Math.hypot(dx2, dy2) || 1;
+        const d = Math.min(len1, len2) * r;
+        const p1x = curr[0] + (dx1 / len1) * d, p1y = curr[1] + (dy1 / len1) * d;
+        const p2x = curr[0] + (dx2 / len2) * d, p2y = curr[1] + (dy2 / len2) * d;
+        if (k === 0) ctx.moveTo(p1x, p1y); else ctx.lineTo(p1x, p1y);
+        ctx.quadraticCurveTo(curr[0], curr[1], p2x, p2y);
+      }
+      ctx.closePath();
+    }
+    function renderShards(progress) {
+      const globalExit = 1 - smoothstep(0.82, 1.0, progress);
+      if (globalExit <= 0.001) return;
+      const palettes = activeTheme.shardPalettes, cx = vw * 0.5, cy = vh * 0.5, surgeE = easeInCubic(clamp01((progress - 0.62) / 0.34));
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < shards.length; i++) {
+        const s = shards[i], flyT = clamp01((progress - s.delay) / 0.8);
+        if (flyT <= 0.001) continue;
+        const flyE = easeOutQuart(flyT), alpha = s.maxAlpha * smoothstep(0.0, 0.16, flyT) * globalExit;
+        if (alpha <= 0.004) continue;
+        const pal = palettes[s.palKey], sc = lerp(0.74, 1.0, easeOutCubic(flyT)) + surgeE * 3.85;
+        ctx.save(); ctx.translate(lerp(lerp(s.startX, s.endX, flyE), cx, surgeE * 0.16), lerp(lerp(s.startY, s.endY, flyE), cy, surgeE * 0.16));
+        ctx.rotate(lerp(s.rotStart, s.rotEnd, flyE) + surgeE * s.surgeSpin); ctx.scale(sc, sc); ctx.globalAlpha = alpha;
+        const grad = ctx.createLinearGradient(-s.radius * 0.85, -s.radius * 0.85, s.radius * 0.85, s.radius * 0.85);
+        grad.addColorStop(0, `rgba(${pal.c0[0]},${pal.c0[1]},${pal.c0[2]},0.94)`); grad.addColorStop(0.62, `rgba(${pal.c1[0]},${pal.c1[1]},${pal.c1[2]},0.88)`); grad.addColorStop(1, "rgba(255,255,255,0.82)");
+        traceRoundedTriangle(s.verts, SHARD_CORNER_RADIUS); ctx.fillStyle = grad; ctx.fill(); ctx.restore();
+      }
+      const bloomEnv = Math.sin(clamp01((progress - 0.68) / 0.30) * Math.PI);
+      if (bloomEnv > 0.005) { const [br, bg, bb] = activeTheme.bloomRgb; ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = bloomEnv * 0.38; ctx.fillStyle = `rgb(${br},${bg},${bb})`; ctx.fillRect(0, 0, vw, vh); }
+      ctx.restore();
+    }
+    function renderSparks(progress) {
+      if (progress <= 0.02 || progress >= 0.48) return;
+      const minDim = Math.min(vw, vh);
+      ctx.save(); ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(1.8, minDim * 0.0028); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      for (let i = 0; i < sparks.length; i++) {
+        const sp = sparks[i], u = clamp01((progress - sp.delay) / 0.40);
+        if (u <= 0 || u >= 1) continue;
+        const sz = Math.max(6, sp.size * minDim * lerp(0.92, 1.04, easeOutCubic(u)));
+        ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * sp.alpha; ctx.translate(sp.nx * vw, sp.ny * vh);
+        if (sp.type === "cross") ctx.rotate(Math.PI / 4);
+        ctx.beginPath();
+        if (sp.type === "circle") ctx.arc(0, 0, sz, 0, Math.PI * 2);
+        else if (sp.type === "plus" || sp.type === "cross") { ctx.moveTo(-sz, 0); ctx.lineTo(sz, 0); ctx.moveTo(0, -sz); ctx.lineTo(0, sz); }
+        else { for (let k = 0; k < 3; k++) { const a = (k * Math.PI * 2) / 3 - Math.PI / 2; if (k === 0) ctx.moveTo(Math.cos(a) * sz * 1.15, Math.sin(a) * sz * 1.15); else ctx.lineTo(Math.cos(a) * sz * 1.15, Math.sin(a) * sz * 1.15); } ctx.closePath(); }
+        ctx.stroke(); ctx.restore();
+      }
+      ctx.restore();
+    }
+)HTML";
+  html += R"HTML(    function stopLoop() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+    function resolvePending() { if (pendingResolve) { const fn = pendingResolve; pendingResolve = null; fn(); } }
+    function resetStage() { stage.style.transform = "scale3d(1, 1, 1)"; stage.style.opacity = "1"; slitGlow.style.opacity = "0"; }
+    function setLogoHoldAppearance() { logoWrap.style.opacity = "1"; logoWrap.style.transform = "scale3d(1, 1, 1)"; haloGroup.setAttribute("opacity", "1"); sGroup.setAttribute("opacity", "1"); }
+    function enterHold() { stopLoop(); trState = "hold"; root.classList.add("ba-active"); resetStage(); setLogoHoldAppearance(); ctx.clearRect(0, 0, vw, vh); renderMesh(1, performance.now()); if (!REDUCED_MOTION && !document.hidden) rafId = requestAnimationFrame(tick); }
+    function finishReveal() { stopLoop(); ctx.clearRect(0, 0, vw, vh); resetStage(); logoWrap.style.opacity = "0"; logoWrap.style.transform = "scale3d(1, 1, 1)"; haloGroup.setAttribute("opacity", "0"); sGroup.setAttribute("opacity", "0"); root.classList.remove("ba-active"); trState = "idle"; }
+    function tick(now) {
+      if (trState === "idle" || document.hidden) { rafId = 0; return; }
+      if (trState === "covering") {
+        const p = clamp01((now - phaseStartTime) / COVER_DURATION);
+        ctx.clearRect(0, 0, vw, vh); renderCoverGhostLogo(p);
+        const meshAlpha = smoothstep(0.72, 0.91, p); if (meshAlpha > 0) renderMesh(meshAlpha, now);
+        renderShards(p); renderSparks(p);
+        const holdLogoAlpha = smoothstep(0.76, 0.96, p);
+        if (holdLogoAlpha > 0.002) { const ls = lerp(1.06, 1.0, easeOutCubic(holdLogoAlpha)); logoWrap.style.opacity = holdLogoAlpha.toFixed(4); logoWrap.style.transform = `scale3d(${ls.toFixed(4)}, ${ls.toFixed(4)}, 1)`; sGroup.setAttribute("opacity", "1"); haloGroup.setAttribute("opacity", "1"); }
+        else logoWrap.style.opacity = "0";
+        if (p >= 1) { enterHold(); resolvePending(); return; }
+      } else if (trState === "hold") {
+        ctx.clearRect(0, 0, vw, vh); renderMesh(1, now);
+        const br = 1 + Math.sin(now * 0.002) * 0.003; logoWrap.style.opacity = "1"; logoWrap.style.transform = `scale3d(${br.toFixed(4)}, ${br.toFixed(4)}, 1)`;
+      } else if (trState === "revealing") {
+        const elapsed = now - phaseStartTime, p = clamp01(elapsed / REVEAL_DURATION);
+        const squashU = clamp01(elapsed / 155), squashTail = clamp01((elapsed - 155) / 185);
+        const localLogoScaleY = lerp(1.0, 0.50, easeInCubic(squashU)) * lerp(1.0, 0.54, easeOutQuad(squashTail));
+        const localLogoScaleX = lerp(1.0, 1.14, easeOutQuad(squashU));
+        const stageV = clamp01((elapsed - 155) / 415); let stageScaleY = 1, stageOpacity = 1;
+        if (stageV > 0) { stageScaleY = stageV < 0.62 ? lerp(1.0, 0.12, easeInOutCubic(stageV / 0.62)) : lerp(0.12, 0.004, easeInQuad((stageV - 0.62) / 0.38)); }
+        if (elapsed > 570) { const tail = clamp01((elapsed - 570) / 50); stageScaleY = lerp(0.004, 0.0005, easeInQuad(tail)); stageOpacity = 1 - smoothstep(0.30, 1.0, tail); }
+        logoWrap.style.opacity = (1 - smoothstep(0.38, 0.56, stageV)).toFixed(4);
+        logoWrap.style.transform = `scale3d(${localLogoScaleX.toFixed(4)}, ${localLogoScaleY.toFixed(4)}, 1)`;
+        slitGlow.style.opacity = (smoothstep(0.30, 0.74, stageV) * 0.92).toFixed(4);
+        stage.style.transform = `scale3d(1, ${stageScaleY.toFixed(5)}, 1)`;
+        stage.style.opacity = Math.max(0, stageOpacity).toFixed(4);
+        if (p >= 1) { finishReveal(); resolvePending(); return; }
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+    window.baTransition = {
+      setTheme(next) {
+        const key = next === "plana" ? "plana" : "arona";
+        activeThemeName = key; activeTheme = THEMES[key]; applyThemeVisuals(); recolorMesh();
+        if (trState === "hold" || trState === "revealing") { ctx.clearRect(0, 0, vw, vh); renderMesh(1, performance.now()); }
+      },
+      cover() {
+        stopLoop(); resolvePending(); if (!vw || !vh) resizeCanvas();
+        root.classList.add("ba-active"); resetStage(); logoWrap.style.opacity = "0"; logoWrap.style.transform = "scale3d(1.06, 1.06, 1)";
+        haloGroup.setAttribute("opacity", "0"); sGroup.setAttribute("opacity", "0");
+        ctx.clearRect(0, 0, vw, vh); phaseStartTime = performance.now(); trState = "covering";
+        return new Promise((r) => { pendingResolve = r; rafId = requestAnimationFrame(tick); });
+      },
+      hold() { resolvePending(); if (!vw || !vh) resizeCanvas(); enterHold(); return Promise.resolve(); },
+      hide() { resolvePending(); finishReveal(); },
+      reveal() {
+        if (trState === "idle") return Promise.resolve();
+        if (REDUCED_MOTION) { resolvePending(); finishReveal(); return Promise.resolve(); }
+        stopLoop(); resolvePending(); if (!vw || !vh) resizeCanvas();
+        root.classList.add("ba-active"); resetStage(); ctx.clearRect(0, 0, vw, vh); renderMesh(1, performance.now()); setLogoHoldAppearance();
+        phaseStartTime = performance.now(); trState = "revealing";
+        return new Promise((r) => { pendingResolve = r; rafId = requestAnimationFrame(tick); });
+      }
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { stopLoop(); }
+      else if (trState !== "idle" && !REDUCED_MOTION && !rafId) { rafId = requestAnimationFrame(tick); }
+    });
+    applyThemeVisuals();
+    window.addEventListener("resize", resizeCanvas, { passive: true });
+    resizeCanvas();
+    baTrBootCoverDone = REDUCED_MOTION ? window.baTransition.hold() : window.baTransition.cover();
+  })();
+
+  function baTransitionHold(th) {
+    if (!window.baTransition) return;
+    if (th) window.baTransition.setTheme(th);
+    window.baTransition.hold();
+  }
+  function baTransitionCover(onCovered) {
+    if (!window.baTransition || REDUCED_MOTION) { if (onCovered) onCovered(); return; }
+    window.baTransition.setTheme(state.theme);
+    window.baTransition.cover().then(() => { if (onCovered) onCovered(); });
+  }
+  function baTransitionReveal(th) {
+    if (!window.baTransition) return;
+    if (th) window.baTransition.setTheme(th);
+    if (REDUCED_MOTION) { window.baTransition.hide(); return; }
+    window.baTransition.reveal();
+  }
+
   function launchStudioFor(idx) {
     if (idx < 0) return;
     ShittimSpine.pauseForStudio();
-    post({ type: "openStudio", index: idx });
+    baTransitionCover(() => {
+      post({ type: "openStudio", index: idx });
+    });
   }
 
   function renderGrid() {
@@ -5131,10 +5715,18 @@ void main() {
 
     grid.innerHTML = "";
     if (!list.length) {
-      grid.innerHTML = `<div class="empty-state">
-        <h3>No lobbies found</h3>
-        <div>Clear your search or filter, or select Import character to add one.</div>
-      </div>`;
+      const unconfigured = !state.weMyProjectsDir && !state.weWorkshopDir && !state.chars.length;
+      grid.innerHTML = unconfigured
+        ? `<div class="empty-state">
+            <h3>No library folders configured</h3>
+            <div>Set your Projects or Steam Workshop folder in Settings to load lobbies.</div>
+            <div style="margin-top:10px;"><button type="button" class="btn-ba" id="emptyOpenSettings"><span>Open Settings</span></button></div>
+          </div>`
+        : `<div class="empty-state">
+            <h3>No lobbies found</h3>
+            <div>Clear your search or filter, or select Import character to add one.</div>
+          </div>`;
+      el("emptyOpenSettings")?.addEventListener("click", () => openSettingsView("general"));
       return;
     }
 
@@ -5208,11 +5800,6 @@ void main() {
     `;
     el("heroTitle").textContent = c.title;
 
-    const metaParts = [`<span class="meta-chip" title="Folder: ${esc(c.folderName)}"><b>Folder</b> ${esc(c.folderName)}</span>`];
-    if (c.sid) metaParts.push(`<span class="meta-chip"><b>SID</b> ${esc(c.sid)}</span>`);
-    if (c.workshopId) metaParts.push(`<span class="meta-chip"><b>Workshop</b> ${esc(c.workshopId)}</span>`);
-    el("heroMeta").innerHTML = metaParts.join("");
-
     const wpBtn = el("btnWallpaper");
     const live = isLiveChar(c);
     wpBtn.classList.toggle("live-stop", live);
@@ -5221,7 +5808,7 @@ void main() {
 
   const KEEP_ACRONYMS = new Set(["FPS", "BGM", "URP", "WE", "BA", "SID", "GPU", "RGB", "HDR", "UI"]);
   function cleanSectionLabel(raw) {
-    const stripped = String(raw || "").replace(/^[\s─—–\-=]+|[\s─—–\-=]+$/g, "").trim();
+    const stripped = String(raw || "").replace(/<[^>]*>/g, "").replace(/^[\s─━═—–\-=]+|[\s─━═—–\-=]+$/g, "").trim();
     if (!stripped) return "";
     if (/^note:/i.test(stripped)) return stripped;
     return stripped.split(/\s+/).map((w, idx) => {
@@ -5499,7 +6086,7 @@ void main() {
     el("dtBackClassroom").disabled = !st.inCloseUp;
 
     const idleSel = el("dtIdleSel");
-    idleSel.innerHTML = `<option value="random">Random (6 poses)</option>`
+    idleSel.innerHTML = `<option value="random">Random (${tCfg.idles.length} poses)</option>`
       + tCfg.idles.map((n) => `<option value="${n}">${n}</option>`).join("");
     idleSel.value = cfg.stage.idle || "random";
 
@@ -5660,7 +6247,6 @@ void main() {
   el("btnShittimBgm").addEventListener("click", () => ShittimBgm.setEnabled(!state.bgmEnabled, true));
   el("setLiveMode").addEventListener("change", (e) => setLiveClassroom(e.target.value, true));
   ShittimBgm.syncUi();
-  ShittimBgm.loadTrack(state.bgmTrack);
 
   function syncSettingsAudioUi() {
     const vCfg = getDevCfg().voice;
@@ -5700,7 +6286,7 @@ void main() {
   el("setClearWorkshop").addEventListener("click", () => { el("setWorkshopDir").value = ""; });
   el("setBgmTrack").addEventListener("change", (e) => ShittimBgm.setTrack(e.target.value, true));
   el("setBgmVol").addEventListener("input", (e) => ShittimBgm.setVolume(Number(e.target.value), true));
-  el("setBgmEnabled").addEventListener("change", (e) => ShittimBgm.setEnabled(e.target.checked, true));
+  el("setBgmMute").addEventListener("change", (e) => ShittimBgm.setEnabled(!e.target.checked, true));
   el("setVoiceVol").addEventListener("input", (e) => {
     const v = Number(e.target.value);
     devConfigs.arona.voice.volume = v;
@@ -5765,7 +6351,29 @@ void main() {
     const btn = el("btnCloseToTray");
     if (btn) btn.classList.toggle("is-hidden", !isFs);
   }
-  el("btnCloseToTray").addEventListener("click", () => post({ type: "hideToTray" }));
+  let closingToTray = false;
+  el("btnCloseToTray").addEventListener("click", () => {
+    if (closingToTray) return;
+    closingToTray = true;
+    ShittimSpine.pauseForStudio();
+    baTransitionCover(() => {
+      document.body.classList.add("is-booting");
+      setTimeout(() => {
+        const done = () => {
+          post({ type: "hideToTray" });
+          setTimeout(() => {
+            document.body.classList.remove("is-booting");
+            closingToTray = false;
+          }, 1200);
+        };
+        if (window.baTransition && !REDUCED_MOTION) {
+          window.baTransition.reveal().then(done);
+        } else {
+          done();
+        }
+      }, 180);
+    });
+  });
   el("btnImport").addEventListener("click", openImportModal);
   el("btnUpdateAll").addEventListener("click", () => {
     if (!state.chars.length) { showToast("No lobbies in library.", "error"); return; }
@@ -5791,11 +6399,6 @@ void main() {
   el("btnStudio").addEventListener("click", () => launchStudioFor(state.selectedIndex));
   el("btnToggleInspector").addEventListener("click", () => setDrawerOpen(!state.drawerOpen));
   el("btnCloseDrawer").addEventListener("click", () => setDrawerOpen(false));
-  el("btnExport").addEventListener("click", () => openExportModalFor(state.selectedIndex));
-  el("btnFolder").addEventListener("click", () => {
-    if (state.selectedIndex >= 0) post({ type: "openFolder", index: state.selectedIndex });
-  });
-  el("btnDelete").addEventListener("click", () => openDeleteModalFor(state.selectedIndex));
   el("btnResetProps").addEventListener("click", () => {
     if (state.selectedIndex >= 0) {
       post({ type: "resetProps", index: state.selectedIndex });
@@ -5944,11 +6547,15 @@ void main() {
       return;
     }
     if ((charId || bgmTrack) && !baadDir) {
-      el("impErr").textContent = "Locate your BAAD folder (baad.exe and baax.exe).";
+      el("impErr").textContent = state.isLinux
+        ? "Locate your BAAD folder (baad and baax)."
+        : "Locate your BAAD folder (baad.exe and baax.exe).";
       return;
     }
     if ((charId || bundleDir) && !assetStudioCliPath) {
-      el("impErr").textContent = "Locate AssetStudio.CLI.exe.";
+      el("impErr").textContent = state.isLinux
+        ? "Locate AssetStudio.CLI."
+        : "Locate AssetStudio.CLI.exe.";
       return;
     }
     el("impLog").textContent = "Starting extraction...\n";
@@ -5997,11 +6604,62 @@ void main() {
   });
 
   // C++ <-> WebView2 bridge listener
+  function applyPlatformPlaceholders(plat) {
+    const isLinux = plat === "linux" || (!plat && /linux/i.test((navigator.platform || "") + " " + (navigator.userAgent || "")));
+    state.isLinux = isLinux;
+    const projIn = el("setProjectsDir");
+    const workIn = el("setWorkshopDir");
+    const baadIn = el("impBaadDir");
+    const cliIn = el("impCliPath");
+    const baadLbl = el("impBaadLabel");
+    const cliLbl = el("impCliLabel");
+    const trashNote = el("delTrashNote");
+    const startupLbl = el("setStartupLabel");
+    if (projIn) {
+      projIn.placeholder = isLinux
+        ? "e.g. ~/.local/share/Steam/steamapps/common/wallpaper_engine/projects/myprojects"
+        : "e.g. C:\\Program Files (x86)\\Steam\\steamapps\\common\\wallpaper_engine\\projects\\myprojects";
+    }
+    if (workIn) {
+      workIn.placeholder = isLinux
+        ? "e.g. ~/.local/share/Steam/steamapps/workshop/content/431960"
+        : "e.g. C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\431960";
+    }
+    if (baadLbl) {
+      baadLbl.textContent = isLinux ? "BAAD folder (baad and baax)" : "BAAD folder (baad.exe and baax.exe)";
+    }
+    if (cliLbl) {
+      cliLbl.textContent = isLinux ? "AssetStudio CLI (AssetStudio.CLI)" : "AssetStudio CLI (AssetStudio.CLI.exe)";
+    }
+    if (baadIn) {
+      baadIn.placeholder = isLinux
+        ? "Locate folder containing baad and baax"
+        : "Locate folder containing baad.exe and baax.exe";
+    }
+    if (cliIn) {
+      cliIn.placeholder = isLinux
+        ? "Locate AssetStudio.CLI"
+        : "Locate AssetStudio.CLI.exe";
+    }
+    if (trashNote) {
+      trashNote.textContent = isLinux
+        ? "The folder will be moved to Trash so you can restore it anytime."
+        : "The folder will be moved to the Windows Recycle Bin so you can restore it anytime.";
+    }
+    if (startupLbl) {
+      startupLbl.textContent = isLinux
+        ? "Run Shittim Chest on system startup"
+        : "Run Shittim Chest on Windows startup";
+    }
+  }
+  applyPlatformPlaceholders();
+
   if (window.chrome && window.chrome.webview) {
     window.chrome.webview.addEventListener("message", (ev) => {
       const msg = ev && ev.data;
       if (!msg || !msg.type) return;
       if (msg.type === "libraryData") {
+        if (typeof msg.platform === "string") applyPlatformPlaceholders(msg.platform);
         state.chars = Array.isArray(msg.chars) ? msg.chars : [];
         if (typeof msg.selectedIndex === "number") state.selectedIndex = msg.selectedIndex;
         if (typeof msg.gpuPreference === "string") {
@@ -6045,6 +6703,23 @@ void main() {
         if (msg.openShittimSettings) {
           openSettingsModal("general");
         }
+        if (!baTrRevealedBoot) {
+          baTrRevealedBoot = true;
+          baTrBootCoverDone.then(() => {
+            document.body.classList.remove("is-booting");
+            setTimeout(() => {
+              baTransitionReveal();
+              if (state.bgmEnabled) ShittimBgm.loadTrack(state.bgmTrack);
+            }, 180);
+          });
+        }
+      } else if (msg.type === "baTransitionHold") {
+        baTransitionHold(msg.theme);
+      } else if (msg.type === "baTransitionReveal") {
+        ShittimSpine.resumeFromStudio(true);
+        baTransitionReveal(msg.theme);
+      } else if (msg.type === "openExportModal") {
+        if (state.selectedIndex >= 0) openExportModalFor(state.selectedIndex);
       } else if (msg.type === "openShittimSettings") {
         openSettingsModal("general");
       } else if (msg.type === "fullscreenState") {
@@ -6104,6 +6779,69 @@ void main() {
       }
     });
   }
+
+  // Click-to-edit any slider numeric value
+  document.addEventListener("click", (e) => {
+    const valEl = e.target && e.target.closest ? e.target.closest(".prop-val, .dt-val") : null;
+    if (!valEl || valEl.dataset.editing === "1") return;
+    let node = valEl.parentElement;
+    let range = null;
+    for (let i = 0; i < 4 && node; i++, node = node.parentElement) {
+      const ranges = node.querySelectorAll('input[type="range"]');
+      if (ranges.length === 1) { range = ranges[0]; break; }
+    }
+    if (!range || range.disabled) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const labelText = (valEl.textContent || "").trim();
+    const isPercent = /%\s*$/.test(labelText) && Number(range.max) <= 1.05;
+    const cur = Number(range.value);
+
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.inputMode = "decimal";
+    inp.className = "inline-val-input";
+    inp.value = isPercent
+      ? String(Math.round(cur * 100))
+      : (Number.isFinite(cur) ? String(cur) : "");
+
+    valEl.dataset.editing = "1";
+    valEl.style.display = "none";
+    valEl.insertAdjacentElement("afterend", inp);
+    inp.focus();
+    inp.select();
+
+    let finished = false;
+    const finish = (commit) => {
+      if (finished) return;
+      finished = true;
+      if (commit) {
+        const cleaned = inp.value.trim().replace(",", ".").replace(/[^\d.eE+-]/g, "");
+        let num = Number(cleaned);
+        if (cleaned !== "" && Number.isFinite(num)) {
+          if (isPercent) num = num / 100;
+          const mn = Number(range.min);
+          const mx = Number(range.max);
+          if (range.min !== "" && Number.isFinite(mn) && num < mn) num = mn;
+          if (range.max !== "" && Number.isFinite(mx) && num > mx) num = mx;
+          range.value = String(num);
+          range.dispatchEvent(new Event("input", { bubbles: true }));
+          range.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+      inp.remove();
+      valEl.style.display = "";
+      delete valEl.dataset.editing;
+    };
+
+    inp.addEventListener("keydown", (ke) => {
+      if (ke.key === "Enter") { ke.preventDefault(); ke.stopPropagation(); finish(true); }
+      else if (ke.key === "Escape") { ke.preventDefault(); ke.stopPropagation(); finish(false); }
+      else { ke.stopPropagation(); }
+    });
+    inp.addEventListener("blur", () => finish(true));
+  });
 
   applyTheme(state.theme, false);
   updateLiveToggleUi();

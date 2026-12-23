@@ -14,6 +14,8 @@ dist/
 **/dist/
 dist-studio/
 **/dist-studio/
+dist-hybrid/
+**/dist-hybrid/
 
 # Internal development notes, specs & local scripts
 memori.md
@@ -31,6 +33,7 @@ imgui.ini
 *.suo
 *.log
 *.bak
+Loading.html
 studio/Microsoft/
 
 # Local toolchains

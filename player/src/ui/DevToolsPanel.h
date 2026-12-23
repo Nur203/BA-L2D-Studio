@@ -97,6 +97,8 @@ public:
     DevToolsPanel();
     ~DevToolsPanel();
 
+    void shutdown() { releaseMaskTexture(); }
+
     void draw(bool& open, SpineCharacter& character, PostProcessD3D11& postProcess,
               VfxLayersD3D11& vfxLayers, ClickFxD3D11& clickFx,
               const DevToolsRuntimeState& runtime = {});

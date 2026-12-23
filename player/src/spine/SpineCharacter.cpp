@@ -946,6 +946,42 @@ void SpineCharacter::playHomeSequence(bool forceSkipIntro) {
         hasIdle = true;
     }
 
+    // Clear all transient playback state, repeating overlays, idle_r timer, and tracks
+    // BEFORE registering new repeating overlays or queueing animations (prevents spam leaks).
+    m_scheduledTasks.clear();
+    m_deferredActions.clear();
+    m_repeatingOverlays.clear();
+    m_parityStats.repeatingOverlayCount = 0;
+    m_deferrableIdleSlots.clear();
+    m_playedAdditionalOverlays = false;
+    m_hasStartedIdle = false;
+    m_isStartAnimPlaying = false;
+    m_isIdleRPlaying = false;
+    m_idleRTimerActive = false;
+    m_idleRTimerRemaining = 0.0f;
+    m_talkActive = false;
+    m_activeTalkSlots.clear();
+    m_entryRepeatMap.clear();
+    m_entryNextStatusMap.clear();
+    clearPendingPatAfter();
+    m_cameraMaskLag.reset();
+
+    m_suppressListenerEvents = true;
+    m_student->state->clearTracks();
+    for (auto& kv : m_extraScenes) {
+        if (kv.second && kv.second->state) kv.second->state->clearTracks();
+    }
+    m_suppressListenerEvents = false;
+
+    m_student->skeleton->setToSetupPose();
+    m_student->skeleton->updateWorldTransform(spine::Physics_Reset);
+    for (auto& kv : m_extraScenes) {
+        if (kv.second && kv.second->skeleton) {
+            kv.second->skeleton->setToSetupPose();
+            kv.second->skeleton->updateWorldTransform(spine::Physics_Reset);
+        }
+    }
+
     std::vector<PlayEntry> additionalTrack0, normalAdditionalOverlays;
     for (const auto& item : additionalList) {
         if (item.slot == 0) {
@@ -966,16 +1002,6 @@ void SpineCharacter::playHomeSequence(bool forceSkipIntro) {
     for (const auto& item : startList) {
         if (item.slot == 0 && !item.name.empty()) m_startTrack0Names.insert(item.name);
     }
-
-    m_deferredActions.clear();
-    m_talkActive = false;
-    m_activeTalkSlots.clear();
-    m_entryRepeatMap.clear();
-    m_entryNextStatusMap.clear();
-    m_suppressListenerEvents = true;
-    m_student->state->clearTracks();
-    m_suppressListenerEvents = false;
-    m_student->skeleton->setToSetupPose();
 
     if (forceSkipIntro) {
         for (const auto& item : startList) {
@@ -1541,10 +1567,105 @@ void SpineCharacter::playAnimation(const std::string& animName, int trackIndex, 
     if (!m_student || !m_student->state || !m_student->skeletonData) return;
     if (trackIndex < 0 || trackIndex > 32) return;
     if (!m_student->skeletonData->findAnimation(animName.c_str())) return;
+    if (trackIndex == 0) {
+        // Hard-reset all transient state, timers, and higher tracks (Idle_01_R, overlays, talk)
+        // so spamming Reset Idle + Track 0 animations never mixes stale entries or fires Idle_01_R mid-intro.
+        m_scheduledTasks.clear();
+        m_deferredActions.clear();
+        m_repeatingOverlays.clear();
+        m_parityStats.repeatingOverlayCount = 0;
+        m_deferrableIdleSlots.clear();
+        m_entryRepeatMap.clear();
+        m_entryNextStatusMap.clear();
+        clearPendingPatAfter();
+        m_talkActive = false;
+        m_activeTalkSlots.clear();
+        m_idleRTimerActive = false;
+        m_idleRTimerRemaining = 0.0f;
+        m_isIdleRPlaying = false;
+        m_playedAdditionalOverlays = false;
+        m_cameraMaskLag.reset();
+
+        m_effectZoomScale = 1.0f;
+        m_effectZoomOffsetX = 0.0f;
+        m_effectZoomOffsetY = 0.0f;
+        m_zoomTransition.active = false;
+        m_fadeTransition.active = false;
+        m_fadeOpacity = 0.0f;
+        resizeAllLayers();
+
+        // Suppress listener events and clear ALL tracks before setAnimation so Spine 4.2
+        // does not create a _mixingFrom chain from the previous Track 0 entry or leave Track 1..32 running.
+        m_suppressListenerEvents = true;
+        m_student->state->clearTracks();
+        for (auto& kv : m_extraScenes) {
+            if (kv.second && kv.second->state) kv.second->state->clearTracks();
+        }
+        m_suppressListenerEvents = false;
+
+        m_student->skeleton->setToSetupPose();
+        m_student->skeleton->updateWorldTransform(spine::Physics_Reset);
+
+        const bool isStartAnim = (m_startTrack0Names.count(animName) > 0);
+        m_isStartAnimPlaying = isStartAnim;
+        // Keep m_hasStartedIdle = true during explicit DevTools Track 0 preview so Start_Idle_01
+        // completion/looping does not auto-trigger onStartComplete() -> Idle_01_R on top of the preview.
+        m_hasStartedIdle = true;
+
+        if (!isStartAnim) {
+            const auto& startList = m_config.playRule.start;
+            for (const auto& item : startList) {
+                if (item.slot != 0 || item.name.empty()) continue;
+                SpineLayer* target = findSceneLayer(item.scene);
+                if (!target || !target->skeletonData || !target->skeleton) continue;
+                if (target != m_student) {
+                    target->skeleton->setToSetupPose();
+                    target->skeleton->updateWorldTransform(spine::Physics_Reset);
+                }
+                if (spine::Animation* anim = target->skeletonData->findAnimation(item.name.c_str())) {
+                    const float dur = anim->getDuration();
+                    anim->apply(*target->skeleton, dur, dur, false, nullptr, 1.0f,
+                                spine::MixBlend_Replace, spine::MixDirection_In);
+                }
+            }
+        }
+
+        // Restore non-repeating ambient overlays (e.g. Cloud_00_R on slot 3) cleanly.
+        std::vector<PlayEntry> ambientOverlays;
+        for (const auto& item : m_config.playRule.additionalanim) {
+            if (item.slot > 0 && !item.hasRepeatDelay) {
+                ambientOverlays.push_back(item);
+            }
+        }
+        if (!ambientOverlays.empty()) {
+            playEntries(ambientOverlays, "none", "");
+        }
+
+        for (auto& kv : m_extraScenes) {
+            SpineLayer* extra = kv.second;
+            if (!extra || !extra->state || !extra->skeletonData || !extra->skeleton) continue;
+            if (extra->skeletonData->findAnimation(animName.c_str())) {
+                extra->skeleton->setToSetupPose();
+                extra->skeleton->updateWorldTransform(spine::Physics_Reset);
+                if (spine::TrackEntry* ee = extra->state->setAnimation(0, animName.c_str(), loop)) {
+                    ee->setMixDuration(0.0f);
+                    ee->setTimeScale(1.0f);
+                }
+            }
+        }
+    }
     if (spine::TrackEntry* entry = m_student->state->setAnimation(trackIndex, animName.c_str(), loop)) {
+        if (trackIndex == 0) entry->setMixDuration(0.0f);
         entry->setTimeScale(1.0f);
     }
-    if (trackIndex == 0) m_currentTrack0Anim = animName;
+    if (trackIndex == 0) {
+        m_currentTrack0Anim = animName;
+        m_student->state->apply(*m_student->skeleton);
+        applySlotOverridesStep();
+        m_student->skeleton->updateWorldTransform(spine::Physics_Reset);
+        updateTouchBoneScreenPoints();
+        return;
+    }
     applyPoseNow();
 }
 
@@ -1568,6 +1689,23 @@ void SpineCharacter::seekTrack(int trackIndex, float timeSec) {
     const float duration = std::max(0.0f, entry->getAnimation()->getDuration());
     const float clamped = std::clamp(std::isfinite(timeSec) ? timeSec : 0.0f, 0.0f, duration);
     entry->setTrackTime(clamped);
+    if (trackIndex == 0) {
+        m_student->skeleton->setToSetupPose();
+        const std::string curName = safeCStr(entry->getAnimation()->getName());
+        const bool isStartAnim = (m_startTrack0Names.count(curName) > 0);
+        if (!isStartAnim) {
+            for (const auto& item : m_config.playRule.start) {
+                if (item.slot != 0 || item.name.empty()) continue;
+                SpineLayer* target = findSceneLayer(item.scene);
+                if (!target || !target->skeletonData || !target->skeleton) continue;
+                if (spine::Animation* anim = target->skeletonData->findAnimation(item.name.c_str())) {
+                    const float dur = anim->getDuration();
+                    anim->apply(*target->skeleton, dur, dur, false, nullptr, 1.0f,
+                                spine::MixBlend_Replace, spine::MixDirection_In);
+                }
+            }
+        }
+    }
     applyPoseNow();
 }
 
@@ -1592,33 +1730,18 @@ SpineCharacter::TrackInfo SpineCharacter::getTrackInfo(int trackIndex) const {
 
 void SpineCharacter::resetToIdlePose() {
     if (!m_student || !m_student->state || !m_student->skeletonData) return;
-    for (int t = 1; t <= 32; ++t) {
-        if (m_student->state->getCurrent(t)) m_student->state->clearTrack(t);
+    m_scheduledTasks.clear();
+    m_effectZoomScale = 1.0f;
+    m_effectZoomOffsetX = 0.0f;
+    m_effectZoomOffsetY = 0.0f;
+    m_zoomTransition.active = false;
+    m_fadeTransition.active = false;
+    m_fadeOpacity = 0.0f;
+    for (auto& kv : m_extraScenes) {
+        if (kv.second && kv.second->skeleton) kv.second->skeleton->setToSetupPose();
     }
-    const auto& homeMain = !m_config.playRule.homeMain.empty()
-                               ? m_config.playRule.homeMain
-                               : m_config.playRule.idle;
-    std::string idleName = "Idle_01";
-    if (!homeMain.empty()) {
-        idleName = homeMain[0].name;
-        for (const auto& entry : homeMain) {
-            if (entry.loop && !entry.name.empty()) {
-                idleName = entry.name;
-                break;
-            }
-        }
-    }
-    if (!m_student->skeletonData->findAnimation(idleName.c_str())) {
-        if (spine::Animation* fallback = m_student->skeletonData->findAnimation("Idle_01")) {
-            idleName = safeCStr(fallback->getName());
-        } else if (!m_animationNames.empty()) {
-            idleName = m_animationNames[0];
-        }
-    }
-    if (spine::TrackEntry* entry = m_student->state->setAnimation(0, idleName.c_str(), true)) {
-        entry->setTimeScale(1.0f);
-    }
-    m_currentTrack0Anim = idleName;
+    playHomeSequence(true);
+    resizeAllLayers();
     applyPoseNow();
 }
 

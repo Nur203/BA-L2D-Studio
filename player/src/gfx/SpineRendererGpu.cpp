@@ -60,7 +60,8 @@ SpineRendererGpu::~SpineRendererGpu() {
 
 bool SpineRendererGpu::init(SDL_GPUDevice* device,
                             SDL_GPUTextureFormat targetFormat,
-                            SDL_GPUSampleCount sampleCount) {
+                            SDL_GPUSampleCount sampleCount,
+                            SDL_GPUTextureFormat fadeFormat) {
     shutdown();
     if (!device || targetFormat == SDL_GPU_TEXTUREFORMAT_INVALID) return false;
     m_device = device;
@@ -83,7 +84,7 @@ bool SpineRendererGpu::init(SDL_GPUDevice* device,
         return false;
     }
 
-    if (!createPipelines(targetFormat, sampleCount)) {
+    if (!createPipelines(targetFormat, sampleCount, fadeFormat)) {
         shutdown();
         return false;
     }
@@ -132,7 +133,9 @@ void SpineRendererGpu::shutdown() {
     m_device = nullptr;
 }
 
-bool SpineRendererGpu::createPipelines(SDL_GPUTextureFormat targetFormat, SDL_GPUSampleCount sampleCount) {
+bool SpineRendererGpu::createPipelines(SDL_GPUTextureFormat targetFormat,
+                                       SDL_GPUSampleCount sampleCount,
+                                       SDL_GPUTextureFormat fadeFormat) {
     SDL_GPUShader* vs = createGpuShader(m_device, ba::spirv::kSpineVSMain, ba::dxil::kSpineVSMain,
                                         "VSMain", SDL_GPU_SHADERSTAGE_VERTEX, 0, 1, "SpineRendererGpu");
     SDL_GPUShader* ps = createGpuShader(m_device, ba::spirv::kSpinePSMain, ba::dxil::kSpinePSMain,
@@ -177,9 +180,10 @@ bool SpineRendererGpu::createPipelines(SDL_GPUTextureFormat targetFormat, SDL_GP
                              SDL_GPUShader* fsh,
                              bool hasVertexInput,
                              SDL_GPUSampleCount sc,
-                             const SDL_GPUColorTargetBlendState& blend) -> SDL_GPUGraphicsPipeline* {
+                             const SDL_GPUColorTargetBlendState& blend,
+                             SDL_GPUTextureFormat fmtOverride = SDL_GPU_TEXTUREFORMAT_INVALID) -> SDL_GPUGraphicsPipeline* {
         SDL_GPUColorTargetDescription colorDesc{};
-        colorDesc.format = targetFormat;
+        colorDesc.format = (fmtOverride != SDL_GPU_TEXTUREFORMAT_INVALID) ? fmtOverride : targetFormat;
         colorDesc.blend_state = blend;
 
         SDL_GPUGraphicsPipelineCreateInfo pi{};
@@ -253,7 +257,12 @@ bool SpineRendererGpu::createPipelines(SDL_GPUTextureFormat targetFormat, SDL_GP
     if (ok) {
         const auto fadeBlend = makeBlendState(SDL_GPU_BLENDFACTOR_SRC_ALPHA, SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA,
                                               SDL_GPU_BLENDFACTOR_ONE,       SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA);
-        m_fadeOverlayPipeline = buildPipeline(fadeVs, fadePs, false, sampleCount, fadeBlend);
+        const bool useBackbuffer = (fadeFormat != SDL_GPU_TEXTUREFORMAT_INVALID);
+        m_fadeOverlayPipeline = buildPipeline(
+            fadeVs, fadePs, false,
+            useBackbuffer ? SDL_GPU_SAMPLECOUNT_1 : sampleCount,
+            fadeBlend,
+            useBackbuffer ? fadeFormat : targetFormat);
         ok = (m_fadeOverlayPipeline != nullptr);
     }
 
@@ -866,7 +875,8 @@ void SpineRendererGpu::drawFullscreenOverlay(SDL_GPUCommandBuffer* cmd,
                                              SDL_GPUTexture* target,
                                              uint32_t w,
                                              uint32_t h,
-                                             const float rgba[4]) {
+                                             const float rgba[4],
+                                             const SDL_GPUViewport* viewport) {
     if (!m_device || !cmd || !target || !m_fadeOverlayPipeline ||
         w == 0 || h == 0 || !rgba || rgba[3] <= 0.001f) {
         return;
@@ -880,7 +890,9 @@ void SpineRendererGpu::drawFullscreenOverlay(SDL_GPUCommandBuffer* cmd,
     SDL_GPURenderPass* pass = SDL_BeginGPURenderPass(cmd, &ct, 1, nullptr);
     if (!pass) return;
 
-    const SDL_GPUViewport vp{0.0f, 0.0f, static_cast<float>(w), static_cast<float>(h), 0.0f, 1.0f};
+    const SDL_GPUViewport vp = viewport
+        ? *viewport
+        : SDL_GPUViewport{0.0f, 0.0f, static_cast<float>(w), static_cast<float>(h), 0.0f, 1.0f};
     SDL_SetGPUViewport(pass, &vp);
     SDL_BindGPUGraphicsPipeline(pass, m_fadeOverlayPipeline);
 

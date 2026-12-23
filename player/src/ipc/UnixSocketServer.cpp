@@ -28,7 +28,7 @@ std::string UnixSocketServer::defaultSocketPathForCurrentProcess() {
 }
 
 std::string UnixSocketServer::normalizeSocketPath(const std::string& path) {
-    return path.empty() ? defaultSocketPathForCurrentProcess() : path;
+    return (path.empty() || path == "auto") ? defaultSocketPathForCurrentProcess() : path;
 }
 
 bool UnixSocketServer::start(const std::string& socketPath) {
@@ -82,19 +82,30 @@ void UnixSocketServer::stop() {
     m_stopRequested.store(true, std::memory_order_release);
     if (m_listenFd >= 0) {
         ::shutdown(m_listenFd, SHUT_RDWR);
+    }
+    {
+        std::lock_guard<std::mutex> lock(m_writeMutex);
+        if (m_clientFd >= 0) {
+            ::shutdown(m_clientFd, SHUT_RDWR);
+        }
+    }
+    if (m_thread.joinable()) {
+        m_thread.join();
+    }
+    if (m_listenFd >= 0) {
         ::close(m_listenFd);
         m_listenFd = -1;
     }
     {
         std::lock_guard<std::mutex> lock(m_writeMutex);
         if (m_clientFd >= 0) {
-            ::shutdown(m_clientFd, SHUT_RDWR);
             ::close(m_clientFd);
             m_clientFd = -1;
         }
     }
-    if (m_thread.joinable()) {
-        m_thread.join();
+    {
+        std::lock_guard<std::mutex> lock(m_queueMutex);
+        m_queue.clear();
     }
     if (!m_socketPath.empty()) {
         ::unlink(m_socketPath.c_str());
@@ -140,12 +151,19 @@ void UnixSocketServer::writeLineLocked(const std::string& line) {
 }
 
 void UnixSocketServer::handleClient(int clientFd) {
+    timeval tv{};
+    tv.tv_sec = 0;
+    tv.tv_usec = 200000;
+    ::setsockopt(clientFd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+
     {
         std::lock_guard<std::mutex> lock(m_writeMutex);
         m_clientFd = clientFd;
     }
 
+    constexpr size_t kMaxLineBytes = 1024 * 1024;
     std::string accum;
+    bool discardUntilNewline = false;
     char buf[4096];
     while (!m_stopRequested.load(std::memory_order_acquire)) {
         pollfd pfd{clientFd, POLLIN, 0};
@@ -165,7 +183,25 @@ void UnixSocketServer::handleClient(int clientFd) {
             break;
         }
 
-        accum.append(buf, static_cast<size_t>(n));
+        const char* data = buf;
+        size_t len = static_cast<size_t>(n);
+        if (discardUntilNewline) {
+            const void* nl = std::memchr(data, '\n', len);
+            if (!nl) continue;
+            const size_t skip = static_cast<const char*>(nl) - data + 1;
+            data += skip;
+            len -= skip;
+            discardUntilNewline = false;
+        }
+        if (accum.size() + len > kMaxLineBytes) {
+            accum.clear();
+            const void* nl = std::memchr(data, '\n', len);
+            if (!nl) discardUntilNewline = true;
+            std::lock_guard<std::mutex> lock(m_writeMutex);
+            writeLineLocked("{\"ok\":false,\"error\":\"line_too_large\"}");
+            continue;
+        }
+        accum.append(data, len);
         size_t pos = 0;
         while ((pos = accum.find('\n')) != std::string::npos) {
             std::string line = accum.substr(0, pos);
@@ -177,6 +213,9 @@ void UnixSocketServer::handleClient(int clientFd) {
             if (parsed.is_object()) {
                 std::lock_guard<std::mutex> lock(m_queueMutex);
                 m_queue.push_back(std::move(parsed));
+            } else {
+                std::lock_guard<std::mutex> lock(m_writeMutex);
+                writeLineLocked("{\"ok\":false,\"error\":\"invalid_json\"}");
             }
         }
     }

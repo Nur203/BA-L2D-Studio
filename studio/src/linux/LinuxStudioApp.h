@@ -6,6 +6,7 @@
 #include <webkit/webkit.h>
 
 #include <filesystem>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -50,6 +51,12 @@ class LinuxStudioApp {
   void SelectCharacterByPath(const std::wstring& fullPath);
   void SwitchToLibrary();
   void SwitchToStudio(int charIdx);
+  bool IsStudioViewportAlive() const;
+  bool StartStudioViewport(const std::filesystem::path& charDir);
+  void StopStudioViewport();
+  bool SendViewportIpc(const nlohmann::json& cmd, nlohmann::json& outReply,
+                       int connectTimeoutMs, int readTimeoutMs);
+  nlohmann::json HandleDevReadJson(const std::string& relPath) const;
   void PushLibraryData();
   void PushWallpaperState();
   void PushCharProperties(int charIdx);
@@ -72,11 +79,21 @@ class LinuxStudioApp {
   int m_selectedIndex = -1;
   std::filesystem::path m_activeCharDir;
   ViewMode m_viewMode = ViewMode::Library;
+  std::string m_uiTheme = "arona";
   bool m_isFullscreen = false;
   bool m_openExportOnLibraryReady = false;
   bool m_schemeRegistered = false;
 
   LinuxWallpaperHost m_wallpaperHost;
+
+  struct StudioViewportSession {
+    mutable pid_t pid = -1;
+    int sockFd = -1;
+    std::string socketPath;
+    uint32_t seq = 0;
+    std::mutex ioMutex;
+  };
+  StudioViewportSession m_viewport;
 };
 
 #endif  // !_WIN32

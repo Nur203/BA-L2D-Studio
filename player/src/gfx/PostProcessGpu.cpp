@@ -330,7 +330,9 @@ void PostProcessGpu::beginScenePass(SDL_GPUCommandBuffer* cmd,
 void PostProcessGpu::resolveToBackbuffer(SDL_GPUCommandBuffer* cmd,
                                          SDL_GPUTexture* backbuffer,
                                          const PostProcessParams& params,
-                                         bool enableEffects) {
+                                         bool enableEffects,
+                                         const SDL_GPUViewport* destViewport,
+                                         const float* clearColor) {
     if (!cmd || !backbuffer || !m_sceneTex || !m_pipeline) return;
 
     if (m_renderedToMsaa && m_msaaTex) {
@@ -381,13 +383,20 @@ void PostProcessGpu::resolveToBackbuffer(SDL_GPUCommandBuffer* cmd,
 
     SDL_GPUColorTargetInfo ct{};
     ct.texture = backbuffer;
-    ct.load_op = SDL_GPU_LOADOP_DONT_CARE;
+    if (clearColor) {
+        ct.load_op = SDL_GPU_LOADOP_CLEAR;
+        ct.clear_color = SDL_FColor{clearColor[0], clearColor[1], clearColor[2], clearColor[3]};
+    } else {
+        ct.load_op = SDL_GPU_LOADOP_DONT_CARE;
+    }
     ct.store_op = SDL_GPU_STOREOP_STORE;
 
     SDL_GPURenderPass* pass = SDL_BeginGPURenderPass(cmd, &ct, 1, nullptr);
     if (!pass) return;
 
-    const SDL_GPUViewport vp{0.0f, 0.0f, static_cast<float>(m_width), static_cast<float>(m_height), 0.0f, 1.0f};
+    const SDL_GPUViewport vp = destViewport
+        ? *destViewport
+        : SDL_GPUViewport{0.0f, 0.0f, static_cast<float>(m_width), static_cast<float>(m_height), 0.0f, 1.0f};
     SDL_SetGPUViewport(pass, &vp);
     SDL_BindGPUGraphicsPipeline(pass, m_pipeline);
     SDL_PushGPUFragmentUniformData(cmd, 0, &cb, sizeof(cb));

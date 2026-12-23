@@ -71,7 +71,6 @@ class WallpaperHost {
   void HandleWebResourceRequested(ICoreWebView2WebResourceRequestedEventArgs* args);
   void SyncPageState();
   void ApplyEffectivePause();
-  void CheckFullscreenAutoPause();
   void HandleMouseMessage(WPARAM wp, int screenX, int screenY);
   bool IsPointOnDesktop(POINT pt) const;
 

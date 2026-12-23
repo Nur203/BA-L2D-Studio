@@ -193,23 +193,29 @@ bool SpineRendererD3D11::createStates(ID3D11Device* device) {
 
 bool SpineRendererD3D11::ensureBuffers(ID3D11Device* device, size_t vertexCount, size_t indexCount) {
     if (vertexCount > m_vbCapacity) {
-        m_vbCapacity = std::max(vertexCount * 2, static_cast<size_t>(4096));
+        const size_t newCap = std::max(vertexCount * 2, static_cast<size_t>(4096));
         D3D11_BUFFER_DESC desc{};
-        desc.ByteWidth = static_cast<UINT>(m_vbCapacity * sizeof(SpineVertex));
+        desc.ByteWidth = static_cast<UINT>(newCap * sizeof(SpineVertex));
         desc.Usage = D3D11_USAGE_DYNAMIC;
         desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
         desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-        if (FAILED(device->CreateBuffer(&desc, nullptr, &m_vb))) return false;
+        Microsoft::WRL::ComPtr<ID3D11Buffer> newVb;
+        if (FAILED(device->CreateBuffer(&desc, nullptr, &newVb))) return false;
+        m_vb = std::move(newVb);
+        m_vbCapacity = newCap;
     }
 
     if (indexCount > m_ibCapacity) {
-        m_ibCapacity = std::max(indexCount * 2, static_cast<size_t>(8192));
+        const size_t newCap = std::max(indexCount * 2, static_cast<size_t>(8192));
         D3D11_BUFFER_DESC desc{};
-        desc.ByteWidth = static_cast<UINT>(m_ibCapacity * sizeof(uint32_t));
+        desc.ByteWidth = static_cast<UINT>(newCap * sizeof(uint32_t));
         desc.Usage = D3D11_USAGE_DYNAMIC;
         desc.BindFlags = D3D11_BIND_INDEX_BUFFER;
         desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-        if (FAILED(device->CreateBuffer(&desc, nullptr, &m_ib))) return false;
+        Microsoft::WRL::ComPtr<ID3D11Buffer> newIb;
+        if (FAILED(device->CreateBuffer(&desc, nullptr, &newIb))) return false;
+        m_ib = std::move(newIb);
+        m_ibCapacity = newCap;
     }
     return true;
 }

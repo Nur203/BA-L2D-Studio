@@ -28,7 +28,6 @@ using Microsoft::WRL::ComPtr;
 namespace {
 
 constexpr UINT WM_APP_MOUSE = WM_APP + 1;
-constexpr UINT_PTR kTimerAutoPause = 1;
 constexpr wchar_t kWallpaperOrigin[] = L"https://ba-wallpaper.local/";
 constexpr wchar_t kWallpaperEntry[] = L"https://ba-wallpaper.local/index.html";
 constexpr wchar_t kWallpaperWndClass[] = L"BAL2DStudioWallpaperWnd";
@@ -386,14 +385,15 @@ bool IsOtherAppPlayingAudio(DWORD studioPid, DWORD playerPid) {
     }
     if (selfSid) continue;
 
-    ensureParentMap();
-    if (IsOwnAudioProcess(pid, studioPid, playerPid, parentMap)) continue;
-
     ComPtr<IAudioMeterInformation> meter;
     float peak = 0.0f;
-    if (SUCCEEDED(ctrl.As(&meter)) && meter && SUCCEEDED(meter->GetPeakValue(&peak))) {
-      if (peak > 0.001f) return true;
+    if (FAILED(ctrl.As(&meter)) || !meter || FAILED(meter->GetPeakValue(&peak)) || peak <= 0.001f) {
+      continue;
     }
+
+    ensureParentMap();
+    if (IsOwnAudioProcess(pid, studioPid, playerPid, parentMap)) continue;
+    return true;
   }
   return false;
 }
@@ -883,7 +883,6 @@ bool WallpaperHost::Start(HINSTANCE hInstance,
   ShowWindow(m_hwnd, SW_SHOWNOACTIVATE);
 
   WTSRegisterSessionNotification(m_hwnd, NOTIFY_FOR_THIS_SESSION);
-  SetTimer(m_hwnd, kTimerAutoPause, 500, nullptr);
 
   s_activeInstance = this;
   m_mouseHook = SetWindowsHookExW(WH_MOUSE_LL, &WallpaperHost::MouseHookProc, hInstance, 0);
@@ -918,7 +917,6 @@ void WallpaperHost::Stop() {
   m_env.Reset();
 
   if (m_hwnd) {
-    KillTimer(m_hwnd, kTimerAutoPause);
     WTSUnRegisterSessionNotification(m_hwnd);
     DestroyWindow(m_hwnd);
     m_hwnd = nullptr;
@@ -1160,8 +1158,10 @@ void WallpaperHost::applyUserProperties(const std::string& jsonPayload) {
     return;
   }
   if (!m_webview) return;
+  nlohmann::json parsed = nlohmann::json::parse(jsonPayload, nullptr, false);
+  if (parsed.is_discarded() || !parsed.is_object()) return;
   const std::wstring js = L"window.__baHostApplyProps && window.__baHostApplyProps(" +
-                          Utf8ToWide(jsonPayload) + L");";
+                          Utf8ToWide(parsed.dump()) + L");";
   m_webview->ExecuteScript(js.c_str(), nullptr);
 }
 
@@ -1292,7 +1292,8 @@ void WallpaperHost::HandleWebResourceRequested(ICoreWebView2WebResourceRequested
   if (rel.empty() || rel == L"/") rel = L"index.html";
   if (rel.front() == L'/') rel.erase(0, 1);
 
-  if (rel.find(L"..") != std::wstring::npos || rel.find(L'\\') != std::wstring::npos) {
+  if (rel.find(L"..") != std::wstring::npos || rel.find(L'\\') != std::wstring::npos ||
+      rel.find(L':') != std::wstring::npos) {
     respondStatus(400, L"Bad Request");
     return;
   }
@@ -1300,6 +1301,15 @@ void WallpaperHost::HandleWebResourceRequested(ICoreWebView2WebResourceRequested
   const fs::path baseDir = IsEngineAsset(rel) ? m_engineProdDir : m_charDir;
   const fs::path filePath = (baseDir / fs::path(rel)).lexically_normal();
   std::error_code ec;
+  const fs::path canonBase = fs::weakly_canonical(baseDir, ec);
+  const fs::path canonFile = fs::weakly_canonical(filePath, ec);
+  std::wstring baseStr = ToLowerWide((ec ? baseDir.lexically_normal() : canonBase).wstring());
+  std::wstring fileStr = ToLowerWide((ec ? filePath : canonFile).wstring());
+  if (!baseStr.empty() && baseStr.back() != L'\\' && baseStr.back() != L'/') baseStr.push_back(L'\\');
+  if (fileStr.size() <= baseStr.size() || !fileStr.starts_with(baseStr)) {
+    respondStatus(403, L"Forbidden");
+    return;
+  }
   if (!fs::is_regular_file(filePath, ec)) {
     respondStatus(404, L"Not Found");
     return;
@@ -1344,37 +1354,6 @@ void WallpaperHost::ApplyEffectivePause() {
                             (eff ? L"true" : L"false") + L");";
     m_webview->ExecuteScript(js.c_str(), nullptr);
   }
-}
-
-void WallpaperHost::CheckFullscreenAutoPause() {
-  bool shouldPause = false;
-  HWND fg = GetForegroundWindow();
-  if (fg && fg != m_hwnd && fg != m_studioHwnd && IsWindowVisible(fg)) {
-    const std::wstring cls = GetWndClass(fg);
-    if (cls != L"Progman" && cls != L"WorkerW" && cls != L"Shell_TrayWnd" && cls != L"Shell_SecondaryTrayWnd") {
-      HMONITOR fgMon = MonitorFromWindow(fg, MONITOR_DEFAULTTONEAREST);
-      HMONITOR wpMon = MonitorFromPoint({m_monitorRect.left + 1, m_monitorRect.top + 1}, MONITOR_DEFAULTTONEAREST);
-      if (fgMon == wpMon) {
-        if (IsZoomed(fg)) {
-          shouldPause = true;
-        } else {
-          RECT r{};
-          if (GetWindowRect(fg, &r)) {
-            RECT inter{};
-            if (IntersectRect(&inter, &r, &m_monitorRect)) {
-              const double monArea = static_cast<double>(m_monitorRect.right - m_monitorRect.left) *
-                                     static_cast<double>(m_monitorRect.bottom - m_monitorRect.top);
-              const double intArea = static_cast<double>(inter.right - inter.left) *
-                                     static_cast<double>(inter.bottom - inter.top);
-              if (monArea > 0.0 && (intArea / monArea) >= 0.98) shouldPause = true;
-            }
-          }
-        }
-      }
-    }
-  }
-  m_autoPaused = shouldPause;
-  ApplyEffectivePause();
 }
 
 bool WallpaperHost::IsPointOnDesktop(POINT pt) const {
@@ -1454,10 +1433,6 @@ LRESULT WallpaperHost::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
   switch (msg) {
     case WM_APP_MOUSE:
       HandleMouseMessage(wp, GET_X_LPARAM(lp), GET_Y_LPARAM(lp));
-      return 0;
-
-    case WM_TIMER:
-      if (wp == kTimerAutoPause) CheckFullscreenAutoPause();
       return 0;
 
     case WM_WTSSESSION_CHANGE:

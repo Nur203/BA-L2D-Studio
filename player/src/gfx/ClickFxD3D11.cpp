@@ -636,16 +636,19 @@ void ClickFxD3D11::flushMaterialBatch(ID3D11DeviceContext* ctx) {
     }
 
     if (m_batchVerts.size() > m_vbCapacity) {
-        m_vbCapacity = std::max(m_batchVerts.size(), m_vbCapacity * 2);
+        const size_t newCap = std::max(m_batchVerts.size(), m_vbCapacity * 2);
         D3D11_BUFFER_DESC desc{};
-        desc.ByteWidth = static_cast<UINT>(m_vbCapacity * sizeof(bafx::fx::geometry::SpriteVertex));
+        desc.ByteWidth = static_cast<UINT>(newCap * sizeof(bafx::fx::geometry::SpriteVertex));
         desc.Usage = D3D11_USAGE_DYNAMIC;
         desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
         desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-        if (FAILED(m_device->CreateBuffer(&desc, nullptr, &m_vb))) {
+        Microsoft::WRL::ComPtr<ID3D11Buffer> newVb;
+        if (FAILED(m_device->CreateBuffer(&desc, nullptr, &newVb))) {
             m_batchVerts.clear();
             return;
         }
+        m_vb = std::move(newVb);
+        m_vbCapacity = newCap;
     }
 
     D3D11_MAPPED_SUBRESOURCE mapped{};

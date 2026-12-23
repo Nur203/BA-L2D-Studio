@@ -35,7 +35,9 @@ bool SubtitleRendererGpu::init(SDL_GPUDevice* device, SDL_GPUTextureFormat targe
     if (!device || targetFormat == SDL_GPU_TEXTUREFORMAT_INVALID) return false;
     m_device = device;
 
-    m_rasterizer.init();
+    if (!m_rasterizer.init()) {
+        std::fprintf(stderr, "[SubtitleRendererGpu] Warning: failed to load subtitle font (NotoSans-Medium.ttf / fallback).\n");
+    }
 
     if (!createGpuResources(targetFormat)) {
         shutdown();
@@ -311,11 +313,17 @@ void SubtitleRendererGpu::drawCornerHud(SDL_GPUCommandBuffer* cmd,
 }
 
 void SubtitleRendererGpu::releaseDebugHitboxResources() {
-    if (!m_debugTex) return;
-    if (m_device) SDL_ReleaseGPUTexture(m_device, m_debugTex);
-    m_debugTex = nullptr;
+    if (m_debugTex) {
+        if (m_device) SDL_ReleaseGPUTexture(m_device, m_debugTex);
+        m_debugTex = nullptr;
+    }
     m_debugW = 0;
     m_debugH = 0;
+    if (m_transferBuffer && m_transferCapacityBytes > 1024u * 1024u) {
+        if (m_device) SDL_ReleaseGPUTransferBuffer(m_device, m_transferBuffer);
+        m_transferBuffer = nullptr;
+        m_transferCapacityBytes = 0;
+    }
 }
 
 void SubtitleRendererGpu::computeSubtitlePreviewRect(float vpW,

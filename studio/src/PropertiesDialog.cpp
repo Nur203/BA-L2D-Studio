@@ -8,6 +8,7 @@
 #include <WebView2.h>
 
 #include <algorithm>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -32,11 +33,20 @@ struct WebPropsDialogState {
   fs::path templateDir;
   std::string charKey;
   std::wstring title;
+  std::string theme = "arona";
   std::vector<ProjectProperty> props;
   std::function<void(const std::string&)> onApply;
 
   bool done = false;
   bool changed = false;
+  bool dirtyOverrides = false;
+
+  ~WebPropsDialogState() {
+    if (bgBrush) {
+      DeleteObject(bgBrush);
+      bgBrush = nullptr;
+    }
+  }
 };
 
 std::wstring GetPropsWebViewDataDir() {
@@ -68,59 +78,107 @@ json BuildPropsArray(const std::vector<ProjectProperty>& props) {
   return arr;
 }
 
-std::string BuildPropsHtml() {
+std::string BuildPropsHtml(const std::string& theme) {
+  const bool isPlana = (theme == "plana");
   std::string html;
-  html += R"HTML(<!doctype html>
-<html lang="en">
+  html += "<!doctype html>\n<html lang=\"en\" data-theme=\"";
+  html += isPlana ? "plana" : "arona";
+  html += R"HTML(">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0c1626;
-    --surface: #122036;
-    --border: rgba(148, 197, 255, 0.16);
-    --text: #eef6ff;
-    --muted: #8ea4c2;
-    --accent: #38bdf8;
-    --accent-soft: rgba(56, 189, 248, 0.14);
+  :root, html[data-theme="arona"] {
+    --font-display: "Outfit", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --bg: #f4f9ff;
+    --head-bg: #eaf4ff;
+    --surface: #ffffff;
+    --border: rgba(18, 136, 246, 0.18);
+    --text: #14263d;
+    --muted: #5b7594;
+    --accent: #1288f6;
+    --accent-hover: #0a74db;
+    --accent-soft: rgba(18, 136, 246, 0.13);
+    --accent-ring: rgba(18, 136, 246, 0.36);
+    --scroll-thumb: rgba(18, 136, 246, 0.26);
+    --scroll-thumb-hover: rgba(18, 136, 246, 0.42);
+    color-scheme: light;
+  }
+  html[data-theme="plana"] {
+    --bg: #0d0a16;
+    --head-bg: #130f20;
+    --surface: #191329;
+    --border: rgba(244, 114, 182, 0.20);
+    --text: #f3ecfa;
+    --muted: #a695ba;
+    --accent: #ec63b5;
+    --accent-hover: #f472b6;
+    --accent-soft: rgba(236, 99, 181, 0.18);
+    --accent-ring: rgba(236, 99, 181, 0.42);
+    --scroll-thumb: rgba(244, 114, 182, 0.30);
+    --scroll-thumb-hover: rgba(244, 114, 182, 0.48);
+    color-scheme: dark;
   }
   * { box-sizing: border-box; user-select: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   html, body {
     margin: 0; padding: 0; height: 100%; overflow: hidden;
     background: var(--bg); color: var(--text);
-    font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
   }
   body { display: flex; flex-direction: column; }
   .head {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 13px 16px; border-bottom: 1px solid var(--border);
-    background: rgba(18, 32, 54, 0.92);
+    background: var(--head-bg);
   }
-  .head-title { margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: .01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .head-title { margin: 0; font-family: var(--font-display); font-size: 14px; font-weight: 700; letter-spacing: .01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .reset-link {
     background: none; border: 0; color: var(--accent); cursor: pointer;
-    font-size: 12px; font-weight: 600; padding: 4px 6px; border-radius: 6px;
+    font-family: var(--font-display); font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px;
   }
-  .reset-link:hover { background: var(--accent-soft); }
+  .reset-link:hover { background: var(--accent-soft); color: var(--accent-hover); }
   .scroll {
     flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 20px;
+    scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent;
   }
-  .scroll::-webkit-scrollbar { width: 7px; }
+  .scroll::-webkit-scrollbar { width: 6px; }
   .scroll::-webkit-scrollbar-track { background: transparent; }
-  .scroll::-webkit-scrollbar-thumb { background: rgba(148, 197, 255, 0.22); border-radius: 99px; }
-  .scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 197, 255, 0.36); }
+  .scroll::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 99px; }
+  .scroll::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
   .prop-list { display: flex; flex-direction: column; gap: 11px; }
   .prop-section {
-    font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
     color: var(--accent); border-bottom: 1px solid var(--border);
     padding-bottom: 5px; margin-top: 8px;
   }
   .prop-section:first-child { margin-top: 0; }
+  .prop-note {
+    font-size: 11.5px; line-height: 1.45; color: var(--muted);
+    background: var(--accent-soft); border-left: 2px solid var(--accent);
+    border-radius: 0 6px 6px 0; padding: 6px 9px;
+  }
   .prop-row { display: flex; flex-direction: column; gap: 6px; }
   .prop-row-inline { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .prop-label { color: var(--text); font-size: 12.5px; line-height: 1.3; }
-  .prop-val { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .prop-val {
+    color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums;
+    cursor: text; border-radius: 5px; padding: 1px 5px;
+    transition: background-color .12s ease, color .12s ease;
+  }
+  .prop-val:hover { background: var(--accent-soft); color: var(--accent); }
+  .inline-val-input {
+    width: 60px; height: 22px; padding: 0 6px; box-sizing: border-box;
+    border-radius: 5px; border: 1px solid var(--accent);
+    background: var(--surface); color: var(--text);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 12px; text-align: right; font-variant-numeric: tabular-nums;
+    outline: none; box-shadow: 0 0 0 2px var(--accent-ring); user-select: text;
+  }
   .prop-range {
     width: 100%; height: 5px; border-radius: 99px; cursor: pointer;
     accent-color: var(--accent); margin: 0;
@@ -138,9 +196,10 @@ std::string BuildPropsHtml() {
   .prop-text {
     width: 100%; padding: 6px 9px; border-radius: 7px;
     border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    font-size: 12.5px; outline: none;
+    font-family: var(--font-body); font-size: 12.5px; outline: none;
+    user-select: text;
   }
-  .prop-text:focus { border-color: var(--accent); }
+  .prop-text:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-ring); }
   .empty { color: var(--muted); text-align: center; padding: 36px 12px; }
 </style>
 </head>
@@ -162,7 +221,7 @@ std::string BuildPropsHtml() {
     if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(obj);
   }
   function stripHeaderDashes(s) {
-    return String(s || "").replace(/^[\s—\-]+|[\s—\-]+$/g, "").trim();
+    return String(s || "").replace(/<[^>]*>/g, "").replace(/^[\s─━═—–\-=]+|[\s─━═—–\-=]+$/g, "").trim();
   }
   function weColorToHex(s) {
     const parts = String(s || "1 1 1").trim().split(/\s+/).map(Number);
@@ -191,9 +250,15 @@ std::string BuildPropsHtml() {
     }
     for (const p of vis) {
       if (p.type === "text") {
+        const clean = stripHeaderDashes(p.text || p.key);
+        if (!clean) continue;
         const h = document.createElement("div");
-        h.className = "prop-section";
-        h.textContent = stripHeaderDashes(p.text || p.key);
+        if (/^note\s*:/i.test(clean)) {
+          h.className = "prop-note";
+        } else {
+          h.className = "prop-section";
+        }
+        h.textContent = clean;
         propList.appendChild(h);
         continue;
       }
@@ -234,7 +299,12 @@ std::string BuildPropsHtml() {
         inp.addEventListener("input", () => {
           const nv = Number(inp.value);
           valEl.textContent = fmtNum(nv, p.step);
-          post({ type: "setProp", key: p.key, value: nv });
+          post({ type: "setProp", key: p.key, value: nv, commit: false });
+        });
+        inp.addEventListener("change", () => {
+          const nv = Number(inp.value);
+          valEl.textContent = fmtNum(nv, p.step);
+          post({ type: "setProp", key: p.key, value: nv, commit: true });
         });
         row.append(top, inp);
         propList.appendChild(row);
@@ -256,7 +326,11 @@ std::string BuildPropsHtml() {
         inp.value = hex;
         inp.addEventListener("input", () => {
           hexLbl.textContent = inp.value;
-          post({ type: "setProp", key: p.key, value: hexToWeColor(inp.value) });
+          post({ type: "setProp", key: p.key, value: hexToWeColor(inp.value), commit: false });
+        });
+        inp.addEventListener("change", () => {
+          hexLbl.textContent = inp.value;
+          post({ type: "setProp", key: p.key, value: hexToWeColor(inp.value), commit: true });
         });
         cw.append(hexLbl, inp);
         row.append(lbl, cw);
@@ -277,6 +351,58 @@ std::string BuildPropsHtml() {
       }
     }
   }
+
+  propList.addEventListener("click", (e) => {
+    const valEl = e.target && e.target.closest ? e.target.closest(".prop-val") : null;
+    if (!valEl || valEl.dataset.editing === "1") return;
+    const row = valEl.closest(".prop-row");
+    const range = row ? row.querySelector('input[type="range"]') : null;
+    if (!range || range.disabled) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const cur = Number(range.value);
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.inputMode = "decimal";
+    inp.className = "inline-val-input";
+    inp.value = Number.isFinite(cur) ? String(cur) : "";
+
+    valEl.dataset.editing = "1";
+    valEl.style.display = "none";
+    valEl.insertAdjacentElement("afterend", inp);
+    inp.focus();
+    inp.select();
+
+    let finished = false;
+    const finish = (commit) => {
+      if (finished) return;
+      finished = true;
+      if (commit) {
+        const cleaned = inp.value.trim().replace(",", ".").replace(/[^\d.eE+-]/g, "");
+        let num = Number(cleaned);
+        if (cleaned !== "" && Number.isFinite(num)) {
+          const mn = Number(range.min);
+          const mx = Number(range.max);
+          if (range.min !== "" && Number.isFinite(mn) && num < mn) num = mn;
+          if (range.max !== "" && Number.isFinite(mx) && num > mx) num = mx;
+          range.value = String(num);
+          range.dispatchEvent(new Event("input", { bubbles: true }));
+          range.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+      inp.remove();
+      valEl.style.display = "";
+      delete valEl.dataset.editing;
+    };
+
+    inp.addEventListener("keydown", (ke) => {
+      if (ke.key === "Enter") { ke.preventDefault(); ke.stopPropagation(); finish(true); }
+      else if (ke.key === "Escape") { ke.preventDefault(); ke.stopPropagation(); finish(false); }
+      else { ke.stopPropagation(); }
+    });
+    inp.addEventListener("blur", () => finish(true));
+  });
 
   document.getElementById("btnReset").addEventListener("click", () => post({ type: "resetProps" }));
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") post({ type: "close" }); });
@@ -317,101 +443,133 @@ void LayoutWebView(WebPropsDialogState* st) {
   st->controller->put_Bounds(rc);
 }
 
-void InitPropsWebView(WebPropsDialogState* st) {
+void FlushPropsOverrides(WebPropsDialogState* st) {
+  if (!st || !st->dirtyOverrides) return;
+  json overrides = LoadCharacterPropertyOverrides(st->charKey);
+  for (const auto& p : st->props) {
+    if (p.type != "text") overrides[p.key] = p.currentValue;
+  }
+  SaveCharacterPropertyOverrides(st->charKey, overrides);
+  st->dirtyOverrides = false;
+}
+
+void AttachPropsController(const std::shared_ptr<WebPropsDialogState>& st, ICoreWebView2Environment* env) {
+  if (!st || !env || st->done || !IsWindow(st->hwnd)) return;
+  st->env = env;
+  env->CreateCoreWebView2Controller(
+      st->hwnd,
+      Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
+          [st](HRESULT hr2, ICoreWebView2Controller* ctrl) -> HRESULT {
+            if (FAILED(hr2) || !ctrl) return S_OK;
+            if (st->done || !IsWindow(st->hwnd)) {
+              ctrl->Close();
+              return S_OK;
+            }
+            st->controller = ctrl;
+            ctrl->get_CoreWebView2(&st->webview);
+
+            ComPtr<ICoreWebView2Controller2> ctrl2;
+            if (SUCCEEDED(ctrl->QueryInterface(IID_PPV_ARGS(&ctrl2))) && ctrl2) {
+              const bool isPlana = (st->theme == "plana");
+              const COREWEBVIEW2_COLOR bg = isPlana
+                  ? COREWEBVIEW2_COLOR{255, 13, 10, 22}
+                  : COREWEBVIEW2_COLOR{255, 244, 249, 255};
+              ctrl2->put_DefaultBackgroundColor(bg);
+            }
+
+            if (st->webview) {
+              ComPtr<ICoreWebView2Settings> settings;
+              if (SUCCEEDED(st->webview->get_Settings(&settings)) && settings) {
+                settings->put_AreDefaultContextMenusEnabled(FALSE);
+                settings->put_AreDevToolsEnabled(FALSE);
+                settings->put_IsStatusBarEnabled(FALSE);
+                settings->put_IsZoomControlEnabled(FALSE);
+              }
+
+              st->webview->add_WebMessageReceived(
+                  Callback<ICoreWebView2WebMessageReceivedEventHandler>(
+                      [st](ICoreWebView2*, ICoreWebView2WebMessageReceivedEventArgs* args) -> HRESULT {
+                        if (st->done) return S_OK;
+                        LPWSTR raw = nullptr;
+                        if (FAILED(args->get_WebMessageAsJson(&raw)) || !raw) return S_OK;
+                        const std::string text = WideToUtf8(raw);
+                        CoTaskMemFree(raw);
+                        json msg;
+                        try {
+                          msg = json::parse(text);
+                        } catch (...) {
+                          return S_OK;
+                        }
+                        const std::string type = msg.value("type", "");
+                        if (type == "ready") {
+                          PushPropsToWebView(st.get(), "init");
+                        } else if (type == "close") {
+                          PostMessageW(st->hwnd, WM_CLOSE, 0, 0);
+                        } else if (type == "setProp") {
+                          const std::string key = msg.value("key", "");
+                          const bool commit = msg.value("commit", true);
+                          if (!key.empty() && msg.contains("value")) {
+                            std::vector<bool> prevVis;
+                            prevVis.reserve(st->props.size());
+                            for (const auto& p : st->props) prevVis.push_back(EvaluateCondition(p.condition, st->props));
+
+                            for (auto& p : st->props) {
+                              if (p.key == key) {
+                                p.currentValue = msg["value"];
+                                break;
+                              }
+                            }
+                            st->changed = true;
+                            st->dirtyOverrides = true;
+                            if (commit) {
+                              json overrides = LoadCharacterPropertyOverrides(st->charKey);
+                              overrides[key] = msg["value"];
+                              SaveCharacterPropertyOverrides(st->charKey, overrides);
+                              st->dirtyOverrides = false;
+                            }
+                            if (st->onApply) st->onApply(BuildWePropertiesPayload(st->props).dump());
+
+                            bool visChanged = false;
+                            for (size_t i = 0; i < st->props.size(); ++i) {
+                              if (EvaluateCondition(st->props[i].condition, st->props) != prevVis[i]) {
+                                visChanged = true;
+                                break;
+                              }
+                            }
+                            if (visChanged) PushPropsToWebView(st.get(), "props");
+                          }
+                        } else if (type == "resetProps") {
+                          ResetCharacterPropertyOverrides(st->charKey);
+                          st->props = LoadProjectProperties(st->charDir, st->templateDir);
+                          st->changed = true;
+                          st->dirtyOverrides = false;
+                          if (st->onApply) st->onApply(BuildWePropertiesPayload(st->props).dump());
+                          PushPropsToWebView(st.get(), "props");
+                        }
+                        return S_OK;
+                      }).Get(),
+                  nullptr);
+
+              LayoutWebView(st.get());
+              ctrl->put_IsVisible(TRUE);
+              st->webview->NavigateToString(Utf8ToWide(BuildPropsHtml(st->theme)).c_str());
+            }
+            return S_OK;
+          }).Get());
+}
+
+void InitPropsWebView(const std::shared_ptr<WebPropsDialogState>& st, ICoreWebView2Environment* sharedEnv) {
+  if (sharedEnv) {
+    AttachPropsController(st, sharedEnv);
+    return;
+  }
   const std::wstring dataDir = GetPropsWebViewDataDir();
   CreateCoreWebView2EnvironmentWithOptions(
       nullptr, dataDir.empty() ? nullptr : dataDir.c_str(), nullptr,
       Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
           [st](HRESULT hr, ICoreWebView2Environment* env) -> HRESULT {
-            if (FAILED(hr) || !env || !st || st->done || !IsWindow(st->hwnd)) return S_OK;
-            st->env = env;
-            env->CreateCoreWebView2Controller(
-                st->hwnd,
-                Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
-                    [st](HRESULT hr2, ICoreWebView2Controller* ctrl) -> HRESULT {
-                      if (FAILED(hr2) || !ctrl || !st || st->done || !IsWindow(st->hwnd)) return S_OK;
-                      st->controller = ctrl;
-                      ctrl->get_CoreWebView2(&st->webview);
-
-                      ComPtr<ICoreWebView2Controller2> ctrl2;
-                      if (SUCCEEDED(ctrl->QueryInterface(IID_PPV_ARGS(&ctrl2)))) {
-                        COREWEBVIEW2_COLOR bg{255, 12, 22, 38};
-                        ctrl2->put_DefaultBackgroundColor(bg);
-                      }
-
-                      if (st->webview) {
-                        ComPtr<ICoreWebView2Settings> settings;
-                        if (SUCCEEDED(st->webview->get_Settings(&settings)) && settings) {
-                          settings->put_AreDefaultContextMenusEnabled(FALSE);
-                          settings->put_AreDevToolsEnabled(FALSE);
-                          settings->put_IsStatusBarEnabled(FALSE);
-                          settings->put_IsZoomControlEnabled(FALSE);
-                        }
-
-                        st->webview->add_WebMessageReceived(
-                            Callback<ICoreWebView2WebMessageReceivedEventHandler>(
-                                [st](ICoreWebView2*, ICoreWebView2WebMessageReceivedEventArgs* args) -> HRESULT {
-                                  if (!st || st->done) return S_OK;
-                                  LPWSTR raw = nullptr;
-                                  if (FAILED(args->get_WebMessageAsJson(&raw)) || !raw) return S_OK;
-                                  const std::string text = WideToUtf8(raw);
-                                  CoTaskMemFree(raw);
-                                  json msg;
-                                  try {
-                                    msg = json::parse(text);
-                                  } catch (...) {
-                                    return S_OK;
-                                  }
-                                  const std::string type = msg.value("type", "");
-                                  if (type == "ready") {
-                                    PushPropsToWebView(st, "init");
-                                  } else if (type == "close") {
-                                    PostMessageW(st->hwnd, WM_CLOSE, 0, 0);
-                                  } else if (type == "setProp") {
-                                    const std::string key = msg.value("key", "");
-                                    if (!key.empty() && msg.contains("value")) {
-                                      std::vector<bool> prevVis;
-                                      prevVis.reserve(st->props.size());
-                                      for (const auto& p : st->props) prevVis.push_back(EvaluateCondition(p.condition, st->props));
-
-                                      for (auto& p : st->props) {
-                                        if (p.key == key) {
-                                          p.currentValue = msg["value"];
-                                          break;
-                                        }
-                                      }
-                                      json overrides = LoadCharacterPropertyOverrides(st->charKey);
-                                      overrides[key] = msg["value"];
-                                      SaveCharacterPropertyOverrides(st->charKey, overrides);
-                                      st->changed = true;
-                                      if (st->onApply) st->onApply(BuildWePropertiesPayload(st->props).dump());
-
-                                      bool visChanged = false;
-                                      for (size_t i = 0; i < st->props.size(); ++i) {
-                                        if (EvaluateCondition(st->props[i].condition, st->props) != prevVis[i]) {
-                                          visChanged = true;
-                                          break;
-                                        }
-                                      }
-                                      if (visChanged) PushPropsToWebView(st, "props");
-                                    }
-                                  } else if (type == "resetProps") {
-                                    ResetCharacterPropertyOverrides(st->charKey);
-                                    st->props = LoadProjectProperties(st->charDir, st->templateDir);
-                                    st->changed = true;
-                                    if (st->onApply) st->onApply(BuildWePropertiesPayload(st->props).dump());
-                                    PushPropsToWebView(st, "props");
-                                  }
-                                  return S_OK;
-                                }).Get(),
-                            nullptr);
-
-                        LayoutWebView(st);
-                        ctrl->put_IsVisible(TRUE);
-                        st->webview->NavigateToString(Utf8ToWide(BuildPropsHtml()).c_str());
-                      }
-                      return S_OK;
-                    }).Get());
+            if (FAILED(hr) || !env || st->done || !IsWindow(st->hwnd)) return S_OK;
+            AttachPropsController(st, env);
             return S_OK;
           }).Get());
 }
@@ -424,15 +582,27 @@ LRESULT CALLBACK PropsDialogWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(cs->lpCreateParams));
       return DefWindowProcW(hwnd, msg, wp, lp);
     }
+    case WM_ERASEBKGND:
+      if (st && st->bgBrush) {
+        RECT rc{};
+        GetClientRect(hwnd, &rc);
+        FillRect(reinterpret_cast<HDC>(wp), &rc, st->bgBrush);
+        return 1;
+      }
+      break;
     case WM_SIZE:
       LayoutWebView(st);
       return 0;
     case WM_CLOSE:
-      if (st) st->done = true;
+      if (st) {
+        FlushPropsOverrides(st);
+        st->done = true;
+      }
       DestroyWindow(hwnd);
       return 0;
     case WM_DESTROY:
       if (st) {
+        FlushPropsOverrides(st);
         st->done = true;
         if (st->controller) {
           st->controller->Close();
@@ -452,15 +622,19 @@ bool ShowPropertiesDialog(HWND owner,
                           const fs::path& charDir,
                           const fs::path& templateDir,
                           const std::wstring& title,
-                          std::function<void(const std::string& jsonPayload)> onApply) {
-  WebPropsDialogState st;
-  st.charDir = charDir;
-  st.templateDir = templateDir;
-  st.charKey = MakeCharacterKey(charDir);
-  st.title = title;
-  st.props = LoadProjectProperties(charDir, templateDir);
-  st.onApply = std::move(onApply);
-  st.bgBrush = CreateSolidBrush(RGB(12, 22, 38));
+                          std::function<void(const std::string& jsonPayload)> onApply,
+                          const std::string& theme,
+                          ICoreWebView2Environment* sharedEnv) {
+  auto st = std::make_shared<WebPropsDialogState>();
+  st->charDir = charDir;
+  st->templateDir = templateDir;
+  st->charKey = MakeCharacterKey(charDir);
+  st->title = title;
+  st->theme = (theme == "plana") ? "plana" : "arona";
+  st->props = LoadProjectProperties(charDir, templateDir);
+  st->onApply = std::move(onApply);
+  const bool isPlana = (st->theme == "plana");
+  st->bgBrush = CreateSolidBrush(isPlana ? RGB(13, 10, 22) : RGB(244, 249, 255));
 
   HINSTANCE hInst = GetModuleHandleW(nullptr);
   static bool registered = false;
@@ -474,11 +648,11 @@ bool ShowPropertiesDialog(HWND owner,
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     wc.hIcon = static_cast<HICON>(LoadImageW(
         hInst, MAKEINTRESOURCEW(kAppIconId), IMAGE_ICON,
-        GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR));
+        GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR | LR_SHARED));
     wc.hIconSm = static_cast<HICON>(LoadImageW(
         hInst, MAKEINTRESOURCEW(kAppIconId), IMAGE_ICON,
-        GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR));
-    wc.hbrBackground = st.bgBrush;
+        GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR | LR_SHARED));
+    wc.hbrBackground = nullptr;
     wc.lpszClassName = kClassName;
     RegisterClassExW(&wc);
     registered = true;
@@ -494,28 +668,27 @@ bool ShowPropertiesDialog(HWND owner,
 
   const std::wstring windowTitle = L"Wallpaper Settings — " + title;
   const bool ownerVisible = owner && IsWindowVisible(owner);
-  st.hwnd = CreateWindowExW(
+  st->hwnd = CreateWindowExW(
       WS_EX_APPWINDOW, kClassName, windowTitle.c_str(),
       WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_CLIPCHILDREN,
       x, y, kDlgWidth, kDlgHeight,
-      ownerVisible ? owner : nullptr, nullptr, hInst, &st);
-  if (!st.hwnd) {
-    DeleteObject(st.bgBrush);
+      ownerVisible ? owner : nullptr, nullptr, hInst, st.get());
+  if (!st->hwnd) {
     return false;
   }
 
-  BOOL dark = TRUE;
-  DwmSetWindowAttribute(st.hwnd, 20 /*DWMWA_USE_IMMERSIVE_DARK_MODE*/, &dark, sizeof(dark));
+  BOOL dark = isPlana ? TRUE : FALSE;
+  DwmSetWindowAttribute(st->hwnd, 20 /*DWMWA_USE_IMMERSIVE_DARK_MODE*/, &dark, sizeof(dark));
 
   if (ownerVisible) EnableWindow(owner, FALSE);
-  ShowWindow(st.hwnd, SW_SHOW);
-  SetForegroundWindow(st.hwnd);
-  UpdateWindow(st.hwnd);
+  ShowWindow(st->hwnd, SW_SHOW);
+  SetForegroundWindow(st->hwnd);
+  UpdateWindow(st->hwnd);
 
-  InitPropsWebView(&st);
+  InitPropsWebView(st, sharedEnv);
 
   MSG msg;
-  while (!st.done && GetMessageW(&msg, nullptr, 0, 0) > 0) {
+  while (!st->done && GetMessageW(&msg, nullptr, 0, 0) > 0) {
     TranslateMessage(&msg);
     DispatchMessageW(&msg);
   }
@@ -524,6 +697,5 @@ bool ShowPropertiesDialog(HWND owner,
     EnableWindow(owner, TRUE);
     SetForegroundWindow(owner);
   }
-  DeleteObject(st.bgBrush);
-  return st.changed;
+  return st->changed;
 }

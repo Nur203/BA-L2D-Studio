@@ -150,11 +150,15 @@ bool LinuxWallpaperHost::attachX11(SDL_Window* window) {
         pXSendEvent(display, root, 0, kSubstructureRedirectMask | kSubstructureNotifyMask, &ev);
     }
 
+    SDL_SetWindowBordered(window, false);
+    SDL_Rect bounds{};
+    if (SDL_GetDisplayBounds(SDL_GetPrimaryDisplay(), &bounds) && bounds.w > 0 && bounds.h > 0) {
+        SDL_SetWindowPosition(window, bounds.x, bounds.y);
+        SDL_SetWindowSize(window, bounds.w, bounds.h);
+    }
     pXLowerWindow(display, xwin);
     pXFlush(display);
 
-    SDL_SetWindowBordered(window, false);
-    SDL_SetWindowFullscreen(window, true);
     m_attached = true;
     m_attachModeName = "X11_Desktop";
     return true;
@@ -189,7 +193,7 @@ bool LinuxWallpaperHost::attachWayland(SDL_Window* window) {
         if (registry) {
             wl_registry_add_listener(registry, &kRegListener, &ctx);
             wl_display_roundtrip(display);
-            m_wlRegistry = registry;
+            wl_registry_destroy(registry);
         }
 
         if (ctx.shell) {

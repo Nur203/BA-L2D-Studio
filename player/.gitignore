@@ -5,7 +5,10 @@ out/
 *.user
 
 # Local test assets (keep repo lightweight; point to BA-MemorialLobby-FX or local assets)
-assets/
+assets/*
+!assets/fonts/
+assets/fonts/*
+!assets/fonts/NotoSans-Medium.ttf
 
 # IDE & OS
 .vscode/

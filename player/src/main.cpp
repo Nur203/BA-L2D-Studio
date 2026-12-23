@@ -245,6 +245,7 @@ struct AppOptions {
     bool stressInteract = false;
     bool wallpaperMode = false;
     bool studioMode = false;
+    bool studioViewport = false;
     bool hasTargetFps = false;
     int targetFps = 60;
     bool muted = false;
@@ -254,6 +255,7 @@ struct AppOptions {
     std::filesystem::path templateDir;
     std::filesystem::path inspectSkelPath;
     uint64_t studioHwnd = 0;
+    uint64_t parentHwnd = 0;
     bool externalPolicy = false;
     std::string renderer = "d3d11";
     std::string gpuDriver;
@@ -276,6 +278,8 @@ AppOptions parseArgs(const std::vector<std::string>& args) {
             if (i + 1 < args.size() && !args[i + 1].empty() && args[i + 1][0] != '-') {
                 opt.charDir = std::filesystem::path(reinterpret_cast<const char8_t*>(args[++i].c_str()));
             }
+        } else if (arg == "--studio-viewport") {
+            opt.studioViewport = true;
         } else if (arg == "--fps" && i + 1 < args.size()) {
             opt.hasTargetFps = true;
             opt.targetFps = std::clamp(std::stoi(args[++i]), 0, 240);
@@ -288,6 +292,8 @@ AppOptions parseArgs(const std::vector<std::string>& args) {
             opt.templateDir = std::filesystem::path(reinterpret_cast<const char8_t*>(args[++i].c_str()));
         } else if (arg == "--studio-hwnd" && i + 1 < args.size()) {
             opt.studioHwnd = std::strtoull(args[++i].c_str(), nullptr, 10);
+        } else if (arg == "--parent-hwnd" && i + 1 < args.size()) {
+            opt.parentHwnd = std::strtoull(args[++i].c_str(), nullptr, 10);
         } else if (arg == "--external-policy") {
             opt.externalPolicy = true;
         } else if (arg == "--show-fps") {
@@ -1994,21 +2000,24 @@ void paceFrame(HANDLE timer, HANDLE wakeEvent, int64_t& nextFrameQpc, int64_t qp
     const int64_t remainQpc = nextFrameQpc - nowLi.QuadPart;
     if (remainQpc <= 0) return;
 
-    const double remainMs = (static_cast<double>(remainQpc) * 1000.0) / static_cast<double>(qpcFreq);
-    if (timer && remainMs > 1.5) {
-        LARGE_INTEGER due{};
-        due.QuadPart = -static_cast<LONGLONG>((remainMs - 1.0) * 10000.0);
-        if (due.QuadPart < 0 && SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE)) {
-            HANDLE waits[2] = {timer, wakeEvent};
-            const DWORD nWaits = wakeEvent ? 2u : 1u;
-            MsgWaitForMultipleObjectsEx(nWaits, waits, static_cast<DWORD>(remainMs + 2.0),
-                                        QS_ALLINPUT, MWMO_INPUTAVAILABLE);
-        }
-    }
-    // Brief spin for sub-millisecond drift-free accuracy
     for (;;) {
         QueryPerformanceCounter(&nowLi);
-        if (nowLi.QuadPart >= nextFrameQpc) break;
+        const int64_t remQpc = nextFrameQpc - nowLi.QuadPart;
+        if (remQpc <= 0) break;
+        const double remMs = (static_cast<double>(remQpc) * 1000.0) / static_cast<double>(qpcFreq);
+        if (timer && remMs > 1.5) {
+            LARGE_INTEGER due{};
+            due.QuadPart = -static_cast<LONGLONG>((remMs - 1.0) * 10000.0);
+            if (due.QuadPart < 0 && SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE)) {
+                HANDLE waits[2] = {timer, wakeEvent};
+                const DWORD nWaits = wakeEvent ? 2u : 1u;
+                const DWORD w = MsgWaitForMultipleObjectsEx(
+                    nWaits, waits, static_cast<DWORD>(remMs + 2.0), QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+                if (wakeEvent && w == WAIT_OBJECT_0 + 1) return;
+                if (w == WAIT_OBJECT_0 + nWaits) return;
+                continue;
+            }
+        }
         SwitchToThread();
     }
 }
@@ -2626,12 +2635,13 @@ int main(int argc, char** argv) {
     if (opt.phase4Test) {
         return runPhase4Test(opt);
     }
-    if (opt.renderer == "gpu") {
+    if (opt.renderer == "gpu" || opt.studioViewport) {
         ba::GpuRunnerOptions gopt{};
         gopt.charDir = opt.charDir;
         gopt.templateDir = opt.templateDir;
         gopt.ipcPipeName = opt.ipcPipeName;
         gopt.studioHwnd = opt.studioHwnd;
+        gopt.parentHwnd = opt.parentHwnd;
         gopt.width = opt.width;
         gopt.height = opt.height;
         gopt.targetFps = opt.hasTargetFps ? opt.targetFps : 60;
@@ -2640,7 +2650,8 @@ int main(int argc, char** argv) {
         gopt.ecoMode = opt.ecoMode;
         gopt.muted = opt.muted;
         gopt.showFps = opt.hasShowFps ? opt.showFps : false;
-        gopt.wallpaperMode = opt.wallpaperMode;
+        gopt.wallpaperMode = opt.studioViewport ? false : opt.wallpaperMode;
+        gopt.studioViewport = opt.studioViewport;
         gopt.externalPolicy = opt.externalPolicy;
         gopt.smokeTest = opt.smokeTestFlag || (opt.smokeTestSec > 0.0f);
         gopt.gpuDriver = opt.gpuDriver;
@@ -3112,6 +3123,12 @@ int main(int argc, char** argv) {
             }
         }
 
+        if (!isSmokeTest && windowMinimized) {
+            SDL_Delay(100);
+            lastCounter = SDL_GetPerformanceCounter();
+            continue;
+        }
+
         stageRect = computeStageViewport();
 
         const Uint64 nowCounter = SDL_GetPerformanceCounter();
@@ -3377,6 +3394,7 @@ int main(int argc, char** argv) {
 
     audio.shutdown();
     character.unload();
+    devTools.shutdown();
     ImGui_ImplDX11_Shutdown();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();

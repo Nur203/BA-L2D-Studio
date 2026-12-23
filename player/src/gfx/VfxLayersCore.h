@@ -3,6 +3,7 @@
 #include "core/CharacterConfig.h"
 #include "spine/CameraMaskLag.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <filesystem>
@@ -100,6 +101,13 @@ public:
 
     bool hasBokeh() const { return m_bokehCfgEnabled; }
     bool hasGlitter() const { return m_glitterCfgEnabled; }
+    int livePhase(bool isBokeh) const {
+        const float zStart = isBokeh ? m_bokehZoomStart : m_glitterZoomStart;
+        const float zEnd = isBokeh ? m_bokehZoomEnd : m_glitterZoomEnd;
+        if (m_elapsedTime >= zEnd) return 2;
+        if (m_elapsedTime >= zStart) return 1;
+        return 0;
+    }
 
     // Mask editing & atomic PNG export (160x90)
     size_t paintMaskCircle(bool isBokeh, int phaseIdx, float normX, float normY, float brushRadiusGrid, bool erase);
@@ -123,6 +131,10 @@ public:
     float bokehRingCenter() const { return m_bokehCfgs[0][0].ringCenter; }
     float bokehRingFalloff() const { return m_bokehCfgs[0][0].ringFalloff; }
     void setBokehCfgEnabled(bool en) { m_bokehCfgEnabled = en; }
+    std::array<float, 3> bokehColor() const { return m_bokehColor; }
+    void setBokehColor(const std::array<float, 3>& c) { m_bokehColor = c; }
+    float bokehGlobalOpacity() const { return m_bokehGlobalOpacity; }
+    void setBokehGlobalOpacity(float v) { m_bokehGlobalOpacity = std::clamp(v, 0.0f, 1.0f); }
     const std::vector<ManualPoint>& bokehManualPoints(int layerIdx, int phaseIdx) const;
     size_t bokehManualCountForPhase(int phaseIdx) const;
     void screenToBokehManualNorm(int layerIdx, int phaseIdx, float screenX, float screenY,
@@ -145,6 +157,8 @@ public:
     float glitterZoomStart() const { return m_glitterZoomStart; }
     float glitterZoomEnd() const { return m_glitterZoomEnd; }
     void setGlitterCfgEnabled(bool en) { m_glitterCfgEnabled = en; }
+    std::array<float, 3> glitterColor() const { return m_glitterColor; }
+    void setGlitterColor(const std::array<float, 3>& c) { m_glitterColor = c; }
 
     float elapsedTime() const { return m_elapsedTime; }
 

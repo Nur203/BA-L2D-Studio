@@ -81,15 +81,33 @@ bool InstallProdEngine(const fs::path& engineProdDir, const fs::path& targetDir,
     return false;
   }
 
+  const fs::path srcAssets = engineProdDir / L"assets";
+  if (!fs::is_directory(srcAssets, ec)) {
+    error = "Missing engine assets directory: " + WideToUtf8(srcAssets.wstring());
+    return false;
+  }
   const fs::path dstAssets = targetDir / L"assets";
+  const fs::path stagingAssets = targetDir / (L".assets_staging_" + studio::platform::MakeUniqueTempSuffix());
+  if (!CopyDirRecursive(srcAssets, stagingAssets, error)) {
+    fs::remove_all(stagingAssets, ec);
+    return false;
+  }
   if (fs::exists(dstAssets, ec)) {
     fs::remove_all(dstAssets, ec);
     if (ec) {
+      fs::remove_all(stagingAssets, ec);
       error = "Failed to clear stale assets/: " + ec.message();
       return false;
     }
   }
-  if (!CopyDirRecursive(engineProdDir / L"assets", dstAssets, error)) return false;
+  fs::rename(stagingAssets, dstAssets, ec);
+  if (ec) {
+    if (!CopyDirRecursive(stagingAssets, dstAssets, error)) {
+      fs::remove_all(stagingAssets, ec);
+      return false;
+    }
+    fs::remove_all(stagingAssets, ec);
+  }
   if (!CopyDirRecursive(engineProdDir / L"css", targetDir / L"css", error)) return false;
   if (!CopyDirRecursive(engineProdDir / L"js", targetDir / L"js", error)) return false;
   return true;
@@ -160,12 +178,23 @@ std::string DetectSidFromSkel(const fs::path& dir) {
 
 bool IsSafeFolderName(const std::wstring& name) {
   if (name.empty() || name == L"." || name == L"..") return false;
+  if (name.back() == L'.' || name.back() == L' ') return false;
   for (wchar_t c : name) {
-    if (c == L'/' || c == L'\\' || c == L':' || c == L'*' || c == L'?' ||
+    if (c < 0x20 || c == L'/' || c == L'\\' || c == L':' || c == L'*' || c == L'?' ||
         c == L'"' || c == L'<' || c == L'>' || c == L'|') {
       return false;
     }
   }
+  std::wstring stem = name;
+  const size_t dot = stem.find(L'.');
+  if (dot != std::wstring::npos) stem.resize(dot);
+  const std::wstring low = ToLowerWide(stem);
+  static const std::unordered_set<std::wstring> kReserved = {
+      L"con", L"prn", L"aux", L"nul",
+      L"com1", L"com2", L"com3", L"com4", L"com5", L"com6", L"com7", L"com8", L"com9",
+      L"lpt1", L"lpt2", L"lpt3", L"lpt4", L"lpt5", L"lpt6", L"lpt7", L"lpt8", L"lpt9",
+  };
+  if (kReserved.contains(low)) return false;
   return true;
 }
 
@@ -405,22 +434,37 @@ ImportResult extractBundleAndImport(const ExtractBundleOptions& opts) {
   }
 
   std::error_code ec;
+#ifdef _WIN32
+  constexpr wchar_t kBaadBin[] = L"baad.exe";
+  constexpr wchar_t kBaaxBin[] = L"baax.exe";
+  constexpr wchar_t kAssetStudioBin[] = L"AssetStudio.CLI.exe";
+  constexpr char kBaadBinUtf8[] = "baad.exe";
+  constexpr char kBaaxBinUtf8[] = "baax.exe";
+  constexpr char kAssetStudioBinUtf8[] = "AssetStudio.CLI.exe";
+#else
+  constexpr wchar_t kBaadBin[] = L"baad";
+  constexpr wchar_t kBaaxBin[] = L"baax";
+  constexpr wchar_t kAssetStudioBin[] = L"AssetStudio.CLI";
+  constexpr char kBaadBinUtf8[] = "baad";
+  constexpr char kBaaxBinUtf8[] = "baax";
+  constexpr char kAssetStudioBinUtf8[] = "AssetStudio.CLI";
+#endif
   const bool needsBaad = !charId.empty() || !bgmTrack.empty();
   fs::path baadExe;
   fs::path baaxExe;
   if (needsBaad) {
     if (opts.baadDir.empty()) {
-      return {false, {}, "Select your BAAD folder (containing baad.exe & baax.exe)."};
+      return {false, {}, std::string("Select your BAAD folder (containing ") + kBaadBinUtf8 + " & " + kBaaxBinUtf8 + ")."};
     }
     fs::path baadBase = opts.baadDir;
     if (fs::is_regular_file(baadBase, ec)) baadBase = baadBase.parent_path();
-    baadExe = baadBase / L"baad.exe";
-    baaxExe = baadBase / L"baax.exe";
+    baadExe = baadBase / kBaadBin;
+    baaxExe = baadBase / kBaaxBin;
     if (!fs::is_regular_file(baadExe, ec)) {
-      return {false, {}, "baad.exe not found in " + WideToUtf8(baadBase.wstring())};
+      return {false, {}, std::string(kBaadBinUtf8) + " not found in " + WideToUtf8(baadBase.wstring())};
     }
     if (!charId.empty() && !fs::is_regular_file(baaxExe, ec)) {
-      return {false, {}, "baax.exe not found in " + WideToUtf8(baadBase.wstring())};
+      return {false, {}, std::string(kBaaxBinUtf8) + " not found in " + WideToUtf8(baadBase.wstring())};
     }
   }
 
@@ -462,12 +506,12 @@ ImportResult extractBundleAndImport(const ExtractBundleOptions& opts) {
   fs::path cliExe;
   if (needsCli) {
     if (opts.assetStudioCliPath.empty()) {
-      return {false, {}, "Select AssetStudio.CLI.exe (from Razviar/assetstudio Releases)."};
+      return {false, {}, std::string("Select ") + kAssetStudioBinUtf8 + " (from Razviar/assetstudio Releases)."};
     }
     cliExe = opts.assetStudioCliPath;
-    if (fs::is_directory(cliExe, ec)) cliExe /= L"AssetStudio.CLI.exe";
+    if (fs::is_directory(cliExe, ec)) cliExe /= kAssetStudioBin;
     if (!fs::is_regular_file(cliExe, ec)) {
-      return {false, {}, "AssetStudio.CLI.exe not found at " + WideToUtf8(cliExe.wstring())};
+      return {false, {}, std::string(kAssetStudioBinUtf8) + " not found at " + WideToUtf8(cliExe.wstring())};
     }
   }
 

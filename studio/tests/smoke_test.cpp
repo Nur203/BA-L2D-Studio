@@ -360,6 +360,46 @@ int main() {
       assert(pj["general"]["properties"].contains("show_fps"));
       assert(pj["general"]["properties"]["show_fps"]["value"].get<bool>() == false);
     }
+
+    // First-run empty library & empty config checks
+    const fs::path missingCfg = tmp / L"nonexistent_first_run_config.json";
+    StudioConfig firstCfg = LoadConfig(missingCfg.wstring(), tmp.wstring());
+    assert(firstCfg.weMyProjectsDir.empty());
+    assert(firstCfg.weWorkshopDir.empty());
+    assert(firstCfg.uiTheme == "arona");
+    assert(ScanLibrary({}).empty());
+
+    firstCfg.uiTheme = "plana";
+    assert(SaveConfig(firstCfg, missingCfg.wstring()));
+    StudioConfig reloaded = LoadConfig(missingCfg.wstring(), tmp.wstring());
+    assert(reloaded.uiTheme == "plana");
+
+    // Empty weMyProjectsDir export rejection
+    ExportOptions emptyExp;
+    emptyExp.sourceCharDir = legacyDir;
+    emptyExp.weMyProjectsDir.clear();
+    emptyExp.engineProdDir = engDir;
+    emptyExp.templateDir = mergeTplDir;
+    emptyExp.targetFolderName = L"valid_name";
+    assert(!exportToWallpaperEngine(emptyExp).ok);
+
+    // IsSafeFolderName hardening (trailing dots/spaces, control chars, reserved Win32 names)
+    assert(IsSafeFolderName(L"arona_l2d"));
+    assert(!IsSafeFolderName(L""));
+    assert(!IsSafeFolderName(L"."));
+    assert(!IsSafeFolderName(L".."));
+    assert(!IsSafeFolderName(L"char."));
+    assert(!IsSafeFolderName(L"char "));
+    assert(!IsSafeFolderName(L"a:b"));
+    assert(!IsSafeFolderName(L"CON"));
+    assert(!IsSafeFolderName(L"nul.txt"));
+    assert(!IsSafeFolderName(L"COM1"));
+    assert(!IsSafeFolderName(L"LPT9"));
+    assert(!IsSafeFolderName(std::wstring(1, static_cast<wchar_t>(0x07)) + L"bad"));
+
+    // UTF-8 <-> Wide CJK round-trip
+    const std::string cjk = "\xE3\x82\xA2\xE3\x83\xAD\xE3\x83\x8A_\xE3\x83\x97\xE3\x83\xA9\xE3\x83\x8A";
+    assert(WideToUtf8(Utf8ToWide(cjk)) == cjk);
   }
 
   fs::remove_all(tmp, ec);

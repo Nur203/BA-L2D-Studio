@@ -22,6 +22,9 @@ ba::GpuRunnerOptions parseLinuxArgs(int argc, char** argv) {
             if (i + 1 < argc && argv[i + 1] && argv[i + 1][0] != '-') {
                 opt.charDir = std::filesystem::path(reinterpret_cast<const char8_t*>(argv[++i]));
             }
+        } else if (arg == "--studio-viewport") {
+            opt.studioViewport = true;
+            opt.wallpaperMode = false;
         } else if ((arg == "--pipe" || arg == "--ipc") && i + 1 < argc) {
             opt.ipcPipeName = argv[++i];
         } else if (arg == "--external-policy") {
@@ -81,12 +84,16 @@ ba::GpuRunnerOptions parseLinuxArgs(int argc, char** argv) {
 int main(int argc, char** argv) {
     ba::GpuRunnerOptions opt = parseLinuxArgs(argc, argv);
 
+    if (opt.studioViewport) {
+        opt.wallpaperMode = false;
+    }
+
     if (opt.wallpaperMode) {
         SDL_SetHint(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR, "0");
     }
 
     ba::UnixSocketServer ipc;
-    if (!opt.ipcPipeName.empty() || opt.wallpaperMode) {
+    if (!opt.smokeTest && (!opt.ipcPipeName.empty() || opt.wallpaperMode || opt.studioViewport)) {
         const std::string sockPath = ba::UnixSocketServer::normalizeSocketPath(opt.ipcPipeName);
         if (ipc.start(sockPath)) {
             opt.externalIpc = &ipc;

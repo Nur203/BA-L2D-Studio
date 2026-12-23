@@ -70,6 +70,7 @@ DefaultEnginePaths ResolveDefaultEnginePaths(const std::wstring& exeDirOverride)
 
   out.engineDistDir = findDir(L"dist-studio");
   out.engineProdDir = findDir(L"dist");
+  out.engineHybridDir = findDir(L"dist-hybrid");
   out.templateDir = findDir(L"templates");
   if (out.templateDir.empty()) {
     std::error_code ec;
@@ -116,10 +117,11 @@ std::wstring ResolveNativePlayerExe(const std::wstring& exeDirOverride,
     }
     ec.clear();
   }
-  const fs::path devCandidate =
-      fs::path(devPlayerOverride.empty() ? kDefaultDevPlayerExe : devPlayerOverride).lexically_normal();
-  if (fs::is_regular_file(devCandidate, ec) && !ec) {
-    return devCandidate.wstring();
+  if (!devPlayerOverride.empty()) {
+    const fs::path devCandidate = fs::path(devPlayerOverride).lexically_normal();
+    if (fs::is_regular_file(devCandidate, ec) && !ec) {
+      return devCandidate.wstring();
+    }
   }
   return {};
 }
@@ -132,90 +134,100 @@ std::wstring GetConfigPath() {
 
 StudioConfig LoadConfig(const std::wstring& pathOverride, const std::wstring& exeDirOverride) {
   StudioConfig cfg;
-  cfg.weMyProjectsDir = kDefaultLibraryRoot;
 
   const DefaultEnginePaths local = ResolveDefaultEnginePaths(exeDirOverride);
   cfg.engineDistDir = local.engineDistDir;
   cfg.engineProdDir = local.engineProdDir;
+  cfg.engineHybridDir = local.engineHybridDir;
   cfg.templateDir = local.templateDir;
   cfg.shittimAssetsDir = local.shittimAssetsDir;
 
   const std::wstring pathStr = pathOverride.empty() ? GetConfigPath() : pathOverride;
-  if (pathStr.empty()) return cfg;
-
   json j;
-  if (!ReadJsonFile(pathStr, j)) return cfg;
+  if (!pathStr.empty() && ReadJsonFile(pathStr, j)) {
+    auto readStr = [&](const char* key, std::wstring& dst) {
+      if (j.contains(key) && j[key].is_string()) {
+        const auto v = Utf8ToWide(j[key].get<std::string>());
+        if (!v.empty()) dst = v;
+      }
+    };
+    auto readFallbackStr = [&](const char* key, std::wstring& dst) {
+      if (!dst.empty()) return;
+      readStr(key, dst);
+    };
 
-  auto readStr = [&](const char* key, std::wstring& dst) {
-    if (j.contains(key) && j[key].is_string()) {
-      const auto v = Utf8ToWide(j[key].get<std::string>());
-      if (!v.empty()) dst = v;
+    readFallbackStr("engineDistDir", cfg.engineDistDir);
+    readFallbackStr("engineProdDir", cfg.engineProdDir);
+    readFallbackStr("engineHybridDir", cfg.engineHybridDir);
+    readFallbackStr("templateDir", cfg.templateDir);
+    readFallbackStr("shittimAssetsDir", cfg.shittimAssetsDir);
+    if (j.contains("weMyProjectsDir") && j["weMyProjectsDir"].is_string()) {
+      cfg.weMyProjectsDir = Utf8ToWide(j["weMyProjectsDir"].get<std::string>());
     }
-  };
-  auto readFallbackStr = [&](const char* key, std::wstring& dst) {
-    if (!dst.empty()) return;
-    readStr(key, dst);
-  };
-
-  readFallbackStr("engineDistDir", cfg.engineDistDir);
-  readFallbackStr("engineProdDir", cfg.engineProdDir);
-  readFallbackStr("templateDir", cfg.templateDir);
-  readFallbackStr("shittimAssetsDir", cfg.shittimAssetsDir);
-  if (j.contains("weMyProjectsDir") && j["weMyProjectsDir"].is_string()) {
-    cfg.weMyProjectsDir = Utf8ToWide(j["weMyProjectsDir"].get<std::string>());
-  }
-  if (j.contains("weWorkshopDir") && j["weWorkshopDir"].is_string()) {
-    cfg.weWorkshopDir = Utf8ToWide(j["weWorkshopDir"].get<std::string>());
-  }
-  if (j.contains("lastCharacterDir") && j["lastCharacterDir"].is_string()) {
-    cfg.lastCharacterDir = Utf8ToWide(j["lastCharacterDir"].get<std::string>());
-  }
-  if (j.contains("lastWallpaperDir") && j["lastWallpaperDir"].is_string()) {
-    cfg.lastWallpaperDir = Utf8ToWide(j["lastWallpaperDir"].get<std::string>());
-  }
-  if (j.contains("wallpaperFps") && j["wallpaperFps"].is_number_integer()) {
-    cfg.wallpaperFps = j["wallpaperFps"].get<int>();
-  }
-  if (j.contains("wallpaperMuted") && j["wallpaperMuted"].is_boolean()) {
-    cfg.wallpaperMuted = j["wallpaperMuted"].get<bool>();
-  }
-  if (j.contains("startFullscreen") && j["startFullscreen"].is_boolean()) {
-    cfg.startFullscreen = j["startFullscreen"].get<bool>();
-  }
-  if (j.contains("gpuPreference") && j["gpuPreference"].is_string()) {
-    const std::string pref = j["gpuPreference"].get<std::string>();
-    cfg.gpuPreference = (pref == "dgpu") ? "dgpu" : "igpu";
-  }
-  auto readPlayback = [&](const char* key, std::string& dst, bool allowMute, bool allowStop) {
-    if (j.contains(key) && j[key].is_string()) {
-      const std::string v = j[key].get<std::string>();
-      if (v == "keep_running" || v == "pause" || (allowMute && v == "mute") || (allowStop && v == "stop")) {
-        dst = v;
+    if (j.contains("weWorkshopDir") && j["weWorkshopDir"].is_string()) {
+      cfg.weWorkshopDir = Utf8ToWide(j["weWorkshopDir"].get<std::string>());
+    }
+    if (j.contains("lastCharacterDir") && j["lastCharacterDir"].is_string()) {
+      cfg.lastCharacterDir = Utf8ToWide(j["lastCharacterDir"].get<std::string>());
+    }
+    if (j.contains("lastWallpaperDir") && j["lastWallpaperDir"].is_string()) {
+      cfg.lastWallpaperDir = Utf8ToWide(j["lastWallpaperDir"].get<std::string>());
+    }
+    if (j.contains("wallpaperFps") && j["wallpaperFps"].is_number_integer()) {
+      cfg.wallpaperFps = j["wallpaperFps"].get<int>();
+    }
+    if (j.contains("wallpaperMuted") && j["wallpaperMuted"].is_boolean()) {
+      cfg.wallpaperMuted = j["wallpaperMuted"].get<bool>();
+    }
+    if (j.contains("startFullscreen") && j["startFullscreen"].is_boolean()) {
+      cfg.startFullscreen = j["startFullscreen"].get<bool>();
+    }
+    if (j.contains("gpuPreference") && j["gpuPreference"].is_string()) {
+      const std::string pref = j["gpuPreference"].get<std::string>();
+      cfg.gpuPreference = (pref == "dgpu") ? "dgpu" : "igpu";
+    }
+    if (j.contains("uiTheme") && j["uiTheme"].is_string()) {
+      const std::string th = j["uiTheme"].get<std::string>();
+      cfg.uiTheme = (th == "plana") ? "plana" : "arona";
+    }
+    auto readPlayback = [&](const char* key, std::string& dst, bool allowMute, bool allowStop) {
+      if (j.contains(key) && j[key].is_string()) {
+        const std::string v = j[key].get<std::string>();
+        if (v == "keep_running" || v == "pause" || (allowMute && v == "mute") || (allowStop && v == "stop")) {
+          dst = v;
+        }
+      }
+    };
+    readPlayback("playbackOtherFocused", cfg.playbackOtherFocused, true, false);
+    readPlayback("playbackOtherMaximized", cfg.playbackOtherMaximized, true, true);
+    readPlayback("playbackOtherFullscreen", cfg.playbackOtherFullscreen, true, true);
+    readPlayback("playbackOtherPlayingAudio", cfg.playbackOtherPlayingAudio, true, false);
+    readPlayback("playbackDisplayAsleep", cfg.playbackDisplayAsleep, false, true);
+    readPlayback("playbackOnBattery", cfg.playbackOnBattery, false, true);
+    readStr("baadDir", cfg.baadDir);
+    readStr("assetStudioCliPath", cfg.assetStudioCliPath);
+    if (j.contains("extraFolders") && j["extraFolders"].is_array()) {
+      for (const auto& item : j["extraFolders"]) {
+        if (item.is_string()) {
+          const auto v = Utf8ToWide(item.get<std::string>());
+          if (!v.empty()) cfg.extraFolders.push_back(v);
+        }
       }
     }
-  };
-  readPlayback("playbackOtherFocused", cfg.playbackOtherFocused, true, false);
-  readPlayback("playbackOtherMaximized", cfg.playbackOtherMaximized, true, true);
-  readPlayback("playbackOtherFullscreen", cfg.playbackOtherFullscreen, true, true);
-  readPlayback("playbackOtherPlayingAudio", cfg.playbackOtherPlayingAudio, true, false);
-  readPlayback("playbackDisplayAsleep", cfg.playbackDisplayAsleep, false, true);
-  readPlayback("playbackOnBattery", cfg.playbackOnBattery, false, true);
-  readStr("baadDir", cfg.baadDir);
-  readStr("assetStudioCliPath", cfg.assetStudioCliPath);
-  if (j.contains("extraFolders") && j["extraFolders"].is_array()) {
-    for (const auto& item : j["extraFolders"]) {
-      if (item.is_string()) {
-        const auto v = Utf8ToWide(item.get<std::string>());
-        if (!v.empty()) cfg.extraFolders.push_back(v);
-      }
-    }
   }
 
-  // Auto-detect BAAD & AssetStudio.CLI.exe on first run if not yet configured
+  // Auto-detect BAAD & AssetStudio CLI on first run if not yet configured
   if (cfg.baadDir.empty() || cfg.assetStudioCliPath.empty()) {
     std::error_code ec;
     const fs::path home = studio::platform::GetUserHomeDir();
     const fs::path exeDir = exeDirOverride.empty() ? fs::path(GetExecutableDir()) : fs::path(exeDirOverride);
+#ifdef _WIN32
+    constexpr wchar_t kBaadExe[] = L"baad.exe";
+    constexpr wchar_t kCliExe[] = L"AssetStudio.CLI.exe";
+#else
+    constexpr wchar_t kBaadExe[] = L"baad";
+    constexpr wchar_t kCliExe[] = L"AssetStudio.CLI";
+#endif
 
     if (cfg.baadDir.empty()) {
       const std::vector<fs::path> baadCandidates = {
@@ -223,25 +235,25 @@ StudioConfig LoadConfig(const std::wstring& pathOverride, const std::wstring& ex
           home.empty() ? fs::path() : (home / L"Downloads" / L"BAAD"),
       };
       for (const auto& cand : baadCandidates) {
-        if (!cand.empty() && fs::is_regular_file(cand / L"baad.exe", ec)) {
+        if (!cand.empty() && fs::is_regular_file(cand / kBaadExe, ec)) {
           cfg.baadDir = cand.wstring();
           break;
         }
+        ec.clear();
       }
     }
     if (cfg.assetStudioCliPath.empty()) {
       const std::vector<fs::path> cliCandidates = {
-          exeDir / L"tools" / L"AssetStudioCLI" / L"AssetStudio.CLI.exe",
-          home.empty() ? fs::path() : (home / L"Downloads" / L"BAAD" / L"AssetStudio" / L"AssetStudio.CLI.exe"),
-          home.empty() ? fs::path() : (home / L"Downloads" / L"AssetStudioCLI" / L"AssetStudio.CLI.exe"),
-          home.empty() ? fs::path() : (home / L"OneDrive" / L"Dokumente" / L"BA-MemorialLobby-FX" / L"tools" / L"AssetStudioCLI" / L"AssetStudio.CLI.exe"),
-          home.empty() ? fs::path() : (home / L"OneDrive" / L"Documents" / L"BA-MemorialLobby-FX" / L"tools" / L"AssetStudioCLI" / L"AssetStudio.CLI.exe"),
+          exeDir / L"tools" / L"AssetStudioCLI" / kCliExe,
+          home.empty() ? fs::path() : (home / L"Downloads" / L"BAAD" / L"AssetStudio" / kCliExe),
+          home.empty() ? fs::path() : (home / L"Downloads" / L"AssetStudioCLI" / kCliExe),
       };
       for (const auto& cand : cliCandidates) {
         if (!cand.empty() && fs::is_regular_file(cand, ec)) {
           cfg.assetStudioCliPath = cand.wstring();
           break;
         }
+        ec.clear();
       }
     }
   }
@@ -253,17 +265,15 @@ bool SaveConfig(const StudioConfig& cfg, const std::wstring& pathOverride) {
   if (pathStr.empty()) return false;
 
   fs::path p(pathStr);
-  std::error_code ec;
-  fs::create_directories(p.parent_path(), ec);
-  if (ec) return false;
-
   json extra = json::array();
   for (const auto& folder : cfg.extraFolders) extra.push_back(WideToUtf8(folder));
 
   json j = {
       {"engineDistDir", WideToUtf8(cfg.engineDistDir)},
       {"engineProdDir", WideToUtf8(cfg.engineProdDir)},
+      {"engineHybridDir", WideToUtf8(cfg.engineHybridDir)},
       {"templateDir", WideToUtf8(cfg.templateDir)},
+      {"shittimAssetsDir", WideToUtf8(cfg.shittimAssetsDir)},
       {"weMyProjectsDir", WideToUtf8(cfg.weMyProjectsDir)},
       {"weWorkshopDir", WideToUtf8(cfg.weWorkshopDir)},
       {"extraFolders", extra},
@@ -273,6 +283,7 @@ bool SaveConfig(const StudioConfig& cfg, const std::wstring& pathOverride) {
       {"wallpaperMuted", cfg.wallpaperMuted},
       {"startFullscreen", cfg.startFullscreen},
       {"gpuPreference", cfg.gpuPreference},
+      {"uiTheme", cfg.uiTheme},
       {"playbackOtherFocused", cfg.playbackOtherFocused},
       {"playbackOtherMaximized", cfg.playbackOtherMaximized},
       {"playbackOtherFullscreen", cfg.playbackOtherFullscreen},
@@ -283,11 +294,7 @@ bool SaveConfig(const StudioConfig& cfg, const std::wstring& pathOverride) {
       {"assetStudioCliPath", WideToUtf8(cfg.assetStudioCliPath)},
   };
 
-  std::ofstream out(p, std::ios::binary | std::ios::trunc);
-  if (!out) return false;
-  const std::string dump = j.dump(2) + "\n";
-  out.write(dump.data(), static_cast<std::streamsize>(dump.size()));
-  return out.good();
+  return studio::platform::AtomicWriteFile(p, j.dump(2) + "\n");
 }
 
 bool IsLaunchOnStartupEnabled() {

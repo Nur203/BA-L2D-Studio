@@ -38,7 +38,9 @@ public:
     void resolveToBackbuffer(SDL_GPUCommandBuffer* cmd,
                              SDL_GPUTexture* backbuffer,
                              const PostProcessParams& params,
-                             bool enableEffects);
+                             bool enableEffects,
+                             const SDL_GPUViewport* destViewport = nullptr,
+                             const float* clearColor = nullptr);
 
     bool isReady() const { return m_sceneTex != nullptr && m_pipeline != nullptr; }
     bool isHdr() const { return m_format == SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT; }

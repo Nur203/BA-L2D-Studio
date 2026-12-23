@@ -15,6 +15,7 @@ struct CharacterEntry {
 struct StudioConfig {
   std::wstring engineDistDir;
   std::wstring engineProdDir;
+  std::wstring engineHybridDir;
   std::wstring templateDir;
   std::wstring shittimAssetsDir;
   std::wstring weMyProjectsDir;
@@ -32,6 +33,7 @@ struct StudioConfig {
   std::string playbackOtherPlayingAudio = "keep_running";  // "keep_running", "mute", "pause"
   std::string playbackDisplayAsleep = "stop";              // "keep_running", "pause", "stop"
   std::string playbackOnBattery = "keep_running";          // "keep_running", "pause", "stop"
+  std::string uiTheme = "arona";       // "arona" or "plana"
   std::wstring baadDir;
   std::wstring assetStudioCliPath;
 };
@@ -46,19 +48,14 @@ inline bool UseDiscreteGpuForWallpaper(const std::string& pref) {
 struct DefaultEnginePaths {
   std::wstring engineDistDir;
   std::wstring engineProdDir;
+  std::wstring engineHybridDir;
   std::wstring templateDir;
   std::wstring shittimAssetsDir;
 };
 
-inline constexpr wchar_t kDefaultLibraryRoot[] =
-    L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\wallpaper_engine\\projects\\myprojects";
-
 std::wstring Utf8ToWide(const std::string& utf8);
 std::string WideToUtf8(const std::wstring& wide);
 std::wstring ToLowerWide(const std::wstring& s);
-
-inline constexpr wchar_t kDefaultDevPlayerExe[] =
-    L"C:\\Nur\\BA-L2D-Windows\\build\\release\\Release\\ba_l2d_windows.exe";
 
 std::wstring GetExecutableDir();
 DefaultEnginePaths ResolveDefaultEnginePaths(const std::wstring& exeDirOverride = {});

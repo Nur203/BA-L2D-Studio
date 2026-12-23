@@ -128,6 +128,14 @@ void GpuTextureLoader::load(spine::AtlasPage& page, const spine::String& path) {
     }
 
     SDL_GPUCopyPass* copyPass = SDL_BeginGPUCopyPass(cmd);
+    if (!copyPass) {
+        SDL_CancelGPUCommandBuffer(cmd);
+        SDL_ReleaseGPUTransferBuffer(m_device, transferBuf);
+        SDL_ReleaseGPUTexture(m_device, gpuTex);
+        std::fprintf(stderr, "[GpuTextureLoader] SDL_BeginGPUCopyPass failed for %s: %s\n",
+                     path.buffer(), SDL_GetError());
+        return;
+    }
     SDL_GPUTextureTransferInfo src{};
     src.transfer_buffer = transferBuf;
     src.offset = 0;

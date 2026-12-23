@@ -127,16 +127,20 @@ void D3D11Context::resize(uint32_t width, uint32_t height) {
     if (!m_swapChain || width == 0 || height == 0) return;
     if (width == m_width && height == m_height) return;
 
-    m_width = width;
-    m_height = height;
-
     m_context->OMSetRenderTargets(0, nullptr, nullptr);
     m_context->Flush();
     releaseRenderTarget();
 
-    HRESULT hr = m_swapChain->ResizeBuffers(0, m_width, m_height, DXGI_FORMAT_UNKNOWN, 0);
+    HRESULT hr = m_swapChain->ResizeBuffers(0, width, height, DXGI_FORMAT_UNKNOWN, 0);
     if (SUCCEEDED(hr)) {
         createRenderTarget();
+        if (m_rtv) {
+            m_width = width;
+            m_height = height;
+        }
+    } else {
+        std::fprintf(stderr, "[D3D11] ResizeBuffers(%ux%u) failed: hr=0x%08lX\n",
+                     width, height, static_cast<unsigned long>(hr));
     }
 }
 
@@ -158,7 +162,10 @@ void D3D11Context::beginFrame(const float clearColor[4]) {
 
 void D3D11Context::present(bool vsync) {
     if (m_swapChain) {
-        m_swapChain->Present(vsync ? 1 : 0, 0);
+        const HRESULT hr = m_swapChain->Present(vsync ? 1 : 0, 0);
+        if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET) {
+            std::fprintf(stderr, "[D3D11] Device lost in Present (hr=0x%08lX)\n", static_cast<unsigned long>(hr));
+        }
     }
 }
 

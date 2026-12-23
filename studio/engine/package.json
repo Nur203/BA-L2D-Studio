@@ -12,6 +12,7 @@
     "sync:engine": "node scripts/sync-engine.mjs",
     "build": "node scripts/sync-project-json.mjs && vite build && node scripts/validate-dist.mjs",
     "build:studio": "vite build --mode studio",
+    "build:hybrid": "vite build --mode hybrid",
     "preview": "vite preview",
     "inspect:skel": "node scripts/inspect-skel.mjs",
     "init-char": "node scripts/init-char.mjs",

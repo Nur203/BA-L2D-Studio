@@ -45,7 +45,8 @@ bool PipeServer::start(const std::wstring& pipeName, HWND notifyHwnd, UINT notif
 
     m_stopEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     m_wakeEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
-    if (!m_stopEvent || !m_wakeEvent) {
+    m_writeEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    if (!m_stopEvent || !m_wakeEvent || !m_writeEvent) {
         stop();
         return false;
     }
@@ -84,6 +85,10 @@ void PipeServer::stop() {
             m_pipe = INVALID_HANDLE_VALUE;
         }
     }
+    if (m_writeEvent) {
+        CloseHandle(m_writeEvent);
+        m_writeEvent = nullptr;
+    }
     if (m_wakeEvent) {
         CloseHandle(m_wakeEvent);
         m_wakeEvent = nullptr;
@@ -107,26 +112,44 @@ std::vector<nlohmann::json> PipeServer::drainCommands() {
 }
 
 void PipeServer::writeLineLocked(const std::string& line) {
-    if (!m_clientConnected || m_pipe == INVALID_HANDLE_VALUE) return;
+    if (!m_clientConnected || m_pipe == INVALID_HANDLE_VALUE || !m_writeEvent) return;
 
-    HANDLE writeEvt = CreateEventW(nullptr, TRUE, FALSE, nullptr);
-    if (!writeEvt) return;
-
-    OVERLAPPED ov{};
-    ov.hEvent = writeEvt;
-    DWORD written = 0;
-    const BOOL ok = WriteFile(m_pipe, line.data(), static_cast<DWORD>(line.size()), &written, &ov);
-    if (!ok) {
-        const DWORD err = GetLastError();
-        if (err == ERROR_IO_PENDING) {
-            if (WaitForSingleObject(writeEvt, 200) == WAIT_TIMEOUT) {
-                CancelIoEx(m_pipe, &ov);
-                DWORD unused = 0;
-                GetOverlappedResult(m_pipe, &ov, &unused, TRUE);
+    size_t sent = 0;
+    while (sent < line.size()) {
+        ResetEvent(m_writeEvent);
+        OVERLAPPED ov{};
+        ov.hEvent = m_writeEvent;
+        const DWORD chunk = static_cast<DWORD>(std::min<size_t>(line.size() - sent, 64u * 1024u));
+        DWORD written = 0;
+        BOOL ok = WriteFile(m_pipe, line.data() + sent, chunk, &written, &ov);
+        if (!ok) {
+            const DWORD err = GetLastError();
+            if (err == ERROR_IO_PENDING) {
+                const DWORD w = WaitForSingleObject(m_writeEvent, 200);
+                if (w != WAIT_OBJECT_0) {
+                    CancelIoEx(m_pipe, &ov);
+                    DWORD unused = 0;
+                    GetOverlappedResult(m_pipe, &ov, &unused, TRUE);
+                    m_clientConnected = false;
+                    DisconnectNamedPipe(m_pipe);
+                    return;
+                }
+                if (!GetOverlappedResult(m_pipe, &ov, &written, FALSE)) {
+                    m_clientConnected = false;
+                    DisconnectNamedPipe(m_pipe);
+                    return;
+                }
+            } else {
+                m_clientConnected = false;
+                return;
             }
         }
+        if (written == 0) {
+            m_clientConnected = false;
+            return;
+        }
+        sent += written;
     }
-    CloseHandle(writeEvt);
 }
 
 void PipeServer::sendResponse(const nlohmann::json& resp) {
@@ -178,6 +201,7 @@ void PipeServer::threadMain() {
             m_clientConnected = true;
         }
         readBuf.clear();
+        bool discardUntilNewline = false;
 
         while (WaitForSingleObject(m_stopEvent, 0) == WAIT_TIMEOUT) {
             ResetEvent(ioEvt);
@@ -206,13 +230,25 @@ void PipeServer::threadMain() {
                 break;
             }
 
-            if (readBuf.size() + bytesRead > kMaxLineBytes) {
+            const char* data = chunk;
+            size_t len = bytesRead;
+            if (discardUntilNewline) {
+                const void* nl = std::memchr(data, '\n', len);
+                if (!nl) continue;
+                const size_t skip = static_cast<const char*>(nl) - data + 1;
+                data += skip;
+                len -= skip;
+                discardUntilNewline = false;
+            }
+            if (readBuf.size() + len > kMaxLineBytes) {
                 readBuf.clear();
+                const void* nl = std::memchr(data, '\n', len);
+                if (!nl) discardUntilNewline = true;
                 std::lock_guard<std::mutex> wlock(m_writeMutex);
                 writeLineLocked("{\"ok\":false,\"error\":\"line_too_large\"}\n");
                 continue;
             }
-            readBuf.append(chunk, bytesRead);
+            readBuf.append(data, len);
 
             size_t nlPos = 0;
             while ((nlPos = readBuf.find('\n')) != std::string::npos) {

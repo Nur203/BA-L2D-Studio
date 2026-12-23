@@ -63,9 +63,9 @@ fi
 
 cd "$DEST_DIR"
 
-if [ -d "$DEST_DIR/studio/engine" ] && { [ ! -d "$DEST_DIR/studio/engine/dist" ] || [ ! -d "$DEST_DIR/studio/engine/dist-studio" ]; }; then
-  echo "[3/6] Building Studio web engine (dist & dist-studio) ..."
-  (cd "$DEST_DIR/studio/engine" && npm ci && npm run build && npm run build:studio)
+if [ -d "$DEST_DIR/studio/engine" ] && { [ ! -d "$DEST_DIR/studio/engine/dist" ] || [ ! -d "$DEST_DIR/studio/engine/dist-studio" ] || [ ! -d "$DEST_DIR/studio/engine/dist-hybrid" ]; }; then
+  echo "[3/6] Building Studio web engine (dist, dist-studio & dist-hybrid) ..."
+  (cd "$DEST_DIR/studio/engine" && npm ci && npm run build && npm run build:studio && npm run build:hybrid)
 fi
 
 if [ ! -x "$DEST_DIR/player/tools/linux_dxc/bin/dxc" ]; then

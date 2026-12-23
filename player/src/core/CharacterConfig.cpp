@@ -1151,7 +1151,8 @@ bool saveHitboxAndSubtitleToInfoJson(const CharacterConfig& cfg, std::string* ou
 
         std::error_code ec;
         fs::create_directories(infoPath.parent_path(), ec);
-        const fs::path tmpPath = infoPath.wstring() + L".tmp";
+        fs::path tmpPath = infoPath;
+        tmpPath += ".tmp";
         {
             std::ofstream ofs(tmpPath, std::ios::binary | std::ios::trunc);
             if (!ofs) {

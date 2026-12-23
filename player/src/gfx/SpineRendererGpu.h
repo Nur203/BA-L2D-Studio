@@ -41,7 +41,8 @@ public:
 
     bool init(SDL_GPUDevice* device,
               SDL_GPUTextureFormat targetFormat,
-              SDL_GPUSampleCount sampleCount = SDL_GPU_SAMPLECOUNT_1);
+              SDL_GPUSampleCount sampleCount = SDL_GPU_SAMPLECOUNT_1,
+              SDL_GPUTextureFormat fadeFormat = SDL_GPU_TEXTUREFORMAT_INVALID);
     void shutdown();
 
     SDL_GPUTextureFormat targetFormat() const { return m_targetFormat; }
@@ -69,7 +70,8 @@ public:
                                SDL_GPUTexture* target,
                                uint32_t w,
                                uint32_t h,
-                               const float rgba[4]);
+                               const float rgba[4],
+                               const SDL_GPUViewport* viewport = nullptr);
 
     const SpineGpuRenderStats& lastStats() const { return m_stats; }
 
@@ -101,7 +103,9 @@ private:
         float softness = 0.35f;
     };
 
-    bool createPipelines(SDL_GPUTextureFormat targetFormat, SDL_GPUSampleCount sampleCount);
+    bool createPipelines(SDL_GPUTextureFormat targetFormat,
+                         SDL_GPUSampleCount sampleCount,
+                         SDL_GPUTextureFormat fadeFormat);
     bool ensureBuffers(uint32_t vbBytes, uint32_t ibBytes);
     bool uploadGeometry(SDL_GPUCommandBuffer* cmd);
     bool ensureSoftMaskTargets(uint32_t canvasW, uint32_t canvasH);

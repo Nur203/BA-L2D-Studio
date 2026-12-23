@@ -39,7 +39,7 @@ float4 PSBokeh(PSInput input) : SV_TARGET {
     float solidEdge = clamp(1.0f - softness, 0.05f, 0.999f);
     float outerMask = 1.0f - smoothstep(solidEdge, 1.0f, dist);
     float t = smoothstep(0.0f, solidEdge, dist);
-    float ringWeight = lerp(saturate(ringCenter), 1.0f, pow(t, max(0.01f, ringFalloff)));
+    float ringWeight = lerp(saturate(ringCenter), 1.0f, pow(max(t, 1e-6f), max(0.01f, ringFalloff)));
     float shapeFactor = lerp(1.0f, ringWeight, saturate(gradient));
     float outAlpha = input.color.a * outerMask * shapeFactor;
     return float4(input.color.rgb * outAlpha, outAlpha);
@@ -48,8 +48,9 @@ float4 PSBokeh(PSInput input) : SV_TARGET {
 float4 PSGlitter(PSInput input) : SV_TARGET {
     float d = length(input.uv);
     if (d > 1.0f) discard;
-    float core = pow(max(0.0f, 1.0f - d), 2.4f);
-    float halo = pow(max(0.0f, 1.0f - d), 1.1f) * 0.45f;
+    float invD = max(1e-6f, 1.0f - d);
+    float core = pow(invD, 2.4f);
+    float halo = pow(invD, 1.1f) * 0.45f;
     float alpha = saturate(core + halo) * input.color.a;
     return float4(input.color.rgb * alpha, alpha);
 }

@@ -189,6 +189,29 @@ function copyStudioEngineAssetsPlugin() {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const isStudio = mode === "studio";
+  const isHybrid = mode === "hybrid";
+  if (isHybrid) {
+    return {
+      base: "/__ui/devtools/",
+      publicDir: false,
+      define: { "import.meta.env.DEV": "true" },
+      build: {
+        outDir: "dist-hybrid",
+        emptyOutDir: true,
+        chunkSizeWarningLimit: 1000,
+        rollupOptions: {
+          input: fileURLToPath(new URL("./hybrid.html", import.meta.url)),
+        },
+      },
+      plugins: [vue()],
+      resolve: {
+        alias: {
+          "@": fileURLToPath(new URL("./src", import.meta.url)),
+          "@js": fileURLToPath(new URL("./src/js", import.meta.url)),
+        },
+      },
+    };
+  }
   return {
     base: "./",
     ...(isStudio

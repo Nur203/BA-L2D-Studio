@@ -145,11 +145,16 @@ bool AudioEngine::playBgm(const std::filesystem::path& filePath, bool loop) {
     stopBgmLocked();
 
     m_bgmSound = new ma_sound{};
-    const std::wstring wpath = filePath.wstring();
     const ma_uint32 flags = MA_SOUND_FLAG_STREAM | MA_SOUND_FLAG_NO_SPATIALIZATION;
-
+#ifdef _WIN32
+    const std::wstring wpath = filePath.wstring();
     ma_result res = ma_sound_init_from_file_w(
         m_engine, wpath.c_str(), flags, nullptr, nullptr, m_bgmSound);
+#else
+    const std::string u8path = pathToUtf8(filePath);
+    ma_result res = ma_sound_init_from_file(
+        m_engine, u8path.c_str(), flags, nullptr, nullptr, m_bgmSound);
+#endif
     if (res != MA_SUCCESS) {
         std::fprintf(stderr, "[Audio] Failed to load BGM %s (err=%d)\n", pathToUtf8(filePath).c_str(), static_cast<int>(res));
         delete m_bgmSound;
@@ -195,9 +200,15 @@ bool AudioEngine::playVoice(const std::filesystem::path& filePath) {
     stopVoiceLocked();
 
     m_voiceSound = new ma_sound{};
+#ifdef _WIN32
     const std::wstring wpath = filePath.wstring();
     ma_result res = ma_sound_init_from_file_w(
         m_engine, wpath.c_str(), MA_SOUND_FLAG_DECODE | MA_SOUND_FLAG_NO_SPATIALIZATION, nullptr, nullptr, m_voiceSound);
+#else
+    const std::string u8path = pathToUtf8(filePath);
+    ma_result res = ma_sound_init_from_file(
+        m_engine, u8path.c_str(), MA_SOUND_FLAG_DECODE | MA_SOUND_FLAG_NO_SPATIALIZATION, nullptr, nullptr, m_voiceSound);
+#endif
     if (res != MA_SUCCESS) {
         std::fprintf(stderr, "[Audio] Failed to load voice %s (err=%d)\n", pathToUtf8(filePath).c_str(), static_cast<int>(res));
         delete m_voiceSound;
@@ -337,7 +348,13 @@ void AudioEngine::setPaused(bool paused) {
             m_voicePausedBySystem = true;
             ma_sound_stop(m_voiceSound);
         }
+        if (m_initialized && m_engine) {
+            ma_engine_stop(m_engine);
+        }
     } else {
+        if (m_initialized && m_engine) {
+            ma_engine_start(m_engine);
+        }
         if (m_bgmLoaded && m_bgmSound) {
             ma_sound_start(m_bgmSound);
         }
@@ -355,6 +372,10 @@ void AudioEngine::setBgmDuckFactor(float factor01) {
 
 void AudioEngine::update(float dtSeconds) {
     std::lock_guard<std::mutex> lock(m_mutex);
+    if (m_voiceLoaded && m_voiceSound && !m_paused && !m_voicePausedBySystem &&
+        ma_sound_at_end(m_voiceSound) == MA_TRUE) {
+        stopVoiceLocked();
+    }
     const float dt = std::isfinite(dtSeconds) ? std::max(0.0f, dtSeconds) : 0.0f;
     const float target = (!m_paused && isVoicePlayingLocked()) ? m_bgmDuckFactor : 1.0f;
     const float rate = (target < m_currentDuckGain) ? 10.0f : 3.5f;

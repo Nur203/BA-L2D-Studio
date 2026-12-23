@@ -40,6 +40,7 @@ if (-not $SkipEngineBuild) {
     }
     Invoke-Checked "npm run build (engine prod dist + validate-dist)" { npm run build }
     Invoke-Checked "npm run build:studio (engine studio dist-studio)" { npm run build:studio }
+    Invoke-Checked "npm run build:hybrid (engine hybrid dist-hybrid)" { npm run build:hybrid }
   } finally {
     Pop-Location
   }
@@ -68,10 +69,12 @@ try {
 $ExeSrc = Join-Path $RepoRoot "build\Release\BA-L2D-Studio.exe"
 $DistSrc = Join-Path $EngineDir "dist"
 $DistStudioSrc = Join-Path $EngineDir "dist-studio"
+$DistHybridSrc = Join-Path $EngineDir "dist-hybrid"
 $TemplateSrc = Join-Path $EngineDir "templates\project.json"
 $ShittimAssetsSrc = Join-Path $RepoRoot "assets\shittim"
 if ([string]::IsNullOrWhiteSpace($PlayerRepoDir)) {
-  $PlayerRepoDir = Join-Path (Split-Path $RepoRoot -Parent) "BA-L2D-Windows"
+  $MonorepoPlayer = Join-Path (Split-Path $RepoRoot -Parent) "player"
+  $PlayerRepoDir = if (Test-Path $MonorepoPlayer) { $MonorepoPlayer } else { Join-Path (Split-Path $RepoRoot -Parent) "BA-L2D-Windows" }
 }
 $PlayerExeSrc = Join-Path $PlayerRepoDir "build\release\Release\ba_l2d_windows.exe"
 $PlayerShadersDir = Join-Path $PlayerRepoDir "shaders"
@@ -83,7 +86,7 @@ $RequiredShaders = @(
   "click_fx_d3d11.hlsl"
 )
 
-foreach ($req in @($ExeSrc, (Join-Path $DistSrc "index.html"), (Join-Path $DistStudioSrc "index.html"), $TemplateSrc, $PlayerExeSrc, $PlayerLicenseSrc, $ShittimAssetsSrc)) {
+foreach ($req in @($ExeSrc, (Join-Path $DistSrc "index.html"), (Join-Path $DistStudioSrc "index.html"), (Join-Path $DistHybridSrc "hybrid.html"), $TemplateSrc, $PlayerExeSrc, $PlayerLicenseSrc, $ShittimAssetsSrc)) {
   if (-not (Test-Path $req)) {
     throw "Required build artifact missing: $req"
   }
@@ -103,8 +106,9 @@ if (Test-Path $OutDir) {
 $OutEngine = Join-Path $OutDir "engine"
 $OutDist = Join-Path $OutEngine "dist"
 $OutDistStudio = Join-Path $OutEngine "dist-studio"
+$OutDistHybrid = Join-Path $OutEngine "dist-hybrid"
 $OutTemplates = Join-Path $OutEngine "templates"
-New-Item -ItemType Directory -Force -Path $OutDist, $OutDistStudio, $OutTemplates | Out-Null
+New-Item -ItemType Directory -Force -Path $OutDist, $OutDistStudio, $OutDistHybrid, $OutTemplates | Out-Null
 
 Copy-Item -Path $ExeSrc -Destination (Join-Path $OutDir "BA-L2D-Studio.exe") -Force
 
@@ -122,6 +126,13 @@ foreach ($item in @("index.html", "assets", "css", "js")) {
   }
 }
 
+foreach ($item in @("hybrid.html", "assets", "css", "js")) {
+  $p = Join-Path $DistHybridSrc $item
+  if (Test-Path $p) {
+    Copy-Item -Path $p -Destination (Join-Path $OutDistHybrid $item) -Recurse -Force
+  }
+}
+
 Copy-Item -Path $TemplateSrc -Destination (Join-Path $OutTemplates "project.json") -Force
 foreach ($tplItem in @("bokeh.json", "glitter.json", "masks")) {
   $tp = Join-Path (Join-Path $EngineDir "templates") $tplItem
@@ -132,10 +143,16 @@ foreach ($tplItem in @("bokeh.json", "glitter.json", "masks")) {
 
 $OutPlayer = Join-Path $OutDir "player"
 $OutPlayerShaders = Join-Path $OutPlayer "shaders"
+$OutPlayerFonts = Join-Path $OutPlayer "assets\fonts"
 New-Item -ItemType Directory -Force -Path $OutPlayerShaders | Out-Null
+New-Item -ItemType Directory -Force -Path $OutPlayerFonts | Out-Null
 Copy-Item -Path $PlayerExeSrc -Destination (Join-Path $OutPlayer "ba_l2d_windows.exe") -Force
 Copy-Item -Path (Join-Path $PlayerShadersDir "*.hlsl") -Destination $OutPlayerShaders -Force
 Copy-Item -Path $PlayerLicenseSrc -Destination (Join-Path $OutPlayer "LICENSE") -Force
+$PlayerFontSrc = Join-Path (Split-Path -Parent $PlayerShadersDir) "assets\fonts\NotoSans-Medium.ttf"
+if (Test-Path $PlayerFontSrc) {
+  Copy-Item -Path $PlayerFontSrc -Destination (Join-Path $OutPlayerFonts "NotoSans-Medium.ttf") -Force
+}
 
 $OutShittimAssets = Join-Path $OutDir "assets\shittim"
 New-Item -ItemType Directory -Force -Path $OutShittimAssets | Out-Null

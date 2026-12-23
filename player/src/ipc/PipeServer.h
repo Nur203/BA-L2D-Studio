@@ -46,6 +46,7 @@ private:
     HANDLE m_pipe = INVALID_HANDLE_VALUE;
     HANDLE m_stopEvent = nullptr;
     HANDLE m_wakeEvent = nullptr;
+    HANDLE m_writeEvent = nullptr;
     std::thread m_thread;
     bool m_running = false;
     bool m_clientConnected = false;

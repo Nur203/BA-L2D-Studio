@@ -56,12 +56,12 @@ PSInput VSMain(uint vid : SV_VertexID) {
 
 float3 srgbToLinear(float3 c) {
     c = max(c, 0.0f);
-    return lerp(c / 12.92f, pow((c + 0.055f) / 1.055f, 2.4f), step(0.04045f, c));
+    return lerp(c / 12.92f, pow(max((c + 0.055f) / 1.055f, 1e-6f), 2.4f), step(0.04045f, c));
 }
 
 float3 linearToSrgb(float3 c) {
     c = max(c, 0.0f);
-    return lerp(c * 12.92f, 1.055f * pow(c, 1.0f / 2.4f) - 0.055f, step(0.0031308f, c));
+    return lerp(c * 12.92f, 1.055f * pow(max(c, 1e-6f), 1.0f / 2.4f) - 0.055f, step(0.0031308f, c));
 }
 
 float2 applyPanini(float2 uv) {
@@ -104,7 +104,7 @@ float3 applyUnityLGG(float3 col) {
     col = col * gainVec + liftVec;
     col = max(col, 0.0f);
     if (any(abs(gammaVec - 1.0f) > 0.0005f)) {
-        col = pow(col, 1.0f / gammaVec);
+        col = pow(max(col, 1e-6f), 1.0f / gammaVec);
     }
     return col;
 }

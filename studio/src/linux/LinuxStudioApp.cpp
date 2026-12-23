@@ -9,12 +9,24 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
+#include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <functional>
 #include <string_view>
+#include <thread>
 #include <unordered_map>
+#include <unordered_set>
+
+#include <poll.h>
+#include <signal.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
@@ -24,8 +36,27 @@ namespace {
 constexpr const char* kSchemeName = "ba-studio";
 constexpr const char* kSchemeOrigin = "ba-studio://ba-studio.local/";
 constexpr const char* kLibraryUrl = "ba-studio://ba-studio.local/__ui/index.html";
+constexpr const char* kDevToolsUrl = "ba-studio://ba-studio.local/__ui/devtools/hybrid.html";
 constexpr const char* kEntryUrl = "ba-studio://ba-studio.local/index.html";
 constexpr const char* kWinOrigin = "https://ba-studio.local/";
+
+bool IsAllowedDevJsonPath(const std::string& rel) {
+  static const std::unordered_set<std::string> kAllow = {
+      "info.json",
+      "playRule.json",
+      "subtitles.json",
+      "project.json",
+      "bokeh.json",
+      "glitter.json",
+      "effects/postprocess.json",
+      "effects/ChromaticAberration.json",
+      "effects/ColorAdjustments.json",
+      "effects/DepthOfField.json",
+      "effects/LiftGammaGain.json",
+      "effects/PaniniProjection.json",
+  };
+  return kAllow.contains(rel);
+}
 
 constexpr const char* kBridgeAndStudioShimScript = R"JS(
 (() => {
@@ -473,6 +504,7 @@ void PickFileGtk(GtkWindow* parent, const char* title, std::function<void(const 
 }  // namespace
 
 LinuxStudioApp::~LinuxStudioApp() {
+  StopStudioViewport();
   if (m_policyTimerId != 0) {
     g_source_remove(m_policyTimerId);
     m_policyTimerId = 0;
@@ -517,24 +549,16 @@ void LinuxStudioApp::ResolveLinuxDefaults() {
       m_config.engineProdDir = Utf8ToWide((studioRoot / "engine" / "dist").string());
     }
     ec.clear();
+    if (m_config.engineHybridDir.empty() && fs::is_directory(studioRoot / "engine" / "dist-hybrid", ec)) {
+      m_config.engineHybridDir = Utf8ToWide((studioRoot / "engine" / "dist-hybrid").string());
+    }
+    ec.clear();
     if (m_config.templateDir.empty() && fs::is_directory(studioRoot / "engine" / "templates", ec)) {
       m_config.templateDir = Utf8ToWide((studioRoot / "engine" / "templates").string());
     }
     ec.clear();
     if (m_config.shittimAssetsDir.empty() && fs::is_directory(studioRoot / "assets" / "shittim", ec)) {
       m_config.shittimAssetsDir = Utf8ToWide((studioRoot / "assets" / "shittim").string());
-    }
-  }
-
-  if (m_config.weMyProjectsDir == kDefaultLibraryRoot) {
-    const fs::path home = studio::platform::GetUserHomeDir();
-    if (!home.empty()) {
-      const fs::path linuxSteam =
-          home / ".local" / "share" / "Steam" / "steamapps" / "common" / "wallpaper_engine" / "projects" / "myprojects";
-      std::error_code ec;
-      if (fs::is_directory(linuxSteam, ec) && !ec) {
-        m_config.weMyProjectsDir = Utf8ToWide(linuxSteam.string());
-      }
     }
   }
 }
@@ -550,6 +574,7 @@ void LinuxStudioApp::OnActivate(GtkApplication* app, gpointer userData) {
 
 void LinuxStudioApp::OnWindowDestroy(GtkWidget* /*widget*/, gpointer userData) {
   auto* self = static_cast<LinuxStudioApp*>(userData);
+  self->StopStudioViewport();
   if (self->m_policyTimerId != 0) {
     g_source_remove(self->m_policyTimerId);
     self->m_policyTimerId = 0;
@@ -656,6 +681,21 @@ void LinuxStudioApp::HandleUriSchemeRequest(WebKitURISchemeRequest* request) {
   if (rel == "__ui/index.html") {
     const std::string html = ReplaceAll(GetStudioUiHtml(), kWinOrigin, kSchemeOrigin);
     FinishWithBytes(request, html.data(), html.size(), "text/html; charset=utf-8", 200, "OK", "no-store");
+    return;
+  }
+
+  if (rel.starts_with("__ui/devtools/")) {
+    std::string subPath = rel.substr(14);
+    if (subPath.empty()) subPath = "hybrid.html";
+    if (!IsSafeRelativePath(subPath)) {
+      FinishStatus(request, 400, "Bad Request");
+      return;
+    }
+    const std::wstring dirW = m_config.engineHybridDir.empty()
+                                  ? ResolveDefaultEnginePaths().engineHybridDir
+                                  : m_config.engineHybridDir;
+    const fs::path resolved = dirW.empty() ? fs::path{} : ResolveCaseInsensitivePath(fs::path(WideToUtf8(dirW)), subPath);
+    FinishFile(request, resolved, "no-store");
     return;
   }
 
@@ -789,9 +829,15 @@ void LinuxStudioApp::RefreshLibrary() {
   if (m_selectedIndex < 0 && !m_allChars.empty()) {
     m_selectedIndex = 0;
     m_activeCharDir = fs::path(WideToUtf8(m_allChars[0].fullPath));
+  } else if (m_allChars.empty()) {
+    m_activeCharDir.clear();
   }
   PushLibraryData();
-  if (m_selectedIndex >= 0) PushCharProperties(m_selectedIndex);
+  if (m_selectedIndex >= 0) {
+    PushCharProperties(m_selectedIndex);
+  } else if (m_webView && m_viewMode == ViewMode::Library) {
+    PostJson({{"type", "charProperties"}, {"index", -1}, {"props", json::array()}});
+  }
 }
 
 void LinuxStudioApp::SelectInitialCharacter() {
@@ -841,7 +887,262 @@ void LinuxStudioApp::SelectCharacterByPath(const std::wstring& fullPath) {
   }
 }
 
+bool LinuxStudioApp::IsStudioViewportAlive() const {
+  if (m_viewport.pid <= 0) return false;
+  int st = 0;
+  const pid_t r = ::waitpid(m_viewport.pid, &st, WNOHANG);
+  if (r == 0) return true;
+  if (r == m_viewport.pid || (r < 0 && errno == ECHILD)) {
+    m_viewport.pid = -1;
+    return false;
+  }
+  return true;
+}
+
+bool LinuxStudioApp::StartStudioViewport(const fs::path& charDir) {
+  if (charDir.empty()) return false;
+  const fs::path tplDir =
+      m_config.templateDir.empty() ? ResolveDefaultEnginePaths().templateDir : m_config.templateDir;
+  const auto savedProps = LoadProjectProperties(charDir, tplDir);
+  const json propsPayload = BuildWePropertiesPayload(savedProps);
+
+  if (IsStudioViewportAlive()) {
+    json reply;
+    if (SendViewportIpc({{"cmd", "dev.loadChar"}, {"charDir", charDir.string()}}, reply, 1200, 2500) &&
+        reply.value("ok", false)) {
+      json propsReply;
+      SendViewportIpc({{"cmd", "setProps"}, {"props", propsPayload}}, propsReply, 500, 800);
+      return true;
+    }
+  }
+  StopStudioViewport();
+
+  const fs::path playerExe = LinuxWallpaperHost::ResolveLinuxPlayerExe();
+  std::error_code ec;
+  if (playerExe.empty() || !fs::is_regular_file(playerExe, ec)) return false;
+
+  const char* runtimeDir = std::getenv("XDG_RUNTIME_DIR");
+  const std::string baseDir = (runtimeDir && *runtimeDir) ? std::string(runtimeDir) : std::string("/tmp");
+  const std::string sockPath = baseDir + "/ba_l2d_studio_vp_" + std::to_string(::getpid()) + "_" +
+                               std::to_string(++m_viewport.seq) + ".sock";
+  ::unlink(sockPath.c_str());
+
+  std::vector<std::string> args = {
+      playerExe.string(),
+      "--studio-viewport",
+      "--fps", "60",
+      "--char", charDir.string(),
+      "--ipc", sockPath,
+  };
+  auto readPropNum = [&](std::initializer_list<const char*> keys, double& outVal) -> bool {
+    for (const char* k : keys) {
+      if (propsPayload.contains(k) && propsPayload[k].is_object() &&
+          propsPayload[k].contains("value") && propsPayload[k]["value"].is_number()) {
+        outVal = propsPayload[k]["value"].get<double>();
+        return true;
+      }
+    }
+    return false;
+  };
+  double propVal = 0.0;
+  if (readPropNum({"l2d_scale", "char_scale"}, propVal)) {
+    args.push_back("--scale");
+    args.push_back(std::to_string(propVal));
+  }
+  if (readPropNum({"l2d_offset_x", "char_offset_x", "offset_x"}, propVal)) {
+    args.push_back("--offset-x");
+    args.push_back(std::to_string(propVal));
+  }
+  if (readPropNum({"l2d_offset_y", "char_offset_y", "offset_y"}, propVal)) {
+    args.push_back("--offset-y");
+    args.push_back(std::to_string(propVal));
+  }
+  if (UseDiscreteGpuForStudio(m_config.gpuPreference)) {
+    args.push_back("--gpu");
+    args.push_back("dgpu");
+  }
+
+  std::vector<char*> argv;
+  argv.reserve(args.size() + 1);
+  for (auto& a : args) argv.push_back(a.data());
+  argv.push_back(nullptr);
+
+  const pid_t pid = ::fork();
+  if (pid < 0) return false;
+  if (pid == 0) {
+    ::execv(playerExe.c_str(), argv.data());
+    ::_exit(127);
+  }
+
+  std::lock_guard<std::mutex> lock(m_viewport.ioMutex);
+  m_viewport.pid = pid;
+  m_viewport.sockFd = -1;
+  m_viewport.socketPath = sockPath;
+  return true;
+}
+
+void LinuxStudioApp::StopStudioViewport() {
+  std::lock_guard<std::mutex> lock(m_viewport.ioMutex);
+  if (m_viewport.sockFd >= 0) {
+    const char quitLine[] = "{\"cmd\":\"quit\"}\n";
+    (void)::send(m_viewport.sockFd, quitLine, sizeof(quitLine) - 1, MSG_NOSIGNAL);
+    ::close(m_viewport.sockFd);
+    m_viewport.sockFd = -1;
+  }
+  if (m_viewport.pid > 0) {
+    ::kill(m_viewport.pid, SIGTERM);
+    bool exited = false;
+    for (int i = 0; i < 35; ++i) {
+      int st = 0;
+      const pid_t r = ::waitpid(m_viewport.pid, &st, WNOHANG);
+      if (r == m_viewport.pid || (r < 0 && errno == ECHILD)) {
+        exited = true;
+        break;
+      }
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    if (!exited) {
+      ::kill(m_viewport.pid, SIGKILL);
+      int st = 0;
+      ::waitpid(m_viewport.pid, &st, 0);
+    }
+    m_viewport.pid = -1;
+  }
+  if (!m_viewport.socketPath.empty()) {
+    ::unlink(m_viewport.socketPath.c_str());
+    m_viewport.socketPath.clear();
+  }
+}
+
+bool LinuxStudioApp::SendViewportIpc(const json& cmd, json& outReply,
+                                     int connectTimeoutMs, int readTimeoutMs) {
+  std::lock_guard<std::mutex> lock(m_viewport.ioMutex);
+  if (!IsStudioViewportAlive()) {
+    if (m_viewport.sockFd >= 0) {
+      ::close(m_viewport.sockFd);
+      m_viewport.sockFd = -1;
+    }
+    outReply = {{"ok", false}, {"error", "viewport not running"}};
+    return false;
+  }
+
+  if (m_viewport.sockFd < 0) {
+    sockaddr_un addr{};
+    addr.sun_family = AF_UNIX;
+    if (m_viewport.socketPath.size() >= sizeof(addr.sun_path)) {
+      outReply = {{"ok", false}, {"error", "socket path too long"}};
+      return false;
+    }
+    std::strncpy(addr.sun_path, m_viewport.socketPath.c_str(), sizeof(addr.sun_path) - 1);
+
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(connectTimeoutMs);
+    while (true) {
+      const int fd = ::socket(AF_UNIX, SOCK_STREAM, 0);
+      if (fd < 0) {
+        outReply = {{"ok", false}, {"error", "socket failed"}};
+        return false;
+      }
+      if (::connect(fd, reinterpret_cast<const sockaddr*>(&addr), sizeof(addr)) == 0) {
+        m_viewport.sockFd = fd;
+        break;
+      }
+      ::close(fd);
+      if (std::chrono::steady_clock::now() >= deadline) {
+        outReply = {{"ok", false}, {"starting", true}, {"error", "connecting"}};
+        return false;
+      }
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+  }
+
+  // Drain stale unread bytes before sending
+  char discard[1024];
+  while (::recv(m_viewport.sockFd, discard, sizeof(discard), MSG_DONTWAIT) > 0) {}
+
+  std::string line = cmd.dump();
+  line.push_back('\n');
+  size_t sent = 0;
+  while (sent < line.size()) {
+    const ssize_t n = ::send(m_viewport.sockFd, line.data() + sent, line.size() - sent, MSG_NOSIGNAL);
+    if (n <= 0) {
+      if (n < 0 && errno == EINTR) continue;
+      ::close(m_viewport.sockFd);
+      m_viewport.sockFd = -1;
+      outReply = {{"ok", false}, {"error", "socket send failed"}};
+      return false;
+    }
+    sent += static_cast<size_t>(n);
+  }
+
+  std::string buf;
+  buf.reserve(4096);
+  char chunk[4096];
+  const auto readDeadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(readTimeoutMs);
+  while (true) {
+    const auto now = std::chrono::steady_clock::now();
+    if (now >= readDeadline) {
+      outReply = {{"ok", false}, {"error", "ipc timeout"}};
+      return false;
+    }
+    const int remMs = static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(readDeadline - now).count());
+    pollfd pfd{m_viewport.sockFd, POLLIN, 0};
+    const int pr = ::poll(&pfd, 1, std::max(1, remMs));
+    if (pr == 0) {
+      outReply = {{"ok", false}, {"error", "ipc timeout"}};
+      return false;
+    }
+    if (pr < 0) {
+      if (errno == EINTR) continue;
+      ::close(m_viewport.sockFd);
+      m_viewport.sockFd = -1;
+      outReply = {{"ok", false}, {"error", "poll error"}};
+      return false;
+    }
+    const ssize_t n = ::recv(m_viewport.sockFd, chunk, sizeof(chunk), 0);
+    if (n <= 0) {
+      if (n < 0 && errno == EINTR) continue;
+      ::close(m_viewport.sockFd);
+      m_viewport.sockFd = -1;
+      outReply = {{"ok", false}, {"error", "socket closed"}};
+      return false;
+    }
+    buf.append(chunk, static_cast<size_t>(n));
+    const size_t nl = buf.find('\n');
+    if (nl != std::string::npos) {
+      std::string respLine = buf.substr(0, nl);
+      if (!respLine.empty() && respLine.back() == '\r') respLine.pop_back();
+      outReply = json::parse(respLine, nullptr, false);
+      if (outReply.is_discarded() || !outReply.is_object()) {
+        outReply = {{"ok", false}, {"error", "invalid json reply"}};
+        return false;
+      }
+      return true;
+    }
+  }
+}
+
+json LinuxStudioApp::HandleDevReadJson(const std::string& relPath) const {
+  std::error_code ec;
+  if (m_activeCharDir.empty() || !fs::is_directory(m_activeCharDir, ec)) {
+    return {{"ok", false}, {"path", relPath}, {"error", "No active character"}};
+  }
+  if (!IsAllowedDevJsonPath(relPath)) {
+    return {{"ok", false}, {"path", relPath}, {"error", "Disallowed path: " + relPath}};
+  }
+  const fs::path target = (m_activeCharDir / fs::path(relPath)).lexically_normal();
+  if (!fs::is_regular_file(target, ec)) {
+    return {{"ok", true}, {"exists", false}, {"path", relPath}, {"content", "{}\n"}};
+  }
+  std::ifstream in(target, std::ios::binary);
+  if (!in) {
+    return {{"ok", false}, {"path", relPath}, {"error", "Failed to open file"}};
+  }
+  std::string content((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  return {{"ok", true}, {"exists", true}, {"path", relPath}, {"content", std::move(content)}};
+}
+
 void LinuxStudioApp::SwitchToLibrary() {
+  StopStudioViewport();
   m_viewMode = ViewMode::Library;
   if (m_webView) webkit_web_view_load_uri(m_webView, kLibraryUrl);
 }
@@ -852,6 +1153,18 @@ void LinuxStudioApp::SwitchToStudio(int charIdx) {
   }
   if (m_activeCharDir.empty()) {
     SendToast("Select a character first.", "error");
+    return;
+  }
+  if (StartStudioViewport(m_activeCharDir)) {
+    const bool alreadyStudio = (m_viewMode == ViewMode::Studio);
+    m_viewMode = ViewMode::Studio;
+    if (m_webView) {
+      if (!alreadyStudio) {
+        webkit_web_view_load_uri(m_webView, kDevToolsUrl);
+      } else {
+        UpdateStudioOverlayState();
+      }
+    }
     return;
   }
   m_viewMode = ViewMode::Studio;
@@ -878,6 +1191,7 @@ void LinuxStudioApp::PushLibraryData() {
   m_openExportOnLibraryReady = false;
   PostJson({
       {"type", "libraryData"},
+      {"platform", "linux"},
       {"selectedIndex", m_selectedIndex},
       {"gpuPreference", m_config.gpuPreference},
       {"weMyProjectsDir", WideToUtf8(m_config.weMyProjectsDir)},
@@ -970,6 +1284,7 @@ void LinuxStudioApp::UpdateStudioOverlayState() {
       {"type", "studioOverlayState"},
       {"selectedIndex", m_selectedIndex},
       {"isLive", isLive},
+      {"theme", m_uiTheme},
       {"chars", std::move(chars)},
   });
 }
@@ -1012,14 +1327,17 @@ void LinuxStudioApp::StopWallpaper() {
 }
 
 void LinuxStudioApp::ApplyPropertiesToViews(const fs::path& charDir, const std::string& jsonPayload) {
+  const json parsed = json::parse(jsonPayload, nullptr, false);
+  if (parsed.is_discarded() || !parsed.is_object()) return;
+  const std::string safePayload = parsed.dump();
   const std::string key = MakeCharacterKey(charDir);
   if (m_webView && m_viewMode == ViewMode::Studio && !m_activeCharDir.empty() &&
       MakeCharacterKey(m_activeCharDir) == key) {
     EvalJs("window.wallpaperPropertyListener && window.wallpaperPropertyListener.applyUserProperties && "
-           "window.wallpaperPropertyListener.applyUserProperties(" + jsonPayload + ");");
+           "window.wallpaperPropertyListener.applyUserProperties(" + safePayload + ");");
   }
   if (m_wallpaperHost.IsRunning() && MakeCharacterKey(m_wallpaperHost.GetCharacterDir()) == key) {
-    m_wallpaperHost.applyUserProperties(jsonPayload);
+    m_wallpaperHost.applyUserProperties(safePayload);
   }
 }
 
@@ -1050,6 +1368,40 @@ void LinuxStudioApp::HandleWebMessage(const json& msg) {
     return;
   }
 
+  if (type == "devCmd") {
+    const auto idVal = msg.contains("id") ? msg["id"] : json(nullptr);
+    const json payload = (msg.contains("payload") && msg["payload"].is_object()) ? msg["payload"] : json::object();
+    const bool isPoll = (payload.value("cmd", "") == "dev.getState");
+    json reply;
+    SendViewportIpc(payload, reply, isPoll ? 20 : 1500, isPoll ? 150 : 2000);
+    PostJson({{"type", "devCmdResult"}, {"id", idVal}, {"reply", std::move(reply)}});
+    return;
+  }
+
+  if (type == "devResizePanel" || type == "devToggleUi") {
+    return;
+  }
+
+  if (type == "devReadJson") {
+    const auto idVal = msg.contains("id") ? msg["id"] : json(nullptr);
+    json out = HandleDevReadJson(msg.value("path", ""));
+    out["type"] = "devReadJsonResult";
+    out["id"] = idVal;
+    PostJson(out);
+    return;
+  }
+
+  if (type == "devSaveJson") {
+    const auto idVal = msg.contains("id") ? msg["id"] : json(nullptr);
+    const SaveResult res = HandleDevSave(m_activeCharDir, msg);
+    if (res.ok && msg.value("reload", false)) {
+      json unused;
+      SendViewportIpc({{"cmd", "dev.reloadChar"}}, unused, 1200, 2500);
+    }
+    PostJson({{"type", "devSaveJsonResult"}, {"id", idVal}, {"ok", res.ok}, {"path", res.path}, {"error", res.error}});
+    return;
+  }
+
   if (type == "uiReady" || type == "ready") {
     PushLibraryData();
     PushWallpaperState();
@@ -1072,17 +1424,84 @@ void LinuxStudioApp::HandleWebMessage(const json& msg) {
   } else if (type == "backToLibrary") {
     SwitchToLibrary();
   } else if (type == "reloadStudio") {
-    if (m_webView) webkit_web_view_reload(m_webView);
+    if (m_viewMode == ViewMode::Studio) {
+      if (IsStudioViewportAlive()) {
+        json reply;
+        SendViewportIpc({{"cmd", "dev.reloadChar"}}, reply, 1000, 2000);
+      } else if (!m_activeCharDir.empty()) {
+        StartStudioViewport(m_activeCharDir);
+      }
+    } else if (m_webView) {
+      webkit_web_view_reload(m_webView);
+    }
   } else if (type == "openFolder") {
     const int idx = msg.value("index", m_selectedIndex);
     if (idx >= 0 && idx < static_cast<int>(m_allChars.size())) {
       OpenPathInFileManager(fs::path(WideToUtf8(m_allChars[idx].fullPath)));
     } else if (!m_activeCharDir.empty()) {
       OpenPathInFileManager(m_activeCharDir);
+    } else if (!m_config.weMyProjectsDir.empty()) {
+      OpenPathInFileManager(fs::path(WideToUtf8(m_config.weMyProjectsDir)));
+    } else {
+      SendToast("No folder configured yet. Set a Projects folder in Settings.", "info");
     }
   } else if (type == "openPath") {
     const std::string p = msg.value("path", "");
-    if (!p.empty()) OpenPathInFileManager(fs::path(p));
+    std::error_code ec;
+    if (!p.empty() && fs::is_directory(fs::path(p), ec) && !ec) {
+      OpenPathInFileManager(fs::path(p));
+    }
+  } else if (type == "setUiTheme") {
+    const std::string th = msg.value("theme", std::string("arona"));
+    m_uiTheme = (th == "plana") ? "plana" : "arona";
+    if (m_config.uiTheme != m_uiTheme) {
+      m_config.uiTheme = m_uiTheme;
+      SaveConfig(m_config);
+    }
+    if (m_viewMode == ViewMode::Studio) {
+      PostJson({{"type", "uiTheme"}, {"theme", m_uiTheme}});
+    }
+  } else if (type == "hideToTray") {
+    if (m_window) {
+      if (m_wallpaperHost.IsRunning()) {
+        gtk_window_minimize(m_window);
+      } else {
+        gtk_window_close(m_window);
+      }
+    }
+  } else if (type == "baTransitionHoldReady" || type == "baTransitionRevealDone") {
+    // Acknowledged on Linux single-WebView host.
+  } else if (type == "deleteCharacterConfirm") {
+    const int idx = msg.value("index", -1);
+    if (idx < 0 || idx >= static_cast<int>(m_allChars.size())) {
+      PostJson({{"type", "modalError"}, {"modal", "delete"}, {"error", "Invalid wallpaper selection."}});
+      return;
+    }
+    const CharacterEntry target = m_allChars[idx];
+    const fs::path targetDir(WideToUtf8(target.fullPath));
+    if (m_wallpaperHost.IsRunning() &&
+        MakeCharacterKey(m_wallpaperHost.GetCharacterDir()) == MakeCharacterKey(targetDir)) {
+      StopWallpaper();
+    }
+    if (MakeCharacterKey(m_activeCharDir) == MakeCharacterKey(targetDir)) {
+      m_activeCharDir.clear();
+    }
+    GFile* gf = g_file_new_for_path(targetDir.c_str());
+    GError* gerr = nullptr;
+    const gboolean trashed = g_file_trash(gf, nullptr, &gerr);
+    g_object_unref(gf);
+    if (!trashed) {
+      const std::string errMsg = gerr ? gerr->message : "Failed to move folder to Trash.";
+      if (gerr) g_error_free(gerr);
+      PostJson({{"type", "modalError"}, {"modal", "delete"}, {"error", errMsg}});
+      return;
+    }
+    RefreshLibrary();
+    PostJson({
+        {"type", "modalSuccess"},
+        {"modal", "delete"},
+        {"message", "Moved \"" + WideToUtf8(target.title) + "\" to Trash."},
+    });
   } else if (type == "exportActiveWE") {
     m_openExportOnLibraryReady = true;
     SwitchToLibrary();
@@ -1287,6 +1706,10 @@ void LinuxStudioApp::HandleWebMessage(const json& msg) {
       PostJson({{"type", "modalError"}, {"modal", "export"}, {"error", "Invalid folder name."}});
       return;
     }
+    if (m_config.weMyProjectsDir.empty()) {
+      PostJson({{"type", "modalError"}, {"modal", "export"}, {"error", "Projects folder is not configured. Set it in Settings first."}});
+      return;
+    }
     const DefaultEnginePaths defPaths = ResolveDefaultEnginePaths();
     ExportOptions opts;
     opts.sourceCharDir = fs::path(WideToUtf8(m_allChars[idx].fullPath));
@@ -1321,6 +1744,10 @@ void LinuxStudioApp::HandleWebMessage(const json& msg) {
     }
     if (!IsSafeFolderName(folderName)) {
       PostJson({{"type", "modalError"}, {"modal", "import"}, {"error", "Invalid folder name."}});
+      return;
+    }
+    if (m_config.weMyProjectsDir.empty()) {
+      PostJson({{"type", "modalError"}, {"modal", "import"}, {"error", "Projects folder is not configured. Set it in Settings first."}});
       return;
     }
     const DefaultEnginePaths defPaths = ResolveDefaultEnginePaths();

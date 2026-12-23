@@ -21,8 +21,10 @@ const std::unordered_set<std::string> kJsonAllowlist = {
     "info.json",
     "subtitles.json",
     "playRule.json",
+    "project.json",
     "bokeh.json",
     "glitter.json",
+    "effects/postprocess.json",
     "effects/ChromaticAberration.json",
     "effects/ColorAdjustments.json",
     "effects/DepthOfField.json",
@@ -79,9 +81,21 @@ bool Base64Decode(std::string_view in, std::vector<uint8_t>& out) {
 }
 
 bool IsStrictlyInside(const fs::path& base, const fs::path& target) {
-  std::wstring b = ToLowerWide(base.lexically_normal().wstring());
-  std::wstring t = ToLowerWide(target.lexically_normal().wstring());
-  if (!b.empty() && b.back() != L'\\' && b.back() != L'/') b.push_back(L'\\');
+  std::error_code ec;
+  const fs::path canonBase = fs::weakly_canonical(base, ec);
+  const fs::path normBase = ec ? base.lexically_normal() : canonBase;
+  ec.clear();
+  const fs::path canonTarget = fs::weakly_canonical(target, ec);
+  const fs::path normTarget = ec ? target.lexically_normal() : canonTarget;
+  auto normalize = [](std::wstring s) {
+    for (auto& ch : s) {
+      if (ch == L'\\') ch = L'/';
+    }
+    return ToLowerWide(s);
+  };
+  std::wstring b = normalize(normBase.wstring());
+  std::wstring t = normalize(normTarget.wstring());
+  if (!b.empty() && b.back() != L'/') b.push_back(L'/');
   return t.size() > b.size() && t.starts_with(b);
 }
 

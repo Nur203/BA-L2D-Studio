@@ -16,6 +16,9 @@ struct GpuRunnerOptions {
     std::string ipcPipeName;
     platform::IIpcServer* externalIpc = nullptr;
     uint64_t studioHwnd = 0;
+    uint64_t parentHwnd = 0;
+    int viewportX = 0;
+    int viewportY = 0;
 
     int width = 1280;
     int height = 720;
@@ -26,6 +29,7 @@ struct GpuRunnerOptions {
     bool muted = false;
     bool showFps = false;
     bool wallpaperMode = false;
+    bool studioViewport = false;
     bool externalPolicy = false;
     bool smokeTest = false;
     std::string gpuDriver; // empty = platform default (Win32 wallpaper -> direct3d12, else vulkan)

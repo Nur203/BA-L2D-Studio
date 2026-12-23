@@ -31,7 +31,9 @@ bool SubtitleRendererD3D11::init(ID3D11Device* device) {
     if (!device) return false;
     m_device = device;
 
-    m_rasterizer.init();
+    if (!m_rasterizer.init()) {
+        std::fprintf(stderr, "[SubtitleRendererD3D11] Warning: failed to load subtitle font (NotoSans-Medium.ttf / fallback).\n");
+    }
 
     if (!createD3DResources()) {
         shutdown();

@@ -351,6 +351,7 @@ if(WIN32)
         src/gfx/D3D11TextureLoader.cpp
         src/gfx/GpuContext.cpp
         src/gfx/GpuPlayerRunner.cpp
+        src/gfx/PreviewCaptureEncoder.cpp
         src/gfx/GpuTextureLoader.cpp
         src/gfx/SpineRendererD3D11.cpp
         src/gfx/SpineRendererGpu.cpp
@@ -375,9 +376,10 @@ if(WIN32)
     )
 
     add_dependencies(ba_l2d_windows ba_embed_shaders)
-    if(BA_HAS_EMBEDDED_SPIRV)
-        add_dependencies(ba_l2d_windows ba_embed_spirv)
+    if(NOT BA_HAS_EMBEDDED_SPIRV)
+        message(FATAL_ERROR "dxc is required to build ba_l2d_windows (EmbeddedSpirvShaders.h)")
     endif()
+    add_dependencies(ba_l2d_windows ba_embed_spirv)
 
     target_include_directories(ba_l2d_windows PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
@@ -433,6 +435,10 @@ if(WIN32)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/shaders/click_fx_d3d11.hlsl"
             "$<TARGET_FILE_DIR:ba_l2d_windows>/shaders/click_fx_d3d11.hlsl"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:ba_l2d_windows>/assets/fonts"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/NotoSans-Medium.ttf"
+            "$<TARGET_FILE_DIR:ba_l2d_windows>/assets/fonts/NotoSans-Medium.ttf"
     )
 else()
     if(NOT BA_HAS_EMBEDDED_SPIRV)
@@ -448,6 +454,7 @@ else()
         src/linux/LinuxWallpaperHost.cpp
         src/gfx/GpuContext.cpp
         src/gfx/GpuPlayerRunner.cpp
+        src/gfx/PreviewCaptureEncoder.cpp
         src/gfx/GpuTextureLoader.cpp
         src/gfx/SpineRendererGpu.cpp
         src/gfx/OverlayRasterizer.cpp
@@ -486,6 +493,13 @@ else()
         pthread
         dl
         m
+    )
+
+    add_custom_command(TARGET ba_l2d_linux POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:ba_l2d_linux>/assets/fonts"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/NotoSans-Medium.ttf"
+            "$<TARGET_FILE_DIR:ba_l2d_linux>/assets/fonts/NotoSans-Medium.ttf"
     )
 
     find_program(WAYLAND_SCANNER_EXECUTABLE NAMES wayland-scanner)

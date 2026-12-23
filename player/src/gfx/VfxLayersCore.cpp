@@ -1297,7 +1297,8 @@ bool VfxLayersCore::saveMaskPng(bool isBokeh, int phaseIdx, const fs::path& char
     fs::create_directories(masksDir, ec);
     const std::string fileName = std::string(isBokeh ? "bokeh_" : "glitter_") + kPhaseNames[phaseIdx] + ".png";
     const fs::path targetPath = masksDir / fileName;
-    const fs::path tmpPath = targetPath.wstring() + L".tmp";
+    fs::path tmpPath = targetPath;
+    tmpPath += ".tmp";
     {
         std::ofstream ofs(tmpPath, std::ios::binary | std::ios::trunc);
         if (!ofs) {
