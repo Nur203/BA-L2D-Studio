@@ -19,9 +19,9 @@ Shittim Chest Studio runs interactive Spine 4.2 Blue Archive Memorial Lobbies na
 > [!NOTE]
 > **`v0.1.0` targets Windows 11 (x64).** Native Linux support is planned for **`v0.2.0`**.
 
-<!-- Hero screenshot: uncomment after adding docs/screenshots/hero.png
-![Shittim Chest Studio](docs/screenshots/hero.png)
--->
+| Arona (Daytime) | Plana (Nighttime) |
+| :---: | :---: |
+| ![Arona Daytime](docs/screenshots/hero-arona.png) | ![Plana Nighttime](docs/screenshots/hero-plana.png) |
 
 ---
 
@@ -31,17 +31,13 @@ Shittim Chest Studio runs interactive Spine 4.2 Blue Archive Memorial Lobbies na
 
 Switch between **Arona (Daytime)** and **Plana (Nighttime)** live Spine 4.2 classroom themes. Both react to headpats and talks with Ogg Opus voice lines, lip-sync, hologram transitions, selectable BGM tracks, and optional subtitles. Press **`H`** (or click the eye icon) for **Clean Classroom Mode**, which smoothly slides the UI away so only the classroom stays on screen.
 
-<!-- Screenshot: uncomment after adding docs/screenshots/classroom.png
-![Arona and Plana classroom](docs/screenshots/classroom.png)
--->
+<!-- Classroom demo video: drag & drop your .mp4 (< 10 MB) here in GitHub's README editor -->
 
 ### Native desktop wallpapers
 
 Wallpapers render directly through **Direct3D 12** or **Vulkan** via SDL3 GPU with 4× MSAA HDR 16F, URP-parity post-processing (Panini, Chromatic Aberration, Depth of Field, Color Adjustments, Lift/Gamma/Gain), Bokeh & Glitter VFX, Blue Archive Click FX, and Spine 4.2 TouchPhysics (headpat, eye-tracking, talk lock). Parallel PNG atlas pre-decoding keeps character loading snappy, and **Eco Mode** lets you dial back post-processing on integrated GPUs.
 
-<!-- Screenshot: uncomment after adding docs/screenshots/wallpaper.png
-![Native desktop wallpaper](docs/screenshots/wallpaper.png)
--->
+<!-- Wallpaper demo video: drag & drop your .mp4 (< 10 MB) here in GitHub's README editor -->
 
 ### Stays out of your way
 
@@ -62,9 +58,7 @@ Import Memorial Lobbies directly inside Studio without manual config hunting:
 
 Preview and tune characters inside an embedded native SDL3 GPU viewport paired with a live Vue/Vite DevTools interface: 1:1 Capture Preview (JPG/GIF), 60 FPS timeline scrubbing, Bokeh & Glitter mask painting, hitbox and framing adjustments, slot isolation, and live JSON config editing.
 
-<!-- Screenshot: uncomment after adding docs/screenshots/devtools.png
 ![Hybrid DevTools](docs/screenshots/devtools.png)
--->
 
 ---
 

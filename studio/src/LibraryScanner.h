@@ -26,14 +26,15 @@ struct StudioConfig {
   int wallpaperFps = 30;
   bool wallpaperMuted = false;
   bool startFullscreen = true;
-  std::string startupAction = "wallpaper";  // "wallpaper", "shittim", "both"
+  std::string startupAction = "both";  // "wallpaper", "shittim", "both"
   std::string gpuPreference = "igpu";  // "igpu" or "dgpu"
-  std::string playbackOtherFocused = "keep_running";       // "keep_running", "mute", "pause"
+  std::string playbackOtherFocused = "pause";              // "keep_running", "mute", "pause"
   std::string playbackOtherMaximized = "pause";            // "keep_running", "mute", "pause", "stop"
   std::string playbackOtherFullscreen = "pause";           // "keep_running", "mute", "pause", "stop"
   std::string playbackOtherPlayingAudio = "keep_running";  // "keep_running", "mute", "pause"
   std::string playbackDisplayAsleep = "stop";              // "keep_running", "pause", "stop"
   std::string playbackOnBattery = "keep_running";          // "keep_running", "pause", "stop"
+  bool autoCheckUpdates = true;
   std::string uiTheme = "arona";       // "arona" or "plana"
   std::wstring baadDir;
   std::wstring assetStudioCliPath;

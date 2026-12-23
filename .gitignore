@@ -50,7 +50,8 @@ studio/Microsoft/
 player/tools/dxc/
 player/tools/linux_dxc/
 
-# Backups & archives
+# Backups, archives & local demo videos
 _backups/
 studio/backups/
 *.zip
+*.mp4

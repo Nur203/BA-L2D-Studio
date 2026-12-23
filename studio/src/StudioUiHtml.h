@@ -1027,6 +1027,21 @@ inline std::string GetStudioUiHtml() {
   }
   .devtools-btn:hover { background: var(--glass-strong); border-color: var(--border-strong); color: var(--text); }
   .devtools-btn.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .devtools-btn.has-update { position: relative; }
+  .devtools-btn.has-update::after {
+    content: ""; position: absolute; top: 4px; right: 4px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 2px var(--glass-card);
+  }
+  .update-pill {
+    height: 30px; padding: 0 11px; border-radius: 999px;
+    border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+    font-family: var(--font-display); font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    transition: background 0.14s, transform 0.14s;
+  }
+  .update-pill:hover { background: var(--accent); color: #fff; }
+  .update-pill.is-hidden { display: none; }
   .dt-badge {
     padding: 2px 8px; border-radius: 999px;
     background: var(--accent-soft); color: var(--accent);
@@ -1316,6 +1331,7 @@ inline std::string GetStudioUiHtml() {
       <button type="button" id="btnRefresh" class="devtools-btn" title="Rescan library" aria-label="Refresh library">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
       </button>
+      <button type="button" id="btnUpdatePill" class="update-pill is-hidden" title="New app update available — click to open Settings">Update available</button>
       <button type="button" id="btnSettings" class="devtools-btn" title="Shittim Chest Settings (Alt+D for DevTools)" aria-label="Shittim Chest Settings">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6.65 1.8h2.7l.35 1.72c.42.14.82.34 1.18.6l1.66-.58 1.35 2.34-1.31 1.14c.05.32.08.65.08.98s-.03.66-.08.98l1.31 1.14-1.35 2.34-1.66-.58c-.36.26-.76.46-1.18.6l-.35 1.72h-2.7l-.35-1.72a4.6 4.6 0 0 1-1.18-.6l-1.66.58-1.35-2.34 1.31-1.14A5.7 5.7 0 0 1 3.34 8c0-.33.03-.66.08-.98L2.11 5.88l1.35-2.34 1.66.58c.36-.26.76-.46 1.18-.6l.35-1.72z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2.1" stroke="currentColor" stroke-width="1.3"/></svg>
       </button>
@@ -1804,6 +1820,10 @@ inline std::string GetStudioUiHtml() {
       </div>
 
       <div class="prop-section">Updates <span id="setAppVersion" style="font-weight:500;opacity:0.75;margin-left:4px;">v0.1.0</span></div>
+      <div class="prop-row-inline">
+        <span class="prop-label">Automatically check for app updates on startup</span>
+        <label class="we-check"><input id="setAutoCheckUpdates" type="checkbox" checked></label>
+      </div>
       <div class="prop-row-inline" style="gap:8px;flex-wrap:wrap;">
         <span class="prop-label">App &amp; curated presets (GitHub)</span>
         <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -2342,9 +2362,9 @@ inline std::string GetStudioUiHtml() {
       talks: isPlana ? [
         { voice: "np0035_work_talk_1.ogg", expression: "01", text: "You can manage the tasks you need to complete from here." },
         { voice: "np0035_work_talk_2.ogg", expression: "02", text: "Sensei. Please choose a task." },
-        { voice: "np0035_work_talk_3.ogg", expression: "04", text: "These are the tasks to be completed. Good luck." },
+        { voice: "np0035_work_talk_3.ogg", expression: "16", text: "These are the tasks to be completed. Good luck." },
         { voice: "np0035_work_talk_4.ogg", expression: "07", text: "I'm confused. I don't understand this behavior... Please don't poke me or I'll break down." },
-        { voice: "np0035_work_talk_5.ogg", expression: "09", text: "Understood. You don't have much to do right now. You're bored." },
+        { voice: "np0035_work_talk_5.ogg", expression: "04", text: "Understood. You don't have much to do right now. You're bored." },
       ] : [
         { voice: "arona_work_talk_1.ogg", expression: "01", text: "Manage tasks you need to complete from here!" },
         { voice: "arona_work_talk_2.ogg", expression: "02", text: "Sensei! Pick a task. I'll back you up!" },
@@ -6569,14 +6589,15 @@ void main() {
     el("setCleanUiMode").checked = Boolean(state.cleanUiMode);
     el("setShowSubtitles").checked = state.showSubtitles !== false;
     el("setLaunchOnStartup").checked = Boolean(state.launchOnStartup);
-    el("setStartupAction").value = state.startupAction || "wallpaper";
+    el("setStartupAction").value = state.startupAction || "both";
     syncHighPriorityStartupUi();
-    el("setPbFocused").value = state.playbackOtherFocused || "keep_running";
+    el("setPbFocused").value = state.playbackOtherFocused || "pause";
     el("setPbMaximized").value = state.playbackOtherMaximized || "pause";
     el("setPbFullscreen").value = state.playbackOtherFullscreen || "pause";
     el("setPbPlayingAudio").value = state.playbackOtherPlayingAudio || "keep_running";
     el("setPbDisplayAsleep").value = state.playbackDisplayAsleep || "stop";
     el("setPbOnBattery").value = state.playbackOnBattery || "keep_running";
+    if (el("setAutoCheckUpdates")) el("setAutoCheckUpdates").checked = state.autoCheckUpdates !== false;
     el("setProjectsDir").value = state.weMyProjectsDir || "";
     el("setWorkshopDir").value = state.weWorkshopDir || "";
     syncSettingsAudioUi();
@@ -6594,6 +6615,15 @@ void main() {
     if (workspacePanel.classList.contains("settings-active")) closeSettingsView();
     else openSettingsModal("general");
   });
+  if (el("btnUpdatePill")) {
+    el("btnUpdatePill").addEventListener("click", () => {
+      openSettingsModal("general");
+      setTimeout(() => {
+        const sec = el("setAppVersion");
+        if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+    });
+  }
   el("btnCloseSettingsView").addEventListener("click", closeSettingsView);
   el("btnCancelSettings").addEventListener("click", closeSettingsView);
   el("setHighPriorityBtn").addEventListener("click", () => {
@@ -6634,13 +6664,14 @@ void main() {
     const nextWork = el("setWorkshopDir").value.trim();
     const nextFs = Boolean(el("setStartFullscreen").checked);
     const nextStartup = Boolean(el("setLaunchOnStartup").checked);
-    const nextStartupAction = el("setStartupAction").value || "wallpaper";
-    const nextPbFocused = el("setPbFocused").value || "keep_running";
+    const nextStartupAction = el("setStartupAction").value || "both";
+    const nextPbFocused = el("setPbFocused").value || "pause";
     const nextPbMaximized = el("setPbMaximized").value || "pause";
     const nextPbFullscreen = el("setPbFullscreen").value || "pause";
     const nextPbPlayingAudio = el("setPbPlayingAudio").value || "keep_running";
     const nextPbDisplayAsleep = el("setPbDisplayAsleep").value || "stop";
     const nextPbOnBattery = el("setPbOnBattery").value || "keep_running";
+    const nextAutoCheck = el("setAutoCheckUpdates") ? Boolean(el("setAutoCheckUpdates").checked) : true;
     state.gpuPreference = nextGpu;
     state.weMyProjectsDir = nextProj;
     state.weWorkshopDir = nextWork;
@@ -6653,6 +6684,7 @@ void main() {
     state.playbackOtherPlayingAudio = nextPbPlayingAudio;
     state.playbackDisplayAsleep = nextPbDisplayAsleep;
     state.playbackOnBattery = nextPbOnBattery;
+    state.autoCheckUpdates = nextAutoCheck;
     closeSettingsView();
     post({
       type: "saveStudioSettings",
@@ -6668,6 +6700,7 @@ void main() {
       playbackOtherPlayingAudio: nextPbPlayingAudio,
       playbackDisplayAsleep: nextPbDisplayAsleep,
       playbackOnBattery: nextPbOnBattery,
+      autoCheckUpdates: nextAutoCheck,
     });
   });
   el("btnRefresh").addEventListener("click", () => {
@@ -7093,6 +7126,7 @@ void main() {
         if (typeof msg.playbackOtherPlayingAudio === "string") state.playbackOtherPlayingAudio = msg.playbackOtherPlayingAudio;
         if (typeof msg.playbackDisplayAsleep === "string") state.playbackDisplayAsleep = msg.playbackDisplayAsleep;
         if (typeof msg.playbackOnBattery === "string") state.playbackOnBattery = msg.playbackOnBattery;
+        if (typeof msg.autoCheckUpdates === "boolean") state.autoCheckUpdates = msg.autoCheckUpdates;
         if (typeof msg.appVersion === "string") {
           state.appVersion = msg.appVersion;
           if (el("setAppVersion")) el("setAppVersion").textContent = "v" + msg.appVersion;
@@ -7104,7 +7138,6 @@ void main() {
         renderGrid();
         renderSelectedHero();
 
-        // Mandatory iGPU guard: Live classroom defaults OFF when gpuPreference === 'igpu'
         if (!state.liveInitialized) {
           state.liveInitialized = true;
           const savedLive = localStorage.getItem("shittim_live_classroom");
@@ -7112,9 +7145,18 @@ void main() {
           if (!REDUCED_MOTION) {
             if (savedLive === "always" || savedLive === "focus" || savedLive === "off") initMode = savedLive;
             else if (savedLive === "on") initMode = "focus";
-            else initMode = state.gpuPreference === "dgpu" ? "focus" : "off";
+            else initMode = "focus";
           }
           setLiveClassroom(initMode, false);
+        }
+
+        if (!state.autoUpdateChecked && state.autoCheckUpdates !== false) {
+          state.autoUpdateChecked = true;
+          setTimeout(() => {
+            if (!updaterBusy && !importBusy) {
+              post({ type: "checkAppUpdate", silent: true });
+            }
+          }, 3500);
         }
 
         if (msg.openExportModal && state.selectedIndex >= 0) {
@@ -7255,15 +7297,22 @@ void main() {
           showToast(errMsg, "error");
         }
       } else if (msg.type === "appUpdateCheckDone") {
-        setUpdaterBusy(false);
+        const isSilent = Boolean(msg.silent);
+        if (!isSilent) setUpdaterBusy(false);
         const st = el("setUpdateStatus");
         const installBtn = el("setInstallAppUpdate");
+        const gearBtn = el("btnSettings");
+        const pillBtn = el("btnUpdatePill");
         if (!msg.ok) {
           pendingAppUpdate = null;
           if (installBtn) installBtn.style.display = "none";
-          const errMsg = msg.error || "Failed to check for updates.";
-          if (st) st.textContent = errMsg;
-          showToast(errMsg, "error");
+          if (gearBtn) gearBtn.classList.remove("has-update");
+          if (pillBtn) pillBtn.classList.add("is-hidden");
+          if (!isSilent) {
+            const errMsg = msg.error || "Failed to check for updates.";
+            if (st) st.textContent = errMsg;
+            showToast(errMsg, "error");
+          }
         } else if (msg.updateAvailable && msg.assetUrl) {
           pendingAppUpdate = { assetUrl: msg.assetUrl, assetName: msg.assetName || "", sha256Url: msg.sha256Url || "", latestVersion: msg.latestVersion || "" };
           const mb = msg.assetSize ? ` (${(msg.assetSize / (1024 * 1024)).toFixed(1)} MB)` : "";
@@ -7272,15 +7321,28 @@ void main() {
             installBtn.textContent = `Install v${msg.latestVersion} & restart`;
             installBtn.style.display = "inline-flex";
           }
-          showToast(`New version v${msg.latestVersion} available!`, "success");
+          if (gearBtn) {
+            gearBtn.classList.add("has-update");
+            gearBtn.title = `Update available: v${msg.latestVersion} — click to open Settings`;
+          }
+          if (pillBtn) {
+            pillBtn.textContent = `Update v${msg.latestVersion}`;
+            pillBtn.classList.remove("is-hidden");
+          }
+          showToast(`New version v${msg.latestVersion} available! Open Settings -> Updates to install.`, "success");
         } else {
           pendingAppUpdate = null;
           if (installBtn) installBtn.style.display = "none";
+          if (gearBtn) {
+            gearBtn.classList.remove("has-update");
+            gearBtn.title = "Shittim Chest Settings (Alt+D for DevTools)";
+          }
+          if (pillBtn) pillBtn.classList.add("is-hidden");
           const note = msg.notes === "No published GitHub release found yet."
             ? `Current version: v${msg.currentVersion || state.appVersion || "0.1.0"} (no GitHub release published yet).`
             : `You are on the latest version (v${msg.currentVersion || state.appVersion || "0.1.0"}).`;
           if (st) st.textContent = note;
-          showToast(note, "info");
+          if (!isSilent) showToast(note, "info");
         }
       } else if (msg.type === "appUpdateInstallError") {
         setUpdaterBusy(false);

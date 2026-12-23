@@ -210,6 +210,9 @@ StudioConfig LoadConfig(const std::wstring& pathOverride, const std::wstring& ex
     readPlayback("playbackOtherPlayingAudio", cfg.playbackOtherPlayingAudio, true, false);
     readPlayback("playbackDisplayAsleep", cfg.playbackDisplayAsleep, false, true);
     readPlayback("playbackOnBattery", cfg.playbackOnBattery, false, true);
+    if (j.contains("autoCheckUpdates") && j["autoCheckUpdates"].is_boolean()) {
+      cfg.autoCheckUpdates = j["autoCheckUpdates"].get<bool>();
+    }
     readStr("baadDir", cfg.baadDir);
     readStr("assetStudioCliPath", cfg.assetStudioCliPath);
     if (j.contains("extraFolders") && j["extraFolders"].is_array()) {
@@ -301,6 +304,7 @@ bool SaveConfig(const StudioConfig& cfg, const std::wstring& pathOverride) {
       {"playbackOtherPlayingAudio", cfg.playbackOtherPlayingAudio},
       {"playbackDisplayAsleep", cfg.playbackDisplayAsleep},
       {"playbackOnBattery", cfg.playbackOnBattery},
+      {"autoCheckUpdates", cfg.autoCheckUpdates},
       {"baadDir", WideToUtf8(cfg.baadDir)},
       {"assetStudioCliPath", WideToUtf8(cfg.assetStudioCliPath)},
   };

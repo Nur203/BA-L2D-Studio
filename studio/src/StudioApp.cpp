@@ -444,7 +444,14 @@ void StudioApp::StopDevIpcWorker() {
 
 int StudioApp::Run(HINSTANCE hInstance, int nCmdShow, bool launchedOnStartup) {
   studio::platform::UpgradeLaunchOnStartupIfMatchingExe();
+  std::error_code cfgEc;
+  const std::wstring cfgPath = GetConfigPath();
+  const bool isFirstLaunch = !cfgPath.empty() && !fs::exists(cfgPath, cfgEc);
   m_config = LoadConfig();
+  if (isFirstLaunch) {
+    SetLaunchOnStartup(true);
+    SaveConfig(m_config);
+  }
   m_uiTheme = (m_config.uiTheme == "plana") ? "plana" : "arona";
   m_bgBrush = CreateSolidBrush(kColBg);
 
@@ -804,10 +811,13 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_APP_APP_UPDATE_CHECK_DONE: {
       std::unique_ptr<CheckAppUpdateResult> res(reinterpret_cast<CheckAppUpdateResult*>(lp));
       if (m_updaterThread.joinable()) m_updaterThread.join();
+      const bool wasSilent = m_updaterSilent;
+      m_updaterSilent = false;
       m_updaterRunning = false;
       if (res && m_webview && m_viewMode == ViewMode::Library) {
         PostJson(m_webview.Get(), {
             {"type", "appUpdateCheckDone"},
+            {"silent", wasSilent},
             {"ok", res->ok},
             {"updateAvailable", res->updateAvailable},
             {"currentVersion", res->currentVersion},
@@ -1767,6 +1777,7 @@ void StudioApp::PushLibraryData() {
       {"playbackOtherPlayingAudio", m_config.playbackOtherPlayingAudio},
       {"playbackDisplayAsleep", m_config.playbackDisplayAsleep},
       {"playbackOnBattery", m_config.playbackOnBattery},
+      {"autoCheckUpdates", m_config.autoCheckUpdates},
       {"appVersion", kStudioAppVersion},
       {"baadDir", WideToUtf8(m_config.baadDir)},
       {"assetStudioCliPath", WideToUtf8(m_config.assetStudioCliPath)},
@@ -2800,11 +2811,15 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
       }
     });
   } else if (type == "checkAppUpdate") {
+    const bool silent = msg.value("silent", false);
     if (m_updaterRunning.load()) {
-      PostJson(m_webview.Get(), {{"type", "appUpdateCheckDone"}, {"ok", false}, {"error", "Another update operation is already running."}});
+      if (!silent) {
+        PostJson(m_webview.Get(), {{"type", "appUpdateCheckDone"}, {"silent", false}, {"ok", false}, {"error", "Another update operation is already running."}});
+      }
       return;
     }
     if (m_updaterThread.joinable()) m_updaterThread.join();
+    m_updaterSilent = silent;
     m_updaterRunning = true;
     HWND hwnd = m_hwnd;
     m_updaterThread = std::thread([hwnd]() {
@@ -3316,6 +3331,9 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     applyPb("playbackOtherPlayingAudio", m_config.playbackOtherPlayingAudio, true, false);
     applyPb("playbackDisplayAsleep", m_config.playbackDisplayAsleep, false, true);
     applyPb("playbackOnBattery", m_config.playbackOnBattery, false, true);
+    if (msg.contains("autoCheckUpdates") && msg["autoCheckUpdates"].is_boolean()) {
+      m_config.autoCheckUpdates = msg["autoCheckUpdates"].get<bool>();
+    }
     SaveConfig(m_config);
     SyncPlaybackPolicyToHost();
     if (hasStartup) {

@@ -162,6 +162,7 @@ class StudioApp {
   std::atomic<bool> m_importCancel{false};
   std::thread m_importThread;
   std::atomic<bool> m_updaterRunning{false};
+  bool m_updaterSilent = false;
   std::thread m_updaterThread;
 
   struct DevIpcJob {
