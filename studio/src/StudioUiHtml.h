@@ -1284,17 +1284,17 @@ inline std::string GetStudioUiHtml() {
 <div class="shell">
   <header class="topbar">
     <div class="brand">
-      <svg class="shittim-logo" viewBox="0 0 100 100" aria-hidden="true">
-        <g class="sc-shadow" transform="translate(4.5 1.8)">
-          <polygon points="22,6 76,6 86,21 12,21"/>
-          <polygon points="61,23.5 83,23.5 70,42"/>
-          <polygon points="27,24 44,24 66,56 52,66"/>
-          <polygon points="68,58.5 84,80 74,94 26,94 14,78 27,60 39,76 62,76 54,67.5"/>
+      <svg class="shittim-logo" viewBox="24 24 192 192" aria-hidden="true">
+        <g class="sc-shadow" transform="translate(7.5 3.0)">
+          <polygon points="88.25,37.50 151.75,37.50 166.24,62.60 73.76,62.60"/>
+          <polygon points="136.00,65.20 167.51,65.20 151.75,92.50"/>
+          <polygon points="104.12,65.20 135.24,119.10 119.36,146.60 88.25,92.70"/>
+          <polygon points="136.52,121.30 167.63,175.00 151.75,202.50 88.25,202.50 72.37,175.00 88.25,147.50 104.12,175.00 135.88,175.00 120.64,148.80"/>
         </g>
-        <polygon class="sc-main" points="22,6 76,6 86,21 12,21"/>
-        <polygon class="sc-fold" points="61,23.5 83,23.5 70,42"/>
-        <polygon class="sc-main" points="27,24 44,24 66,56 52,66"/>
-        <polygon class="sc-main" points="68,58.5 84,80 74,94 26,94 14,78 27,60 39,76 62,76 54,67.5"/>
+        <polygon class="sc-main" points="88.25,37.50 151.75,37.50 166.24,62.60 73.76,62.60"/>
+        <polygon class="sc-fold" points="136.00,65.20 167.51,65.20 151.75,92.50"/>
+        <polygon class="sc-main" points="104.12,65.20 135.24,119.10 119.36,146.60 88.25,92.70"/>
+        <polygon class="sc-main" points="136.52,121.30 167.63,175.00 151.75,202.50 88.25,202.50 72.37,175.00 88.25,147.50 104.12,175.00 135.88,175.00 120.64,148.80"/>
       </svg>
       <span class="brand-title">Shittim Chest Studio</span>
     </div>
@@ -1307,7 +1307,8 @@ inline std::string GetStudioUiHtml() {
       <button id="wpFpsBtn" class="pill-btn" title="Cycle FPS cap">30 FPS</button>
       <button id="wpStopBtn" class="pill-btn stop" title="Stop desktop wallpaper">Stop</button>
     </div>
-
+)HTML";
+  html += R"HTML(
     <div class="top-actions">
       <div class="theme-switch" role="group" aria-label="Classroom theme">
         <button type="button" class="theme-btn active" data-theme-pick="arona">
