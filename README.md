@@ -19,9 +19,17 @@ Shittim Chest Studio runs interactive Spine 4.2 Blue Archive Memorial Lobbies na
 > [!NOTE]
 > **`v0.1.0` targets Windows 11 (x64).** Native Linux support is planned for **`v0.2.0`**.
 
-| Arona (Daytime) | Plana (Nighttime) |
-| :---: | :---: |
-| ![Arona Daytime](docs/screenshots/hero-arona.png) | ![Plana Nighttime](docs/screenshots/hero-plana.png) |
+<p align="center">
+  <img src="docs/screenshots/hero-arona.png" alt="Shittim Chest Studio — Arona (Daytime)" width="100%">
+  <br>
+  <sub><em>Arona (Daytime)</em></sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/hero-plana.png" alt="Shittim Chest Studio — Plana (Nighttime)" width="100%">
+  <br>
+  <sub><em>Plana (Nighttime)</em></sub>
+</p>
 
 ---
 
