@@ -17,6 +17,7 @@
 #include <nlohmann/json.hpp>
 
 #include "LibraryScanner.h"
+#include "StudioClickFxOverlay.h"
 #include "WallpaperHost.h"
 
 class StudioApp {
@@ -89,6 +90,7 @@ class StudioApp {
   NOTIFYICONDATAW m_trayIcon{};
   bool m_trayAdded = false;
   UINT m_wmTaskbarCreated = 0;
+  UINT m_wmActivateExisting = 0;
   bool m_exiting = false;
   bool m_openExportOnLibraryReady = false;
   bool m_openSettingsOnLibraryReady = false;
@@ -98,6 +100,7 @@ class StudioApp {
   WINDOWPLACEMENT m_savedPlacement{sizeof(WINDOWPLACEMENT)};
   ViewMode m_viewMode = ViewMode::Library;
   WallpaperHost m_wallpaperHost;
+  StudioClickFxOverlay m_clickFxOverlay;
 
   struct StudioViewportSession {
     HANDLE job = nullptr;

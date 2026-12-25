@@ -27,10 +27,10 @@ inline std::string GetStudioUiHtml() {
     --accent-text: #ffffff;
     --accent-soft: rgba(18, 136, 246, 0.13);
     --accent-ring: rgba(18, 136, 246, 0.36);
-    --glass: rgba(247, 251, 255, 0.80);
-    --glass-strong: rgba(252, 254, 255, 0.92);
-    --glass-subtle: rgba(235, 246, 255, 0.72);
-    --glass-card: rgba(255, 255, 255, 0.74);
+    --glass: rgba(247, 251, 255, 0.90);
+    --glass-strong: rgba(252, 254, 255, 0.95);
+    --glass-subtle: rgba(235, 246, 255, 0.78);
+    --glass-card: rgba(255, 255, 255, 0.78);
     --glass-input: rgba(255, 255, 255, 0.88);
     --border: rgba(18, 136, 246, 0.16);
     --border-strong: rgba(18, 136, 246, 0.30);
@@ -60,8 +60,8 @@ inline std::string GetStudioUiHtml() {
     --accent-text: #ffffff;
     --accent-soft: rgba(236, 99, 181, 0.18);
     --accent-ring: rgba(236, 99, 181, 0.42);
-    --glass: rgba(17, 13, 29, 0.80);
-    --glass-strong: rgba(22, 16, 38, 0.94);
+    --glass: rgba(17, 13, 29, 0.90);
+    --glass-strong: rgba(22, 16, 38, 0.96);
     --glass-subtle: rgba(25, 19, 41, 0.76);
     --glass-card: rgba(31, 23, 52, 0.76);
     --glass-input: rgba(15, 11, 26, 0.86);
@@ -170,7 +170,6 @@ inline std::string GetStudioUiHtml() {
     height: 32px; padding: 0 12px; border-radius: 999px;
     border: 1px solid var(--border-strong);
     background: var(--glass-strong); color: var(--text);
-    backdrop-filter: blur(14px) saturate(140%);
     font-family: var(--font-body); font-size: 12px; font-weight: 600;
     display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
@@ -191,7 +190,6 @@ inline std::string GetStudioUiHtml() {
     height: 54px; flex: 0 0 54px;
     padding: 0 18px;
     background: var(--glass-strong);
-    backdrop-filter: blur(18px) saturate(140%);
     border-bottom: 1px solid var(--border);
     box-shadow: inset 0 1px 0 var(--spec-edge);
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -429,7 +427,6 @@ inline std::string GetStudioUiHtml() {
     padding: 9px 16px 9px 11px;
     border-radius: 999px;
     background: var(--glass-strong);
-    backdrop-filter: blur(16px) saturate(140%);
     border: 1px solid var(--border-strong);
     box-shadow: var(--shadow-soft), inset 0 1px 0 var(--spec-edge);
     position: relative;
@@ -487,6 +484,88 @@ inline std::string GetStudioUiHtml() {
     font-size: 13.5px; color: var(--text);
     margin: 0; line-height: 1.38;
   }
+)HTML";
+
+  html += R"HTML(  /* Authentic Blue Archive Comic White Speech Bubble (Workspace & _spr Close-Up) */
+  html[data-subtitle-style="comic"] .speech-bubble {
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    filter: drop-shadow(0 6px 18px rgba(15, 23, 42, 0.14));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: #3a3f47;
+    justify-content: center;
+    text-align: center;
+    z-index: 9;
+  }
+  html[data-subtitle-style="comic"] .speech-bubble:not(.is-hidden) {
+    opacity: 0.92;
+  }
+  html[data-subtitle-style="comic"] .speech-bubble .speech-speaker {
+    display: none;
+  }
+  html[data-subtitle-style="comic"] .speech-bubble .speech-text {
+    font-family: "Segoe UI", "Malgun Gothic", "Noto Sans", sans-serif;
+    color: #3a3f47;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+  html[data-subtitle-style="comic"] .speech-bubble[data-bubble-mode="classroom"] {
+    position: fixed;
+    border-radius: 999px;
+    padding: 11px 24px;
+    min-width: 72px;
+    max-width: 260px;
+  }
+  html[data-subtitle-style="comic"] .speech-bubble[data-bubble-mode="classroom"] .speech-text {
+    font-size: 15.5px;
+    line-height: 1.35;
+  }
+  html[data-subtitle-style="comic"] .speech-bubble[data-bubble-mode="classroom"][data-tail="right"]::after {
+    content: "";
+    position: absolute;
+    left: calc(100% - 4px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-left: 13px solid #ffffff;
+  }
+  html[data-subtitle-style="comic"] .speech-bubble[data-bubble-mode="classroom"][data-tail="left"]::after {
+    content: "";
+    position: absolute;
+    right: calc(100% - 4px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-right: 13px solid #ffffff;
+  }
+  html[data-subtitle-style="comic"] .speech-bubble[data-bubble-mode="closeup"] {
+    position: fixed;
+    border-radius: 999px;
+    padding: 15px 38px;
+    min-width: 320px;
+    max-width: min(480px, 46vw);
+  }
+  html[data-subtitle-style="comic"] .speech-bubble[data-bubble-mode="closeup"] .speech-text {
+    font-size: 20px;
+    line-height: 1.38;
+  }
+  html[data-subtitle-style="comic"] .speech-bubble[data-bubble-mode="closeup"]::after {
+    content: "";
+    position: absolute;
+    bottom: calc(100% - 2px);
+    left: 11%;
+    width: 20px;
+    height: 16px;
+    background: #ffffff;
+    clip-path: polygon(86% 0%, 100% 100%, 0% 100%);
+  }
 
   /* Drag-Resize Handle for Right Workspace Panel */
   .panel-resizer {
@@ -519,7 +598,6 @@ inline std::string GetStudioUiHtml() {
     margin: 12px 16px 14px 0;
     border-radius: 16px;
     background: var(--glass);
-    backdrop-filter: blur(20px) saturate(145%);
     border: 1px solid var(--border);
     box-shadow: var(--shadow-panel), inset 0 1px 0 var(--spec-edge);
     display: flex; flex-direction: column; overflow: hidden;
@@ -538,7 +616,6 @@ inline std::string GetStudioUiHtml() {
     width: 24px; height: 58px; border-radius: 999px;
     border: 1px solid var(--border-strong);
     background: var(--glass-strong);
-    backdrop-filter: blur(16px) saturate(150%);
     box-shadow: var(--shadow-soft), inset 0 1px 0 var(--spec-edge);
     color: var(--text-soft);
     display: inline-flex; align-items: center; justify-content: center;
@@ -563,7 +640,6 @@ inline std::string GetStudioUiHtml() {
     border-radius: 999px;
     border: 1px solid var(--border-strong);
     background: var(--glass-strong);
-    backdrop-filter: blur(18px) saturate(150%);
     box-shadow: var(--shadow-soft), inset 0 1px 0 var(--spec-edge);
     color: var(--text);
     font-family: var(--font-display); font-size: 13px; font-weight: 600;
@@ -882,7 +958,6 @@ inline std::string GetStudioUiHtml() {
     padding: 5px;
     border-radius: 11px;
     background: var(--glass-strong);
-    backdrop-filter: blur(18px);
     border: 1px solid var(--border-strong);
     box-shadow: var(--shadow-panel);
     display: none;
@@ -916,8 +991,7 @@ inline std::string GetStudioUiHtml() {
   /* Modals */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 9200;
-    background: rgba(8, 14, 24, 0.56);
-    backdrop-filter: blur(6px);
+    background: rgba(8, 14, 24, 0.64);
     display: none; align-items: center; justify-content: center; padding: 18px;
   }
   .modal-backdrop.open { display: flex; }
@@ -1118,7 +1192,6 @@ inline std::string GetStudioUiHtml() {
     min-width: 240px; max-width: 390px;
     padding: 10px 14px; border-radius: 10px;
     background: var(--glass-strong);
-    backdrop-filter: blur(16px);
     border: 1px solid var(--border-strong);
     border-left: 4px solid var(--accent);
     box-shadow: var(--shadow-soft);
@@ -1228,11 +1301,95 @@ inline std::string GetStudioUiHtml() {
     visibility: hidden !important;
     pointer-events: none !important;
   }
+  #ba-click-fx-host {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 9500;
+  }
+  #btnImport { position: relative; }
+  .imp-warn-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #f59e0b;
+    color: #111827;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    pointer-events: none;
+  }
+  .imp-warn-badge svg,
+  .imp-tools-icon svg {
+    display: block;
+    flex-shrink: 0;
+  }
+  .imp-warn-badge.is-hidden { display: none; }
+  .imp-tools-row.is-warning {
+    background: rgba(245, 158, 11, 0.14) !important;
+    border-color: rgba(245, 158, 11, 0.55) !important;
+  }
+  .imp-tools-row.is-ready {
+    background: rgba(16, 185, 129, 0.10) !important;
+    border-color: rgba(16, 185, 129, 0.40) !important;
+  }
+  .imp-tools-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+    background: #f59e0b;
+    color: #111827;
+  }
+  .imp-tools-row.is-ready .imp-tools-icon {
+    background: #10b981;
+    color: #ffffff;
+  }
+  .tool-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 6px;
+    padding: 0 6px;
+    height: 16px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 16px;
+    vertical-align: middle;
+  }
+  .tool-status-badge.is-missing {
+    background: rgba(245, 158, 11, 0.2);
+    color: #d97706;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+  }
+  .tool-status-badge.is-ok {
+    background: rgba(16, 185, 129, 0.16);
+    color: #059669;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  html[data-theme="plana"] .tool-status-badge.is-missing { color: #fbbf24; }
+  html[data-theme="plana"] .tool-status-badge.is-ok { color: #34d399; }
 </style>
 </head>
 )HTML";
 
   html += R"HTML(<body class="is-booting">
+<div id="ba-click-fx-host" aria-hidden="true"></div>
 <div id="ba-transition-root" class="ba-active" aria-hidden="true">
   <div id="ba-stage">
     <canvas id="ba-canvas"></canvas>
@@ -1337,7 +1494,7 @@ inline std::string GetStudioUiHtml() {
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6.65 1.8h2.7l.35 1.72c.42.14.82.34 1.18.6l1.66-.58 1.35 2.34-1.31 1.14c.05.32.08.65.08.98s-.03.66-.08.98l1.31 1.14-1.35 2.34-1.66-.58c-.36.26-.76.46-1.18.6l-.35 1.72h-2.7l-.35-1.72a4.6 4.6 0 0 1-1.18-.6l-1.66.58-1.35-2.34 1.31-1.14A5.7 5.7 0 0 1 3.34 8c0-.33.03-.66.08-.98L2.11 5.88l1.35-2.34 1.66.58c.36-.26.76-.46 1.18-.6l.35-1.72z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2.1" stroke="currentColor" stroke-width="1.3"/></svg>
       </button>
 
-      <button type="button" id="btnImport" class="btn-ba"><span>Import character</span></button>
+      <button type="button" id="btnImport" class="btn-ba"><span>Import character</span><span id="btnImportWarn" class="imp-warn-badge is-hidden" title="BAAD or AssetStudio.CLI not installed"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><rect x="5.05" y="1.65" width="1.9" height="5.25" rx="0.95" fill="currentColor"/><circle cx="6" cy="9.3" r="1.05" fill="currentColor"/></svg></span></button>
       <button type="button" id="btnCloseToTray" class="devtools-btn is-hidden" title="Close to system tray" aria-label="Close to system tray" style="border-color:var(--danger-soft);color:var(--danger);">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </button>
@@ -1533,8 +1690,11 @@ inline std::string GetStudioUiHtml() {
       </div>
 
       <div id="impExtractPane" style="display:flex;flex-direction:column;gap:10px;">
-        <div id="impToolsAutoRow" class="field-row" style="justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface-soft, rgba(18,138,250,0.08));border:1px solid var(--border);gap:10px;">
-          <div style="font-size:12px;color:var(--text-muted);line-height:1.35;">Need <b>BAAD</b>, <b>BAAX</b>, or <b>AssetStudio.CLI</b>? Fetch the latest official GitHub releases automatically.</div>
+        <div id="impToolsAutoRow" class="field-row imp-tools-row is-warning" style="justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface-soft, rgba(18,138,250,0.08));border:1px solid var(--border);gap:10px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span id="impToolsIcon" class="imp-tools-icon" aria-hidden="true">!</span>
+            <div id="impToolsMsg" style="font-size:12px;color:var(--text);line-height:1.35;"><b>BAAD &amp; AssetStudio.CLI</b> are not installed yet. Click <b>Download tools</b> to fetch the latest official releases automatically.</div>
+          </div>
           <button type="button" id="impDownloadTools" class="btn" style="white-space:nowrap;flex-shrink:0;">Download tools</button>
         </div>
         <div id="impPresetWrap" class="field" style="display:none;">
@@ -1552,14 +1712,14 @@ inline std::string GetStudioUiHtml() {
           <div id="impPresetHint" style="font-size:11.5px;color:var(--text-muted);margin-top:3px;display:none;"></div>
         </div>
         <div class="field">
-          <label id="impBaadLabel">BAAD folder (baad.exe and baax.exe)</label>
+          <label id="impBaadLabel"><span id="impBaadLabelText">BAAD folder (baad.exe and baax.exe)</span><span id="impBaadStatus" class="tool-status-badge is-missing">! Missing</span></label>
           <div class="field-row">
             <input id="impBaadDir" type="text" placeholder="Locate folder containing baad.exe and baax.exe" autocomplete="off">
             <button type="button" id="impBrowseBaad" class="btn">Browse</button>
           </div>
         </div>
         <div class="field">
-          <label id="impCliLabel">AssetStudio CLI (AssetStudio.CLI.exe)</label>
+          <label id="impCliLabel"><span id="impCliLabelText">AssetStudio CLI (AssetStudio.CLI.exe)</span><span id="impCliStatus" class="tool-status-badge is-missing">! Missing</span></label>
           <div class="field-row">
             <input id="impCliPath" type="text" placeholder="Locate AssetStudio.CLI.exe" autocomplete="off">
             <button type="button" id="impBrowseCli" class="btn">Browse</button>
@@ -1727,6 +1887,17 @@ inline std::string GetStudioUiHtml() {
         <span class="prop-label">Show Arona / Plana subtitles</span>
         <label class="we-check"><input id="setShowSubtitles" type="checkbox" checked></label>
       </div>
+      <div class="prop-row-inline" id="setSubtitleStyleRow">
+        <span class="prop-label">Subtitle bubble style</span>
+        <select id="setSubtitleStyle" class="sel" style="width:auto;min-width:195px;">
+          <option value="comic">Blue Archive Comic (White)</option>
+          <option value="pill">Studio Glass Pill</option>
+        </select>
+      </div>
+      <div class="prop-row-inline">
+        <span class="prop-label">Blue Archive Click FX (touch ripples &amp; drag trail)</span>
+        <label class="we-check"><input id="setClickFx" type="checkbox" checked></label>
+      </div>
       <div class="prop-row-inline" style="gap:10px;">
         <span class="prop-label" id="setStartupLabel">Run Shittim Chest on Windows startup</span>
         <div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">
@@ -1800,11 +1971,11 @@ inline std::string GetStudioUiHtml() {
 
       <div class="prop-section">Library Folders</div>
       <div class="field">
-        <label for="setProjectsDir">Projects folder (myprojects)</label>
+        <label for="setProjectsDir">Lobbies / Projects folder</label>
         <div class="field-row">
-          <input id="setProjectsDir" type="text" placeholder="e.g. C:\Program Files (x86)\Steam\steamapps\common\wallpaper_engine\projects\myprojects" autocomplete="off">
+          <input id="setProjectsDir" type="text" placeholder="Default: %LOCALAPPDATA%\Shittim-Chest-Studio\lobbies (or Wallpaper Engine myprojects)" autocomplete="off">
           <button type="button" id="setBrowseProjects" class="btn">Browse</button>
-          <button type="button" id="setClearProjects" class="btn" title="Clear projects folder">Clear</button>
+          <button type="button" id="setClearProjects" class="btn" title="Reset to default lobbies folder">Reset</button>
         </div>
       </div>
       <div class="field">
@@ -1820,7 +1991,7 @@ inline std::string GetStudioUiHtml() {
         <button type="button" id="btnUpdateAll" class="btn" style="height:28px;padding:0 12px;font-size:12px;">Update all</button>
       </div>
 
-      <div class="prop-section">Updates <span id="setAppVersion" style="font-weight:500;opacity:0.75;margin-left:4px;">v0.1.0</span></div>
+      <div class="prop-section">Updates <span id="setAppVersion" style="font-weight:500;opacity:0.75;margin-left:4px;">v0.1.1</span></div>
       <div class="prop-row-inline">
         <span class="prop-label">Automatically check for app updates on startup</span>
         <label class="we-check"><input id="setAutoCheckUpdates" type="checkbox" checked></label>
@@ -1904,6 +2075,18 @@ inline std::string GetStudioUiHtml() {
         <span class="prop-label">Hologram teleport</span>
         <button type="button" id="dtReplayHolo" class="btn sm">Replay transition</button>
       </div>
+      <div class="dt-row">
+        <span class="prop-label">Bubble side</span>
+        <select id="dtStageBubSide" class="sel" style="height:28px;font-size:12.5px;">
+          <option value="auto">Auto</option>
+          <option value="left">Left (tail right)</option>
+          <option value="right">Right (tail left)</option>
+        </select>
+      </div>
+      <div class="dt-grid2">
+        <div class="dt-slider"><div class="dt-slider-head"><span>Bubble X</span><span class="dt-val" id="dtStageBubXVal">0</span></div><input id="dtStageBubX" class="prop-range" type="range" min="-400" max="400" step="4"></div>
+        <div class="dt-slider"><div class="dt-slider-head"><span>Bubble Y</span><span class="dt-val" id="dtStageBubYVal">0</span></div><input id="dtStageBubY" class="prop-range" type="range" min="-300" max="300" step="4"></div>
+      </div>
 
       <div class="dt-sec">Close-up (_spr) framing</div>
       <div class="dt-grid2">
@@ -1968,6 +2151,10 @@ inline std::string GetStudioUiHtml() {
         <button type="button" id="dtAddTalk" class="btn sm">+ Add</button>
       </div>
       <div class="dt-talk-list" id="dtTalkList"></div>
+      <div class="dt-row" style="margin-top:10px;">
+        <span class="dt-sec" style="margin:0;border:0;padding:0;">Classroom talks (bubble per voice)</span>
+      </div>
+      <div class="dt-talk-list" id="dtClassroomTalkList"></div>
     </div>
   </div>
   <div class="dt-foot">
@@ -2340,8 +2527,8 @@ inline std::string GetStudioUiHtml() {
   function makeDefaultDevConfig(theme) {
     const isPlana = theme === "plana";
     return {
-      stage: { idle: "random", zoom: 1.0, offsetX: 0, offsetY: 0, timeScale: 1.0, targetFps: 30, holoDurationMs: 1000, holoGlow: 1.0 },
-      closeup: { scale: 1.0, offsetX: 0, offsetY: 0, eyeStrength: 0.85, patStrength: 0.85, bubbleX: 0, bubbleY: 0, showBubble: true },
+      stage: { idle: "random", zoom: 1.0, offsetX: 0, offsetY: 0, timeScale: 1.0, targetFps: 30, holoDurationMs: 1000, holoGlow: 1.0, bubbleSide: "auto", bubbleX: 0, bubbleY: 0 },
+      closeup: { scale: 1.0, offsetX: 0, offsetY: 0, eyeStrength: 0.85, patStrength: 0.85, bubbleX: isPlana ? 40 : 0, bubbleY: 0, showBubble: true },
       hitboxes: {
         show: false,
         pat: { x: 0.24, y: 0.08, w: 0.52, h: 0.30 },
@@ -2375,7 +2562,29 @@ inline std::string GetStudioUiHtml() {
         { voice: "arona_work_talk_6.ogg", expression: "14", text: "Oh... That's a lot of work." },
         { voice: "arona_work_talk_7_1.ogg", voiceNext: "arona_work_talk_7_2.ogg", expression: "01", text: "You got this, Sensei!" },
       ],
+      classroomBubbles: makeDefaultClassroomBubbles(isPlana),
     };
+  }
+
+  function makeDefaultClassroomBubbles(isPlana) {
+    const out = {};
+    const setAll = (files, side, x, y) => files.forEach((f) => { out[f] = { side, x, y }; });
+    if (isPlana) {
+      setAll(["np0035_work_cabinet_in_1.ogg", "np0035_work_cabinet_in_2.ogg", "np0035_work_cabinet_talk_1.ogg", "np0035_work_cabinet_talk_2.ogg", "np0035_work_cabinet_exit_1.ogg"], "auto", 16, -16);
+      setAll(["np0035_work_sit_in_1.ogg", "np0035_work_sit_in_2.ogg", "np0035_work_sit_exit_1.ogg", "np0035_work_planasitpeek_in_1_2.ogg", "np0035_work_planasitpeek_talk_1.ogg", "np0035_work_planasitpeek_talk_2.ogg", "np0035_work_planasitpeek_exit_1.ogg"], "auto", -64, -16);
+      setAll(["arona_work_planasitpeek_in_1_1.ogg"], "right", 232, -140);
+      setAll(["arona_work_planawatchsky_in_1_1.ogg", "arona_work_planawatchsky_in_1_3.ogg", "arona_work_planawatchsky_talk_1_1.ogg"], "right", 40, -24);
+      setAll(["np0035_work_planawatchsky_in_1_2.ogg", "np0035_work_planawatchsky_talk_1_2.ogg"], "left", -60, -44);
+      setAll(["np0035_work_planawatchsky_exit_1.ogg"], "auto", -60, -44);
+    } else {
+      setAll(["arona_work_sleep_in_1.ogg", "arona_work_sleep_in_2.ogg", "arona_work_sleep_talk_1.ogg", "arona_work_sleep_talk_2.ogg", "arona_work_sleep_talk_3.ogg", "arona_work_sleep_talk_4.ogg", "arona_work_sleep_talk_5.ogg", "arona_work_sleep_talk_6.ogg", "arona_work_sleep_exit_1.ogg", "arona_work_sleep_exit_2.ogg", "arona_work_sleep_exit_3.ogg"], "auto", 244, -132);
+      setAll(["np0035_work_aronasleeppeek_in_1_2.ogg", "np0035_work_aronasleeppeek_in_2_2.ogg"], "auto", 392, -380);
+      setAll(["np0035_work_aronasleepsit_in_1_2.ogg", "np0035_work_aronasleepsit_in_2_2.ogg"], "auto", 475, -268);
+      setAll(["arona_work_watch_in_1.ogg", "arona_work_watch_in_2.ogg", "arona_work_watch_talk_1.ogg", "arona_work_watch_talk_3.ogg", "arona_work_watch_exit_1.ogg", "arona_work_watch_exit_2.ogg"], "auto", 36, -44);
+      setAll(["arona_work_sit_in_1.ogg", "arona_work_sit_talk_1.ogg", "arona_work_sit_talk_2.ogg", "arona_work_sit_talk_3.ogg", "arona_work_sit_exit_1.ogg", "arona_work_sit_exit_2.ogg", "arona_work_sit_exit_3.ogg"], "auto", 12, -136);
+      setAll(["arona_work_watering_in_1.ogg", "arona_work_watering_talk_1.ogg", "arona_work_watering_talk_2.ogg", "arona_work_watering_exit_1.ogg"], "right", 44, -144);
+    }
+    return out;
   }
 
   function mergeDevConfig(theme, raw) {
@@ -2385,6 +2594,16 @@ inline std::string GetStudioUiHtml() {
       t.voice === "np0035_work_sit_talk_1.ogg" || t.voice === "arona_work_sit_talk_1.ogg"
       || t.text === "All systems nominal, Sensei." || t.text === "It's time for work, Sensei!"
     ));
+    const cleanBubbles = Object.assign({}, d.classroomBubbles);
+    if (raw.classroomBubbles && typeof raw.classroomBubbles === "object") {
+      for (const [k, v] of Object.entries(raw.classroomBubbles)) {
+        if (!k || !v || typeof v !== "object") continue;
+        const side = (v.side === "left" || v.side === "right") ? v.side : "auto";
+        const x = Number(v.x) || 0;
+        const y = Number(v.y) || 0;
+        cleanBubbles[k] = { side, x, y };
+      }
+    }
     const out = {
       stage: Object.assign({}, d.stage, raw.stage || {}),
       closeup: Object.assign({}, d.closeup, raw.closeup || {}),
@@ -2409,6 +2628,7 @@ inline std::string GetStudioUiHtml() {
         expression: String(t && t.expression || ""),
         text: String(t && t.text || ""),
       })) : d.talks,
+      classroomBubbles: cleanBubbles,
     };
     out.stage.targetFps = Math.max(15, Math.min(60, Math.round(Number(out.stage.targetFps) || 30)));
     out.stage.timeScale = Math.max(0.2, Math.min(2.0, Number(out.stage.timeScale) || 1.0));
@@ -2435,6 +2655,7 @@ inline std::string GetStudioUiHtml() {
 
   function saveDevConfigs() {
     try { localStorage.setItem(DEVTOOLS_KEY, JSON.stringify(devConfigs)); } catch (_) {}
+    try { post({ type: "saveDevToolsConfig", config: devConfigs }); } catch (_) {}
   }
 )HTML";
 
@@ -2851,11 +3072,50 @@ inline std::string GetStudioUiHtml() {
   }
 
   function applyBubbleConfig() {
-    const cfg = getDevCfg().closeup;
+    const devCfg = getDevCfg();
+    const cfg = devCfg.closeup;
+    const stCfg = devCfg.stage;
     const b = el("speechBubble");
     if (!b) return;
     b.style.display = cfg.showBubble ? "" : "none";
-    b.style.transform = (cfg.bubbleX || cfg.bubbleY) ? `translate(${cfg.bubbleX}px, ${cfg.bubbleY}px)` : "";
+    const bx = Number(cfg.bubbleX) || 0;
+    const by = Number(cfg.bubbleY) || 0;
+    if (state.subtitleStyle === "comic" && typeof ShittimSpine !== "undefined" && ShittimSpine.getBubbleAnchor) {
+      const speaker = (b.dataset.speaker || (state.theme === "plana" ? "plana" : "arona")).toLowerCase();
+      const anchor = ShittimSpine.getBubbleAnchor(speaker);
+      if (anchor) {
+        const isRoom = anchor.mode === "classroom";
+        const vFile = isRoom ? (b.dataset.voiceFile || "") : "";
+        const vCfg = (vFile && devCfg.classroomBubbles && devCfg.classroomBubbles[vFile]) ? devCfg.classroomBubbles[vFile] : null;
+        const offX = isRoom ? ((Number(stCfg.bubbleX) || 0) + (vCfg ? (Number(vCfg.x) || 0) : 0)) : bx;
+        const offY = isRoom ? ((Number(stCfg.bubbleY) || 0) + (vCfg ? (Number(vCfg.y) || 0) : 0)) : by;
+        const effSide = (vCfg && (vCfg.side === "left" || vCfg.side === "right")) ? vCfg.side : (stCfg.bubbleSide || "auto");
+        let tail = anchor.tail || "top";
+        let ax = anchor.x;
+        if (isRoom && (effSide === "left" || effSide === "right")) {
+          const forceRight = effSide === "right";
+          tail = forceRight ? "left" : "right";
+          ax = forceRight ? (anchor.rightX ?? anchor.x) : (anchor.leftX ?? anchor.x);
+        }
+        b.dataset.bubbleMode = anchor.mode;
+        b.dataset.tail = tail;
+        b.style.left = Math.round(ax + offX) + "px";
+        b.style.top = Math.round(anchor.y + offY) + "px";
+        if (!isRoom) {
+          b.style.transform = "translate(-50%, 0)";
+        } else if (tail === "right") {
+          b.style.transform = "translate(-100%, -50%)";
+        } else {
+          b.style.transform = "translate(0, -50%)";
+        }
+        return;
+      }
+    }
+    delete b.dataset.bubbleMode;
+    delete b.dataset.tail;
+    b.style.left = "";
+    b.style.top = "";
+    b.style.transform = (bx || by) ? `translate(${bx}px, ${by}px)` : "";
   }
 
   let speechHideTimer = 0;
@@ -2871,7 +3131,7 @@ inline std::string GetStudioUiHtml() {
     else doHide();
   }
 
-  function setSpeech(text, speaker = null) {
+  function setSpeech(text, speaker = null, voiceFile = "") {
     if (speechHideTimer) { clearTimeout(speechHideTimer); speechHideTimer = 0; }
     const resolvedSpeaker = speaker || (state.theme === "plana" ? "Plana" : "Arona");
     const b = el("speechBubble");
@@ -2879,6 +3139,8 @@ inline std::string GetStudioUiHtml() {
     el("speechText").textContent = text || "";
     if (b) {
       b.dataset.speaker = resolvedSpeaker.toLowerCase() === "plana" ? "plana" : "arona";
+      if (voiceFile) b.dataset.voiceFile = voiceFile;
+      else delete b.dataset.voiceFile;
       b.classList.toggle("is-hidden", !text);
     }
     applyBubbleConfig();
@@ -2890,7 +3152,7 @@ inline std::string GetStudioUiHtml() {
     if (!sub) return false;
     const lower = String(voiceFile).toLowerCase();
     const speaker = lower.startsWith("np0035_") ? "Plana" : (lower.startsWith("arona_") ? "Arona" : null);
-    setSpeech(sub, speaker);
+    setSpeech(sub, speaker, voiceFile);
     return true;
   }
 
@@ -3363,14 +3625,25 @@ inline std::string GetStudioUiHtml() {
       }
     }
 
+    let cachedStageCenterNorm = 0.22;
+    let stageCenterDirty = true;
+    const invalidateStageCenter = () => { stageCenterDirty = true; };
+    window.addEventListener("resize", invalidateStageCenter);
+    if (typeof ResizeObserver === "function" && stageInteract) {
+      try { new ResizeObserver(invalidateStageCenter).observe(stageInteract); } catch (_) {}
+    }
+
     function getStageCenterNorm() {
       if (window.innerWidth <= 960 || state.cleanUi) return 0.5;
       if (state.panelCollapsed) return 0.48;
-      const r = stageInteract.getBoundingClientRect();
-      if (r.width > 40 && window.innerWidth > 0) {
-        return Math.max(0.14, Math.min(0.5, (r.left + r.width * 0.5) / window.innerWidth));
+      if (stageCenterDirty) {
+        stageCenterDirty = false;
+        const r = stageInteract.getBoundingClientRect();
+        cachedStageCenterNorm = (r.width > 40 && window.innerWidth > 0)
+          ? Math.max(0.14, Math.min(0.5, (r.left + r.width * 0.5) / window.innerWidth))
+          : 0.22;
       }
-      return 0.22;
+      return cachedStageCenterNorm;
     }
 
     function resizeCanvas() {
@@ -3389,6 +3662,70 @@ inline std::string GetStudioUiHtml() {
     // Fixed shared opaque classroom interior rect so Arona Daytime & Plana Nighttime stay pixel-locked
     // in the exact same position with zero left/right gaps across all idles and window aspect ratios.
     const CLASSROOM_STAGE_BOUNDS = { x: -1440, y: -60, w: 2880, h: 1980 };
+
+    let lastRoomCam = null;
+    let hitVertsBuf = new Float32Array(256);
+
+    function pointInTri(px, py, ax, ay, bx, by, cx, cy) {
+      const d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+      const d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+      const d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+      const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+      const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+      return !(hasNeg && hasPos);
+    }
+
+    function hitTestClassroomCharacter(clientX, clientY) {
+      if (!skeleton || !lastRoomCam || !canvas) return true;
+      if (!bgSlotNames || bgSlotNames.size === 0) return true;
+      const sp = window.spine;
+      if (!sp) return true;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return false;
+      const nx = (clientX - rect.left) / rect.width;
+      const ny = 1 - (clientY - rect.top) / rect.height;
+      const wx = lastRoomCam.camX + nx * lastRoomCam.viewW;
+      const wy = lastRoomCam.camY + ny * lastRoomCam.viewH;
+      const pad = 10;
+      const slots = skeleton.drawOrder || skeleton.slots;
+      for (let i = slots.length - 1; i >= 0; i--) {
+        const s = slots[i];
+        if (!s || !s.color || s.color.a <= 0.01 || !s.data || bgSlotNames.has(s.data.name)) continue;
+        const att = s.getAttachment();
+        if (!att) continue;
+        if (sp.MeshAttachment && att instanceof sp.MeshAttachment) {
+          const len = att.worldVerticesLength || 0;
+          if (len < 6) continue;
+          if (hitVertsBuf.length < len) hitVertsBuf = new Float32Array(len);
+          att.computeWorldVertices(s, 0, len, hitVertsBuf, 0, 2);
+          let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+          for (let v = 0; v < len; v += 2) {
+            const vx = hitVertsBuf[v], vy = hitVertsBuf[v + 1];
+            if (vx < minX) minX = vx; if (vx > maxX) maxX = vx;
+            if (vy < minY) minY = vy; if (vy > maxY) maxY = vy;
+          }
+          if (wx < minX - pad || wx > maxX + pad || wy < minY - pad || wy > maxY + pad) continue;
+          const tris = att.triangles;
+          if (tris && tris.length >= 3) {
+            for (let t = 0; t < tris.length; t += 3) {
+              const i0 = tris[t] * 2, i1 = tris[t + 1] * 2, i2 = tris[t + 2] * 2;
+              if (pointInTri(wx, wy, hitVertsBuf[i0], hitVertsBuf[i0 + 1], hitVertsBuf[i1], hitVertsBuf[i1 + 1], hitVertsBuf[i2], hitVertsBuf[i2 + 1])) {
+                return true;
+              }
+            }
+          } else {
+            return true;
+          }
+        } else if (sp.RegionAttachment && att instanceof sp.RegionAttachment) {
+          att.computeWorldVertices(s, hitVertsBuf, 0, 2);
+          if (pointInTri(wx, wy, hitVertsBuf[0], hitVertsBuf[1], hitVertsBuf[2], hitVertsBuf[3], hitVertsBuf[4], hitVertsBuf[5]) ||
+              pointInTri(wx, wy, hitVertsBuf[0], hitVertsBuf[1], hitVertsBuf[4], hitVertsBuf[5], hitVertsBuf[6], hitVertsBuf[7])) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
 
     function projectClassroom(cw, ch, dt) {
       const stCfg = getDevCfg().stage;
@@ -3413,7 +3750,9 @@ inline std::string GetStudioUiHtml() {
       const camY = Math.max(minCamY, Math.min(maxCamY, defaultCamY - (stCfg.offsetY || 0)));
 
       mvp.ortho2d(camX, camY, viewW, viewH);
-      return { camX, camY, viewW, viewH };
+      if (!lastRoomCam) lastRoomCam = { camX, camY, viewW, viewH };
+      else { lastRoomCam.camX = camX; lastRoomCam.camY = camY; lastRoomCam.viewW = viewW; lastRoomCam.viewH = viewH; }
+      return lastRoomCam;
     }
 
     function projectCloseUp(cw, ch) {
@@ -3436,8 +3775,12 @@ inline std::string GetStudioUiHtml() {
       const x1 = ((wx1 - camX) / viewW) * window.innerWidth;
       const yTop = (1 - (wy1 - camY) / viewH) * window.innerHeight;
       const yBot = (1 - (wy0 - camY) / viewH) * window.innerHeight;
+      const prevR = closeScreenRect;
       closeScreenRect = { x0, x1, y0: Math.max(0, yTop), y1: Math.min(window.innerHeight, yBot) };
-      updateHitboxOverlay();
+      if (getDevCfg().hitboxes.show) updateHitboxOverlay();
+      if (!prevR || Math.abs(prevR.x0 - x0) > 1 || Math.abs(prevR.x1 - x1) > 1 || Math.abs(prevR.y0 - closeScreenRect.y0) > 1 || Math.abs(prevR.y1 - closeScreenRect.y1) > 1) {
+        applyBubbleConfig();
+      }
       return { camX, camY, viewW, viewH };
     }
 )HTML";
@@ -4096,7 +4439,7 @@ void main() {
         }
         const lipCrossFade = applyCloseLipSync(dt);
         closeSkeleton.update(animDt);
-        closeSkeleton.updateWorldTransform(window.spine.Physics.update);
+        closeSkeleton.updateWorldTransform(window.spine.Physics.none);
         applyCloseCursorFollow(dt);
         closeSkeleton.updateWorldTransform(window.spine.Physics.update);
         closeSkeleton.color.a = closeAlpha;
@@ -4344,6 +4687,8 @@ void main() {
       tmpVec = null;
       skeleton = null;
       animState = null;
+      lastRoomCam = null;
+      bgSlotNames = new Set();
       updateLiveStatus("");
       onStateChanged();
     }
@@ -4435,19 +4780,68 @@ void main() {
         probeSt.update(0.1);
         probeSt.apply(probe);
         probe.updateWorldTransform(sp.Physics.reset);
-        let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, hits = 0;
+        const mkBox = () => ({ minX: 1e9, maxX: -1e9, minY: 1e9, maxY: -1e9, hits: 0, hasCoat: false });
+        const addPt = (box, vx, vy) => {
+          if (vx < box.minX) box.minX = vx; if (vx > box.maxX) box.maxX = vx;
+          if (vy < box.minY) box.minY = vy; if (vy > box.maxY) box.maxY = vy;
+        };
+        const allBox = mkBox();
+        const grp00 = mkBox();
+        const grp01 = mkBox();
+        const verts = new Float32Array(256);
         for (const s of probe.slots) {
-          if (s.getAttachment() && s.color.a > 0.01 && !bgNames.has(s.data.name)) {
-            minX = Math.min(minX, s.bone.worldX);
-            maxX = Math.max(maxX, s.bone.worldX);
-            minY = Math.min(minY, s.bone.worldY);
-            maxY = Math.max(maxY, s.bone.worldY);
-            hits++;
+          const att = s.getAttachment();
+          if (!att || s.color.a <= 0.01 || bgNames.has(s.data.name)) continue;
+          const bName = (s.bone && s.bone.data && s.bone.data.name || "").toLowerCase();
+          if (bName === "root" || bName.includes("shadow")) continue;
+          const aName = att.name || s.data.name || "";
+          const sName = (s.data.name || "") + " " + aName;
+          const grp = /^[A-Za-z]_01(?:$|[^0-9])/i.test(aName) ? grp01
+            : (/^[A-Za-z]_00(?:$|[^0-9])/i.test(aName) ? grp00 : null);
+          if (grp && /coat/i.test(sName)) grp.hasCoat = true;
+          if (sp.MeshAttachment && att instanceof sp.MeshAttachment && att.worldVerticesLength >= 6) {
+            const len = att.worldVerticesLength;
+            const buf = len <= verts.length ? verts : new Float32Array(len);
+            att.computeWorldVertices(s, 0, len, buf, 0, 2);
+            for (let v = 0; v < len; v += 2) {
+              addPt(allBox, buf[v], buf[v + 1]);
+              if (grp) addPt(grp, buf[v], buf[v + 1]);
+            }
+            allBox.hits++; if (grp) grp.hits++;
+          } else if (sp.RegionAttachment && att instanceof sp.RegionAttachment) {
+            att.computeWorldVertices(s, verts, 0, 2);
+            for (let v = 0; v < 8; v += 2) {
+              addPt(allBox, verts[v], verts[v + 1]);
+              if (grp) addPt(grp, verts[v], verts[v + 1]);
+            }
+            allBox.hits++; if (grp) grp.hits++;
           }
         }
-        if (hits > 0) return { x: (minX + maxX) * 0.5, y: (minY + maxY) * 0.5 };
+        const toAnchor = (box) => {
+          const cx = (box.minX + box.maxX) * 0.5;
+          const h = box.maxY - box.minY;
+          const halfW = Math.min((box.maxX - box.minX) * 0.28, 68);
+          return { x: cx, y: (box.minY + box.maxY) * 0.5, leftX: cx - halfW, rightX: cx + halfW, torsoY: box.minY + h * 0.55 };
+        };
+        if (allBox.hits > 0) {
+          const res = toAnchor(allBox);
+          if (grp00.hits >= 3 && grp01.hits >= 3) {
+            const a0 = toAnchor(grp00);
+            const a1 = toAnchor(grp01);
+            if (Math.abs(a0.x - a1.x) > 40) {
+              if (grp01.hasCoat && !grp00.hasCoat) {
+                res.plana = a1;
+                res.arona = a0;
+              } else {
+                res.plana = a0;
+                res.arona = a1;
+              }
+            }
+          }
+          return res;
+        }
       } catch (_) {}
-      return { x: -580, y: 420 };
+      return { x: -580, y: 420, leftX: -640, rightX: -520, torsoY: 460 };
     }
 
     async function loadTheme(themeName) {
@@ -4455,6 +4849,8 @@ void main() {
       disposeCloseUp();
       ready = false;
       studioPaused = false;
+      lastRoomCam = null;
+      bgSlotNames = new Set();
       stopLoop();
       updateLiveStatus("Loading...");
 
@@ -4683,7 +5079,7 @@ void main() {
         if (!setClassroomVoiceSpeech(exitVoice)) setSpeech(tCfg.reactLine || "Oh!");
       } else {
         exitDone = true;
-        hideSpeech(0);
+        if (!setClassroomVoiceSpeech(exitVoice)) setSpeech(tCfg.reactLine || "Oh!");
       }
       const loadTask = ensureCloseUpLoaded(state.theme);
 
@@ -5132,6 +5528,7 @@ void main() {
     function handleStagePointerDown(e) {
       if (!ready || e.button !== 0) return;
       if (closeMode === "idle") {
+        if (!hitTestClassroomCharacter(e.clientX, e.clientY)) return;
         enterCloseUp();
         return;
       }
@@ -5208,6 +5605,7 @@ void main() {
     function onLayoutChange() {
       if (ready && gl) renderFrame(0);
       else updateHitboxOverlay();
+      applyBubbleConfig();
     }
 
     function pauseForStudio() {
@@ -5263,11 +5661,80 @@ void main() {
         seatedHoloMix,
       };
     }
+)HTML";
+
+  html += R"HTML(
+    function getBubbleAnchor(speaker) {
+      if (closeMode === "active" || closeMode === "mat") {
+        const cx = closeScreenRect
+          ? (closeScreenRect.x0 + closeScreenRect.x1) * 0.5
+          : window.innerWidth * getStageCenterNorm();
+        const cy = closeScreenRect
+          ? closeScreenRect.y0 + (closeScreenRect.y1 - closeScreenRect.y0) * 0.64
+          : window.innerHeight * 0.68;
+        return {
+          mode: "closeup",
+          tail: "top",
+          x: Math.max(180, Math.min(window.innerWidth - 180, cx)),
+          y: Math.max(120, Math.min(window.innerHeight - 120, cy)),
+        };
+      }
+      if (lastRoomCam && charFocus && canvas) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const spk = (speaker || (state.theme === "plana" ? "plana" : "arona")).toLowerCase();
+          const isDuo = Boolean(charFocus.arona && charFocus.plana);
+          const target = isDuo ? (spk === "arona" ? charFocus.arona : charFocus.plana) : charFocus;
+          const other = isDuo ? (spk === "arona" ? charFocus.plana : charFocus.arona) : null;
+          const worldLeft = (typeof target.leftX === "number") ? target.leftX : (target.x - 65);
+          const worldRight = (typeof target.rightX === "number") ? target.rightX : (target.x + 65);
+          const worldTorsoY = (typeof target.torsoY === "number") ? target.torsoY : (target.y + 40);
+          const sxLeft = rect.left + ((worldLeft - lastRoomCam.camX) / lastRoomCam.viewW) * rect.width;
+          const sxRight = rect.left + ((worldRight - lastRoomCam.camX) / lastRoomCam.viewW) * rect.width;
+          let syTorso = rect.top + (1 - (worldTorsoY - lastRoomCam.camY) / lastRoomCam.viewH) * rect.height;
+          const panelEl = el("workspacePanel");
+          const panelRect = panelEl ? panelEl.getBoundingClientRect() : null;
+          const panelVisible = Boolean(
+            panelRect && panelRect.width > 40 &&
+            !document.documentElement.classList.contains("clean-ui") &&
+            !(el("stageLayout") && el("stageLayout").classList.contains("panel-collapsed"))
+          );
+          const stageLeft = 20;
+          const stageRight = panelVisible ? Math.max(320, panelRect.left - 16) : (window.innerWidth - 20);
+          const spaceLeft = sxLeft - stageLeft;
+          const spaceRight = stageRight - sxRight;
+          let placeRight;
+          if (isDuo && other) {
+            const preferRight = target.x >= other.x;
+            if (preferRight) {
+              placeRight = (spaceRight >= 170) || (spaceRight >= spaceLeft);
+              if (!placeRight) syTorso -= 44;
+            } else {
+              placeRight = (spaceLeft < 170) && (spaceRight > spaceLeft);
+              if (placeRight) syTorso -= 44;
+            }
+          } else {
+            placeRight = spaceRight >= spaceLeft;
+          }
+          const clampedLeft = Math.max(stageLeft, Math.min(stageRight, sxLeft - 12));
+          const clampedRight = Math.max(stageLeft, Math.min(stageRight, sxRight + 12));
+          return {
+            mode: "classroom",
+            tail: placeRight ? "left" : "right",
+            x: placeRight ? clampedRight : clampedLeft,
+            leftX: clampedLeft,
+            rightX: clampedRight,
+            y: Math.max(84, Math.min(window.innerHeight - 80, syTorso)),
+          };
+        }
+      }
+      return null;
+    }
 
     document.addEventListener("visibilitychange", syncLoop);
     window.addEventListener("blur", () => { windowFocused = false; endPat(); endLook(); clearPendingHold(); syncLoop(); });
     window.addEventListener("focus", () => { windowFocused = true; syncLoop(); });
-    window.addEventListener("resize", () => { if (ready && gl) renderFrame(0); });
+    window.addEventListener("resize", () => { if (ready && gl) renderFrame(0); applyBubbleConfig(); });
 
     return {
       loadTheme, destroy, triggerReaction,
@@ -5275,7 +5742,7 @@ void main() {
       handleKeyboardInteract, backToClassroom, replayTransition,
       setExpression, triggerTalk, triggerTestAnim,
       hasCloseAnim, applyClassroomIdle, onLayoutChange, pauseForStudio, resumeFromStudio, syncLoop,
-      getStatus, updateHitboxOverlay, setStateListener: (fn) => { onStateChanged = fn; },
+      getStatus, getBubbleAnchor, updateHitboxOverlay, setStateListener: (fn) => { onStateChanged = fn; },
     };
   })();
 )HTML";
@@ -6076,6 +6543,49 @@ void main() {
   let importMode = "extract";
   let importBusy = false;
   let savedBaadDir = "";
+  let baadReady = false;
+  let assetStudioReady = false;
+
+  function updateToolsWarningUi() {
+    const warnBadge = el("btnImportWarn");
+    const row = el("impToolsAutoRow");
+    const icon = el("impToolsIcon");
+    const msg = el("impToolsMsg");
+    const baadBadge = el("impBaadStatus");
+    const cliBadge = el("impCliStatus");
+    const missing = [];
+    if (!baadReady) missing.push("BAAD");
+    if (!assetStudioReady) missing.push("AssetStudio.CLI");
+    const allReady = missing.length === 0;
+    if (warnBadge) {
+      warnBadge.classList.toggle("is-hidden", allReady);
+      if (!allReady) warnBadge.title = `${missing.join(" & ")} not installed — click Import character to set up`;
+    }
+    if (baadBadge) {
+      baadBadge.textContent = baadReady ? "Ready" : "! Missing";
+      baadBadge.className = "tool-status-badge " + (baadReady ? "is-ok" : "is-missing");
+    }
+    if (cliBadge) {
+      cliBadge.textContent = assetStudioReady ? "Ready" : "! Missing";
+      cliBadge.className = "tool-status-badge " + (assetStudioReady ? "is-ok" : "is-missing");
+    }
+    if (row) {
+      row.classList.toggle("is-warning", !allReady);
+      row.classList.toggle("is-ready", allReady);
+    }
+    if (icon) {
+      icon.innerHTML = allReady
+        ? `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.4 6.2L4.9 8.7L9.6 3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        : `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="5.05" y="1.65" width="1.9" height="5.25" rx="0.95" fill="currentColor"/><circle cx="6" cy="9.3" r="1.05" fill="currentColor"/></svg>`;
+    }
+    if (msg) {
+      if (allReady) {
+        msg.innerHTML = "<b>BAAD &amp; AssetStudio.CLI</b> are installed and ready. You can re-run <b>Download tools</b> anytime to update.";
+      } else {
+        msg.innerHTML = `<b>${missing.join(" &amp; ")}</b> ${missing.length > 1 ? "are" : "is"} not installed yet. Click <b>Download tools</b> to fetch the latest official releases automatically.`;
+      }
+    }
+  }
   let savedCliPath = "";
   let curatedPresets = [];
   let impAutoSyncedFolder = "";
@@ -6175,12 +6685,16 @@ void main() {
       el("impErr").textContent = "";
       const baadDir = el("impBaadDir").value.trim();
       const assetStudioCliPath = el("impCliPath").value.trim();
-      if (!baadDir) {
-        el("impErr").textContent = state.isLinux ? "Locate your BAAD folder (baad and baax)." : "Locate your BAAD folder (baad.exe and baax.exe), or click Download tools.";
+      if (!baadDir || !baadReady) {
+        el("impErr").textContent = state.isLinux
+          ? "BAAD (baad and baax) is missing — locate your BAAD folder."
+          : "BAAD (baad.exe) is missing — click Download tools or locate your BAAD folder.";
         return;
       }
-      if (!assetStudioCliPath) {
-        el("impErr").textContent = state.isLinux ? "Locate AssetStudio.CLI." : "Locate AssetStudio.CLI.exe, or click Download tools.";
+      if (!assetStudioCliPath || !assetStudioReady) {
+        el("impErr").textContent = state.isLinux
+          ? "AssetStudio.CLI is missing — locate AssetStudio.CLI."
+          : "AssetStudio.CLI.exe is missing — click Download tools or locate AssetStudio.CLI.exe.";
         return;
       }
       el("impLog").textContent = `Starting batch import for ${curatedPresets.length} presets...\n`;
@@ -6230,6 +6744,7 @@ void main() {
     el("impLog").textContent = "";
     el("impLog").classList.remove("show");
     if (el("impToolsAutoRow")) el("impToolsAutoRow").style.display = state.isLinux ? "none" : "flex";
+    updateToolsWarningUi();
     setImportBusy(false);
     setImportMode("extract");
     openModal("importModal");
@@ -6336,6 +6851,87 @@ void main() {
     });
   }
 
+)HTML";
+
+  html += R"HTML(  function collectThemeClassroomVoices(themeName) {
+    const tCfg = SHITTIM_THEMES[themeName] || SHITTIM_THEMES.arona;
+    const map = tCfg.idleVoices || {};
+    const seen = new Set();
+    const out = [];
+    const pushFile = (pose, item) => {
+      if (Array.isArray(item)) { item.forEach((x) => pushFile(pose, x)); return; }
+      if (typeof item !== "string" || !item || seen.has(item)) return;
+      if (!CLASSROOM_VOICE_SUBTITLES[item]) return;
+      seen.add(item);
+      out.push({ pose, voice: item, text: CLASSROOM_VOICE_SUBTITLES[item] });
+    };
+    for (const [pose, prof] of Object.entries(map)) {
+      if (!prof) continue;
+      (prof.inPool || []).forEach((x) => pushFile(pose, x));
+      (prof.talkPool || []).forEach((x) => pushFile(pose, x));
+      (prof.exitPool || []).forEach((x) => pushFile(pose, x));
+      if (Array.isArray(prof.companions)) {
+        prof.companions.forEach((comp) => {
+          if (!comp) return;
+          const compPose = comp.anim ? `${pose}+${comp.anim}` : pose;
+          (comp.inPool || []).forEach((x) => pushFile(compPose, x));
+          (comp.talkPool || []).forEach((x) => pushFile(compPose, x));
+          (comp.exitPool || []).forEach((x) => pushFile(compPose, x));
+          (comp.followUpPool || []).forEach((x) => pushFile(compPose, x));
+        });
+      }
+    }
+    return out;
+  }
+
+  function renderClassroomTalksEditor() {
+    const listEl = el("dtClassroomTalkList");
+    if (!listEl) return;
+    const cfg = getDevCfg();
+    if (!cfg.classroomBubbles) cfg.classroomBubbles = {};
+    const entries = collectThemeClassroomVoices(state.theme);
+    listEl.innerHTML = "";
+    entries.forEach((entry) => {
+      const cur = cfg.classroomBubbles[entry.voice] || { side: "auto", x: 0, y: 0 };
+      const card = document.createElement("div");
+      card.className = "dt-talk-card";
+      card.innerHTML = `
+        <div class="dt-talk-top" style="justify-content:space-between;gap:6px;">
+          <span style="font-size:11.5px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${entry.voice}">[${entry.pose}] ${entry.voice}</span>
+          <button type="button" class="btn sm dt-play-btn" title="Preview voice &amp; bubble">▶</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin:2px 0 6px;line-height:1.3;">${entry.text.replace(/</g, "&lt;")}</div>
+        <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px;align-items:center;">
+          <select class="sel dt-cb-side" style="height:26px;font-size:11.5px;padding:0 6px;">
+            <option value="auto"${cur.side === "auto" ? " selected" : ""}>Auto</option>
+            <option value="left"${cur.side === "left" ? " selected" : ""}>Left</option>
+            <option value="right"${cur.side === "right" ? " selected" : ""}>Right</option>
+          </select>
+          <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);">X<input type="number" class="dt-input dt-cb-x" min="-600" max="600" step="4" value="${Math.round(cur.x || 0)}" style="width:100%;height:26px;padding:0 6px;"></label>
+          <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);">Y<input type="number" class="dt-input dt-cb-y" min="-500" max="500" step="4" value="${Math.round(cur.y || 0)}" style="width:100%;height:26px;padding:0 6px;"></label>
+        </div>
+      `;
+      const commit = (playAudio) => {
+        const side = card.querySelector(".dt-cb-side").value || "auto";
+        const x = Number(card.querySelector(".dt-cb-x").value) || 0;
+        const y = Number(card.querySelector(".dt-cb-y").value) || 0;
+        cfg.classroomBubbles[entry.voice] = { side, x, y };
+        saveDevConfigs();
+        setClassroomVoiceSpeech(entry.voice);
+        if (playAudio && typeof ShittimVoice !== "undefined") {
+          ShittimVoice.play(entry.voice, () => hideSpeech(800));
+        } else {
+          hideSpeech(4000);
+        }
+      };
+      card.querySelector(".dt-cb-side").addEventListener("change", () => commit(false));
+      card.querySelector(".dt-cb-x").addEventListener("input", () => commit(false));
+      card.querySelector(".dt-cb-y").addEventListener("input", () => commit(false));
+      card.querySelector(".dt-play-btn").addEventListener("click", () => commit(true));
+      listEl.appendChild(card);
+    });
+  }
+
   function renderTalksEditor() {
     const cfg = getDevCfg();
     renderVoiceCardList(el("dtWorkInList"), cfg.workIns, (idx) => {
@@ -6348,6 +6944,7 @@ void main() {
       saveDevConfigs();
       renderTalksEditor();
     });
+    renderClassroomTalksEditor();
   }
 
   function syncDevToolsUi() {
@@ -6373,6 +6970,9 @@ void main() {
     bindVal("dtTargetFps", "dtTargetFpsVal", cfg.stage.targetFps, (v) => String(Math.round(v)));
     bindVal("dtHoloDur", "dtHoloDurVal", cfg.stage.holoDurationMs, (v) => String(Math.round(v)));
     bindVal("dtHoloGlow", "dtHoloGlowVal", cfg.stage.holoGlow, (v) => Number(v).toFixed(2));
+    el("dtStageBubSide").value = cfg.stage.bubbleSide || "auto";
+    bindVal("dtStageBubX", "dtStageBubXVal", cfg.stage.bubbleX || 0, (v) => String(Math.round(v)));
+    bindVal("dtStageBubY", "dtStageBubYVal", cfg.stage.bubbleY || 0, (v) => String(Math.round(v)));
     bindVal("dtSprScale", "dtSprScaleVal", cfg.closeup.scale, (v) => Number(v).toFixed(2));
     bindVal("dtEyeStr", "dtEyeStrVal", cfg.closeup.eyeStrength, (v) => Number(v).toFixed(2));
     bindVal("dtPatStr", "dtPatStrVal", cfg.closeup.patStrength, (v) => Number(v).toFixed(2));
@@ -6448,6 +7048,22 @@ void main() {
   wireSlider("dtHoloDur", "dtHoloDurVal", (v) => String(Math.round(v)), (v) => { getDevCfg().stage.holoDurationMs = Math.round(v); });
   wireSlider("dtHoloGlow", "dtHoloGlowVal", (v) => v.toFixed(2), (v) => { getDevCfg().stage.holoGlow = v; });
   el("dtReplayHolo").addEventListener("click", () => ShittimSpine.replayTransition());
+  function previewClassroomBubbleIfHidden() {
+    const b = el("speechBubble");
+    if (b && b.classList.contains("is-hidden")) {
+      setSpeech(state.theme === "plana" ? "Sensei?" : "Sensei!");
+      hideSpeech(4000);
+    } else {
+      applyBubbleConfig();
+    }
+  }
+  el("dtStageBubSide").addEventListener("change", (e) => {
+    getDevCfg().stage.bubbleSide = e.target.value;
+    saveDevConfigs();
+    previewClassroomBubbleIfHidden();
+  });
+  wireSlider("dtStageBubX", "dtStageBubXVal", (v) => String(Math.round(v)), (v) => { getDevCfg().stage.bubbleX = v; previewClassroomBubbleIfHidden(); });
+  wireSlider("dtStageBubY", "dtStageBubYVal", (v) => String(Math.round(v)), (v) => { getDevCfg().stage.bubbleY = v; previewClassroomBubbleIfHidden(); });
   wireSlider("dtSprScale", "dtSprScaleVal", (v) => v.toFixed(2), (v) => { getDevCfg().closeup.scale = v; });
   wireSlider("dtEyeStr", "dtEyeStrVal", (v) => v.toFixed(2), (v) => { getDevCfg().closeup.eyeStrength = v; });
   wireSlider("dtPatStr", "dtPatStrVal", (v) => v.toFixed(2), (v) => { getDevCfg().closeup.patStrength = v; });
@@ -6549,14 +7165,41 @@ void main() {
     document.documentElement.classList.toggle("hide-subtitles", !on);
     const cb = el("setShowSubtitles");
     if (cb) cb.checked = on;
+    const styleRow = el("setSubtitleStyleRow");
+    if (styleRow) styleRow.style.display = on ? "" : "none";
     if (persist) {
       try { localStorage.setItem("shittim_show_subtitles", on ? "1" : "0"); } catch (_) {}
+    }
+  }
+  function setSubtitleStyle(style, persist = true) {
+    const next = (style === "pill") ? "pill" : "comic";
+    state.subtitleStyle = next;
+    document.documentElement.dataset.subtitleStyle = next;
+    const sel = el("setSubtitleStyle");
+    if (sel) sel.value = next;
+    applyBubbleConfig();
+    if (persist) {
+      try { localStorage.setItem("shittim_subtitle_style", next); } catch (_) {}
+    }
+  }
+  function setClickFx(enabled, persist = true) {
+    const on = Boolean(enabled);
+    state.clickFxEnabled = on;
+    const cb = el("setClickFx");
+    if (cb) cb.checked = on;
+    if (window.ShittimClickFx) window.ShittimClickFx.setEnabled(on);
+    post({ type: "setClickFx", enabled: on });
+    if (persist) {
+      try { localStorage.setItem("shittim_click_fx", on ? "1" : "0"); } catch (_) {}
     }
   }
   try {
     setCleanUiMode(localStorage.getItem("shittim_clean_ui") === "1", false);
     const savedSub = localStorage.getItem("shittim_show_subtitles");
     setShowSubtitles(savedSub === null ? true : savedSub !== "0", false);
+    setSubtitleStyle(localStorage.getItem("shittim_subtitle_style") || "comic", false);
+    const savedClickFx = localStorage.getItem("shittim_click_fx");
+    setClickFx(savedClickFx === null ? true : savedClickFx !== "0", false);
   } catch (_) {}
 
   function syncStartupActionVisibility() {
@@ -6589,6 +7232,9 @@ void main() {
     el("setStartFullscreen").checked = state.startFullscreen !== false;
     el("setCleanUiMode").checked = Boolean(state.cleanUiMode);
     el("setShowSubtitles").checked = state.showSubtitles !== false;
+    if (el("setSubtitleStyle")) el("setSubtitleStyle").value = state.subtitleStyle || "comic";
+    if (el("setSubtitleStyleRow")) el("setSubtitleStyleRow").style.display = (state.showSubtitles !== false) ? "" : "none";
+    if (el("setClickFx")) el("setClickFx").checked = state.clickFxEnabled !== false;
     el("setLaunchOnStartup").checked = Boolean(state.launchOnStartup);
     el("setStartupAction").value = state.startupAction || "both";
     syncHighPriorityStartupUi();
@@ -6611,6 +7257,8 @@ void main() {
   el("btnExitCleanUi").addEventListener("click", () => setCleanUiMode(false, true));
   el("setCleanUiMode").addEventListener("change", (e) => setCleanUiMode(e.target.checked, true));
   el("setShowSubtitles").addEventListener("change", (e) => setShowSubtitles(e.target.checked, true));
+  if (el("setSubtitleStyle")) el("setSubtitleStyle").addEventListener("change", (e) => setSubtitleStyle(e.target.value, true));
+  if (el("setClickFx")) el("setClickFx").addEventListener("change", (e) => setClickFx(e.target.checked, true));
   el("setLaunchOnStartup").addEventListener("change", () => syncStartupActionVisibility());
   el("btnSettings").addEventListener("click", () => {
     if (workspacePanel.classList.contains("settings-active")) closeSettingsView();
@@ -7055,14 +7703,14 @@ void main() {
     const workIn = el("setWorkshopDir");
     const baadIn = el("impBaadDir");
     const cliIn = el("impCliPath");
-    const baadLbl = el("impBaadLabel");
-    const cliLbl = el("impCliLabel");
+    const baadLbl = el("impBaadLabelText");
+    const cliLbl = el("impCliLabelText");
     const trashNote = el("delTrashNote");
     const startupLbl = el("setStartupLabel");
     if (projIn) {
       projIn.placeholder = isLinux
-        ? "e.g. ~/.local/share/Steam/steamapps/common/wallpaper_engine/projects/myprojects"
-        : "e.g. C:\\Program Files (x86)\\Steam\\steamapps\\common\\wallpaper_engine\\projects\\myprojects";
+        ? "Default: ~/.local/share/shittim-chest-studio/lobbies (or Wallpaper Engine myprojects)"
+        : "Default: %LOCALAPPDATA%\\Shittim-Chest-Studio\\lobbies (or Wallpaper Engine myprojects)";
     }
     if (workIn) {
       workIn.placeholder = isLinux
@@ -7104,8 +7752,11 @@ void main() {
     window.chrome.webview.addEventListener("message", (ev) => {
       const msg = ev && ev.data;
       if (!msg || !msg.type) return;
-      if (msg.type === "libraryData") {
+      if (msg.type === "clickFxState") {
+        if (window.ShittimClickFx) window.ShittimClickFx.setNativeMode(Boolean(msg.nativeActive));
+      } else if (msg.type === "libraryData") {
         if (typeof msg.platform === "string") applyPlatformPlaceholders(msg.platform);
+        if (window.ShittimClickFx) window.ShittimClickFx.setNativeMode(Boolean(msg.nativeClickFx));
         state.chars = Array.isArray(msg.chars) ? msg.chars : [];
         if (typeof msg.selectedIndex === "number") state.selectedIndex = msg.selectedIndex;
         if (typeof msg.gpuPreference === "string") {
@@ -7134,6 +7785,25 @@ void main() {
         }
         if (typeof msg.baadDir === "string") savedBaadDir = msg.baadDir;
         if (typeof msg.assetStudioCliPath === "string") savedCliPath = msg.assetStudioCliPath;
+        if (typeof msg.baadReady === "boolean") baadReady = msg.baadReady;
+        else baadReady = Boolean(savedBaadDir);
+        if (typeof msg.assetStudioReady === "boolean") assetStudioReady = msg.assetStudioReady;
+        else assetStudioReady = Boolean(savedCliPath);
+        updateToolsWarningUi();
+        if (msg.devToolsConfig && typeof msg.devToolsConfig === "object") {
+          devConfigs.arona = mergeDevConfig("arona", msg.devToolsConfig.arona);
+          devConfigs.plana = mergeDevConfig("plana", msg.devToolsConfig.plana);
+          try { localStorage.setItem(DEVTOOLS_KEY, JSON.stringify(devConfigs)); } catch (_) {}
+          applyBubbleConfig();
+          if (typeof syncDevToolsUi === "function") syncDevToolsUi();
+          if (typeof syncSettingsAudioUi === "function") syncSettingsAudioUi();
+        } else if (msg.devToolsConfig === null) {
+          let hadLegacy = false;
+          try { hadLegacy = Boolean(localStorage.getItem(DEVTOOLS_KEY)); } catch (_) {}
+          if (hadLegacy) {
+            try { post({ type: "saveDevToolsConfig", config: devConfigs }); } catch (_) {}
+          }
+        }
         if (Array.isArray(msg.presets)) { curatedPresets = msg.presets; renderPresetOptions(el("impPresetSearch") ? el("impPresetSearch").value : ""); }
         state.thumbRev++;
         renderGrid();
@@ -7225,8 +7895,8 @@ void main() {
         }
       } else if (msg.type === "toolPathPicked") {
         if (msg.path) {
-          if (msg.target === "baadDir") { savedBaadDir = msg.path; el("impBaadDir").value = msg.path; }
-          if (msg.target === "assetStudioCli") { savedCliPath = msg.path; el("impCliPath").value = msg.path; }
+          if (msg.target === "baadDir") { savedBaadDir = msg.path; el("impBaadDir").value = msg.path; if (typeof msg.ready === "boolean") baadReady = msg.ready; updateToolsWarningUi(); }
+          if (msg.target === "assetStudioCli") { savedCliPath = msg.path; el("impCliPath").value = msg.path; if (typeof msg.ready === "boolean") assetStudioReady = msg.ready; updateToolsWarningUi(); }
           if (msg.target === "bundleDir") {
             el("impBundleDir").value = msg.path;
             if (!el("impFolder").value && msg.folderName) el("impFolder").value = msg.folderName;
@@ -7238,6 +7908,11 @@ void main() {
         if (msg.ok) {
           if (msg.baadDir) { savedBaadDir = msg.baadDir; el("impBaadDir").value = msg.baadDir; }
           if (msg.assetStudioCliPath) { savedCliPath = msg.assetStudioCliPath; el("impCliPath").value = msg.assetStudioCliPath; }
+          if (typeof msg.baadReady === "boolean") baadReady = msg.baadReady;
+          else baadReady = Boolean(savedBaadDir);
+          if (typeof msg.assetStudioReady === "boolean") assetStudioReady = msg.assetStudioReady;
+          else assetStudioReady = Boolean(savedCliPath);
+          updateToolsWarningUi();
           el("impErr").textContent = "";
           showToast("BAAD, BAAX, and AssetStudio.CLI downloaded and configured.", "success");
         } else {
@@ -7340,8 +8015,8 @@ void main() {
           }
           if (pillBtn) pillBtn.classList.add("is-hidden");
           const note = msg.notes === "No published GitHub release found yet."
-            ? `Current version: v${msg.currentVersion || state.appVersion || "0.1.0"} (no GitHub release published yet).`
-            : `You are on the latest version (v${msg.currentVersion || state.appVersion || "0.1.0"}).`;
+            ? `Current version: v${msg.currentVersion || state.appVersion || "0.1.1"} (no GitHub release published yet).`
+            : `You are on the latest version (v${msg.currentVersion || state.appVersion || "0.1.1"}).`;
           if (st) st.textContent = note;
           if (!isSilent) showToast(note, "info");
         }
@@ -7434,6 +8109,228 @@ void main() {
     });
     inp.addEventListener("blur", () => finish(true));
   });
+
+)HTML";
+
+  html += R"HTML(  // Authentic Blue Archive Click FX (official ba-click-fx WebGL2 + Unity Bloom from Spine player)
+  const ShittimClickFx = (() => {
+    const host = el("ba-click-fx-host");
+    if (!host) return { setEnabled() {}, setNativeMode() {}, clear() {} };
+
+    let BAClickFXCtor = null;
+    let loadingModule = false;
+    let baClickFx = null;
+    let enabled = state.clickFxEnabled !== false;
+    let nativeMode = (window.chrome && window.chrome.webview) ? null : false;
+    let isHostIdleHidden = true;
+    const activePointers = new Set();
+    const splines = new Map();
+
+    const setHostIdleHidden = (hidden) => {
+      const next = Boolean(hidden);
+      const vis = next ? "hidden" : "visible";
+      if (host.style.visibility !== vis) host.style.visibility = vis;
+      const overlayRoot = baClickFx && baClickFx.overlayRoot;
+      if (overlayRoot && overlayRoot.style.visibility !== vis) {
+        overlayRoot.style.visibility = vis;
+      }
+      isHostIdleHidden = next;
+    };
+
+    const resize = () => {
+      if (!baClickFx) return;
+      const w = Math.max(1, Math.round(window.innerWidth || 1));
+      const h = Math.max(1, Math.round(window.innerHeight || 1));
+      const dpr = Math.min(4, Math.max(1, window.devicePixelRatio || 1));
+      baClickFx.resize(w, h, dpr);
+    };
+
+    const clearActivePointers = () => {
+      if (activePointers.size === 0 && splines.size === 0) return;
+      if (baClickFx) {
+        for (const id of activePointers) {
+          baClickFx.pointerUp(id);
+        }
+      }
+      activePointers.clear();
+      splines.clear();
+      if (!baClickFx || (baClickFx.animationFrame === null && !baClickFx._hasVisibleEffects?.())) {
+        setHostIdleHidden(true);
+      }
+    };
+
+    const destroy = () => {
+      clearActivePointers();
+      if (baClickFx) {
+        try { baClickFx.destroy(); } catch (_) {}
+        baClickFx = null;
+      }
+      setHostIdleHidden(true);
+    };
+
+    const mountInstance = () => {
+      if (!BAClickFXCtor || !enabled) return;
+      destroy();
+      try {
+        const instance = new BAClickFXCtor({
+          target: host,
+          inputSource: "manual",
+          themeColor: "#4ca7ff",
+          themeColorMode: "relative-oklch",
+          outputCompositing: "browser-overlay",
+          hostCompositing: "source-over",
+          hostCompositingSurface: "dom-backdrop",
+          effectBackend: "webgl2",
+          bloomBackend: "webgl2",
+          maxDpr: 4,
+          clickEnabled: true,
+          trailEnabled: true,
+        });
+        instance.setFxParam("bloom.intensity", 1.9);
+        instance.setFxParam("bloom.resolutionScale", 0.5);
+        instance.setFxParam("bloom.diffusion", 7);
+        instance.setFxParam("trail.geometryWidth", 5.2);
+        instance.setFxParam("trail.width", 5.2);
+        const origOnFrame = instance._onFrame;
+        if (typeof origOnFrame === "function") {
+          instance._onFrame = (timestamp) => {
+            if (instance.destroyed || instance.paused) {
+              origOnFrame(timestamp);
+              if (!instance.destroyed) setHostIdleHidden(true);
+              return;
+            }
+            origOnFrame(timestamp);
+            if (
+              !instance.destroyed &&
+              activePointers.size === 0 &&
+              instance.animationFrame === null &&
+              !instance._hasVisibleEffects?.()
+            ) {
+              setHostIdleHidden(true);
+            }
+          };
+        }
+        baClickFx = instance;
+        resize();
+        if (!instance._hasVisibleEffects?.()) setHostIdleHidden(true);
+      } catch (err) {
+        console.warn("[shittim-click-fx] init failed:", err);
+        destroy();
+      }
+    };
+
+    const ensureLoaded = () => {
+      if (!enabled || nativeMode !== false) return;
+      if (BAClickFXCtor) {
+        if (!baClickFx) mountInstance();
+        return;
+      }
+      if (loadingModule) return;
+      loadingModule = true;
+      import("https://ba-studio.local/__ui/shittim/ba-click-fx.js?v=0.1.1-p6")
+        .then((mod) => {
+          loadingModule = false;
+          if (mod && mod.BAClickFX) {
+            BAClickFXCtor = mod.BAClickFX;
+            if (enabled) mountInstance();
+          }
+        })
+        .catch((err) => {
+          loadingModule = false;
+          console.warn("[shittim-click-fx] failed to load ba-click-fx.js:", err);
+        });
+    };
+
+    const pushSmoothedTrailPoint = (pointerId, x, y) => {
+      if (!baClickFx) return;
+      const st = splines.get(pointerId);
+      if (!st) {
+        splines.set(pointerId, { prevX: x, prevY: y, midX: x, midY: y });
+        baClickFx.pointerMove({ x, y, pointerId });
+        return;
+      }
+      const dist = Math.hypot(x - st.prevX, y - st.prevY);
+      if (dist < 1.5) return;
+      baClickFx.pointerMove({ x, y, pointerId });
+      st.prevX = x;
+      st.prevY = y;
+      st.midX = x;
+      st.midY = y;
+    };
+
+    const setNativeMode = (active) => {
+      const next = Boolean(active);
+      if (nativeMode === next) return;
+      nativeMode = next;
+      if (nativeMode) {
+        destroy();
+        post({ type: "setClickFx", enabled });
+      } else if (enabled) {
+        ensureLoaded();
+      }
+    };
+
+    const setEnabled = (on) => {
+      enabled = Boolean(on);
+      if (nativeMode !== false) {
+        if (!enabled) clearActivePointers();
+        return;
+      }
+      if (!enabled) {
+        clearActivePointers();
+        if (baClickFx) baClickFx.setPaused(true, { clear: true });
+        setHostIdleHidden(true);
+      } else {
+        if (!baClickFx) {
+          ensureLoaded();
+        } else {
+          baClickFx.setPaused(false, { clear: false });
+          resize();
+        }
+      }
+    };
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointerdown", (e) => {
+      if (nativeMode !== false || !enabled || !baClickFx || (e.button !== undefined && e.button !== 0)) return;
+      if (!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return;
+      if (isHostIdleHidden) setHostIdleHidden(false);
+      baClickFx.pointerDown({ x: e.clientX, y: e.clientY, pointerId: e.pointerId });
+      activePointers.add(e.pointerId);
+      splines.set(e.pointerId, { prevX: e.clientX, prevY: e.clientY, midX: e.clientX, midY: e.clientY });
+    }, true);
+    window.addEventListener("pointermove", (e) => {
+      if (nativeMode !== false || !enabled || !baClickFx || !activePointers.has(e.pointerId)) return;
+      if (isHostIdleHidden) setHostIdleHidden(false);
+      const coalesced = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : null;
+      const samples = coalesced && coalesced.length > 0 ? coalesced : [e];
+      for (let i = 0; i < samples.length; i++) {
+        const pt = samples[i];
+        if (!Number.isFinite(pt.clientX) || !Number.isFinite(pt.clientY)) continue;
+        pushSmoothedTrailPoint(e.pointerId, pt.clientX, pt.clientY);
+      }
+    }, true);
+    const endPointer = (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      const st = splines.get(e.pointerId);
+      if (baClickFx && st && Math.hypot(st.prevX - st.midX, st.prevY - st.midY) >= 1.5) {
+        baClickFx.pointerMove({ x: st.prevX, y: st.prevY, pointerId: e.pointerId });
+      }
+      splines.delete(e.pointerId);
+      if (baClickFx) baClickFx.pointerUp(e.pointerId);
+      activePointers.delete(e.pointerId);
+      if (activePointers.size === 0 && (!baClickFx || (baClickFx.animationFrame === null && !baClickFx._hasVisibleEffects?.()))) {
+        setHostIdleHidden(true);
+      }
+    };
+    window.addEventListener("pointerup", endPointer, true);
+    window.addEventListener("pointercancel", endPointer, true);
+    window.addEventListener("blur", clearActivePointers);
+
+    if (enabled && nativeMode === false) ensureLoaded();
+    return { setEnabled, setNativeMode, clear: clearActivePointers };
+  })();
+  window.ShittimClickFx = ShittimClickFx;
 
   applyTheme(state.theme, false);
   updateLiveToggleUi();

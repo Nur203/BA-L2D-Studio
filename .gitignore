@@ -23,6 +23,8 @@ memori.md
 docs/CROSS_OS_ROADMAP.md
 player/PORTING_SPEC.md
 scripts/rebuild.sh
+scripts/prerender_*.py
+scripts/render_*.py
 
 # Linux (deferred to v0.2.0)
 .github/workflows/linux-build.yml

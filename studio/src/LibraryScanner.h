@@ -65,6 +65,7 @@ std::wstring ResolveNativePlayerExe(const std::wstring& exeDirOverride = {},
                                     const std::wstring& devPlayerOverride = {});
 
 std::wstring GetConfigPath();
+std::wstring GetDefaultLobbiesDir();
 StudioConfig LoadConfig(const std::wstring& pathOverride = {},
                         const std::wstring& exeDirOverride = {});
 bool SaveConfig(const StudioConfig& cfg, const std::wstring& pathOverride = {});

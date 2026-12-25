@@ -1,4 +1,4 @@
-import { BAClickFX } from "ba-click-fx";
+import { BAClickFX } from "../vendor/ba-click-fx.js";
 
 export function useBaClickFx(deps) {
   const { baFxCanvasRef, userConfig, isEffectivelyPaused } = deps;
@@ -79,7 +79,9 @@ export function useBaClickFx(deps) {
     const rect = host?.getBoundingClientRect?.();
     const w = Math.max(1, Math.round(rect?.width || window.innerWidth));
     const h = Math.max(1, Math.round(rect?.height || window.innerHeight));
-    const fxDpr = userConfig.ecoMode ? 0.75 : 1;
+    const fxDpr = userConfig.ecoMode
+      ? 0.75
+      : Math.min(4, Math.max(1, window.devicePixelRatio || 1));
     baClickFx?.resize(w, h, fxDpr);
   };
 
@@ -111,17 +113,22 @@ export function useBaClickFx(deps) {
     baClickFx = new BAClickFX({
       target: host,
       inputSource: "manual",
+      themeColor: "#4ca7ff",
+      themeColorMode: "relative-oklch",
       outputCompositing: "browser-overlay",
-      hostCompositing: "screen",
+      hostCompositing: "source-over",
       hostCompositingSurface: "dom-backdrop",
       effectBackend: "webgl2",
       bloomBackend: "webgl2",
-      maxDpr: 1,
+      maxDpr: eco ? 1 : 4,
       clickEnabled: Boolean(userConfig.baClickFxClick),
       trailEnabled: Boolean(userConfig.baClickFxTrail),
     });
-    baClickFx.setFxParam("bloom.resolutionScale", eco ? 0.25 : 0.35);
+    baClickFx.setFxParam("bloom.intensity", 1.9);
+    baClickFx.setFxParam("bloom.resolutionScale", eco ? 0.25 : 0.5);
     baClickFx.setFxParam("bloom.diffusion", eco ? 5 : 7);
+    baClickFx.setFxParam("trail.geometryWidth", 5.2);
+    baClickFx.setFxParam("trail.width", 5.2);
     const instance = baClickFx;
     const originalOnFrame = instance._onFrame;
     if (typeof originalOnFrame === "function") {
@@ -177,6 +184,8 @@ export function useBaClickFx(deps) {
     )
       return;
     if (!userConfig.baClickFxClick && !userConfig.baClickFxTrail) return;
+    if (event.button !== undefined && event.button !== 0) return;
+    if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
     const { x, y, inside } = getFxPointerCoords(event);
     if (!inside) return;
     if (isHostIdleHidden) setHostIdleHidden(false);
@@ -295,7 +304,8 @@ export function useBaClickFx(deps) {
         createBaClickFx();
       } else if (appliedEcoMode !== eco) {
         appliedEcoMode = eco;
-        baClickFx.setFxParam("bloom.resolutionScale", eco ? 0.25 : 0.35);
+        baClickFx.updateConfig({ maxDpr: eco ? 1 : 4 });
+        baClickFx.setFxParam("bloom.resolutionScale", eco ? 0.25 : 0.5);
         baClickFx.setFxParam("bloom.diffusion", eco ? 5 : 7);
         resizeBaClickFx();
       }

@@ -17,16 +17,16 @@
 Shittim Chest Studio runs interactive Spine 4.2 Blue Archive Memorial Lobbies natively on your desktop without needing a browser engine running in the background. It pairs a hardware-accelerated SDL3 GPU wallpaper player with an interactive **Arona & Plana** classroom manager for browsing, customizing, importing, and previewing your lobbies.
 
 > [!NOTE]
-> **`v0.1.0` targets Windows 11 (x64).** Native Linux support is planned for **`v0.2.0`**.
+> **`v0.1.1` targets Windows 11 (x64).** Native Linux support is planned for **`v0.2.0`**.
 
 <p align="center">
-  <h4><em>Arona (Daytime)</em></h3>
+  <h4><em>Arona (Daytime)</em></h4>
   <img src="docs/screenshots/hero-arona.png" alt="Shittim Chest Studio — Arona (Daytime)" width="100%">
 </p>
 
 <p align="center">
-  <h4><em>Plana (Nighttime)</em></h3>
-  <img src="docs/screenshots/hero-plana.png" alt="Shittim Chest Studio — Plana (Nighttime)" width="100%">  
+  <h4><em>Plana (Nighttime)</em></h4>
+  <img src="docs/screenshots/hero-plana.png" alt="Shittim Chest Studio — Plana (Nighttime)" width="100%">
 </p>
 
 ---
@@ -35,7 +35,7 @@ Shittim Chest Studio runs interactive Spine 4.2 Blue Archive Memorial Lobbies na
 
 ### Shittim Chest classroom with Arona & Plana
 
-Switch between **Arona (Daytime)** and **Plana (Nighttime)** live Spine 4.2 classroom themes. Both react to headpats and talks with Ogg Opus voice lines, lip-sync, hologram transitions, selectable BGM tracks, and optional subtitles. Press **`H`** (or click the eye icon) for **Clean Classroom Mode**, which smoothly slides the UI away so only the classroom stays on screen.
+Switch between **Arona (Daytime)** and **Plana (Nighttime)** live Spine 4.2 classroom themes. Both react to headpats and talks with Ogg Opus voice lines, lip-sync, hologram transitions, selectable BGM tracks, customizable speech bubbles (comic & pill styles), and native D3D11 **Blue Archive Click FX** across the Studio interface. Press **`H`** (or click the eye icon) for **Clean Classroom Mode**, which smoothly slides the UI away so only the classroom stays on screen.
 
 https://github.com/user-attachments/assets/43c19aa3-15fa-40bd-b007-441432144060
 
@@ -47,7 +47,7 @@ https://github.com/user-attachments/assets/a7552786-1398-4ce1-aeff-ed988fb654d8
 
 ### Stays out of your way
 
-Opening Shittim Chest in fullscreen (`F11`) automatically pauses the desktop wallpaper and resumes it the moment you hide back to the system tray (without overriding manual pauses). Built-in playback policies can pause, mute, or stop the wallpaper when other apps go fullscreen, maximize, play audio, when the display sleeps, or on laptop battery.
+Opening Shittim Chest in fullscreen (`F11`) automatically pauses the desktop wallpaper and resumes it the moment you hide back to the system tray (without overriding manual pauses). When hidden to the tray, Studio tears down its WebView2 UI (**Zero-RAM tray mode**) and restores it cleanly when reopened, while single-instance handling focuses the existing window instead of spawning duplicates. Built-in playback policies can pause, mute, or stop the wallpaper when other apps go fullscreen, maximize, play audio, when the display sleeps, or on laptop battery.
 
 You can launch automatically at Windows logon (`--startup`) with three startup modes (*restore last wallpaper silently in tray*, *open Shittim Chest*, or *both*), plus an optional **High Priority** Task Scheduler mode to bypass Windows' default startup delay.
 
@@ -74,8 +74,12 @@ Preview and tune characters inside an embedded native SDL3 GPU viewport paired w
 
 1. Download **`Shittim-Chest-Studio-portable.zip`** from the **Releases** page and extract it anywhere.
 2. Run **`Shittim-Chest-Studio.exe`**.
-3. Open **Settings → General → Library Folders** and choose your Memorial Lobby folder (compatible with Wallpaper Engine's `myprojects` layout).
-4. Click **Import Character** → **Download tools**, then pick a character from **Curated preset** or click **Download all presets** to populate your library.
+3. Click **Import character** → **Download tools** to automatically fetch `BAAD`, `BAAX`, and `AssetStudio.CLI`.
+4. Pick a character from **Curated preset** (or click **Download all presets**) and click **Extract and import**, then right-click the card and choose **Use as wallpaper**.
+
+*(Optional: if you already have a Wallpaper Engine `myprojects` folder, add it under **Settings → General → Library Folders**.)*
+
+<!-- Setup walkthrough video: drag & drop tutorial-setup-privacy-hd.mp4 here in the GitHub editor -->
 
 ### Useful shortcuts
 
@@ -136,7 +140,7 @@ cd studio
 ## Credits & Disclaimer
 
 - **Original Memorial Lobby Foundation**: [Sonogami-Rinne/InteractiveBlueArchiveMemorialLobby](https://github.com/Sonogami-Rinne/InteractiveBlueArchiveMemorialLobby)
-- **Blue Archive Click FX (`ba-click-fx`)**: [CialloKing/ba-click-fx](https://github.com/CialloKing/ba-click-fx) — native C++ port in `player/src/third_party/bafx/` (licensed under **GNU GPL v2**, see `player/src/third_party/bafx/LICENSE`) and Canvas2D integration in `web-fx/`.
+- **Blue Archive Click FX (`ba-click-fx`)**: [CialloKing/ba-click-fx](https://github.com/CialloKing/ba-click-fx) — native C++/D3D11 ports in `player/src/third_party/bafx/` and `studio/src/StudioClickFxOverlay.*` (licensed under **GNU GPL v2**, see `player/src/third_party/bafx/LICENSE`), plus Canvas2D integration in `web-fx/` and Studio.
 - **Third-Party Extraction Tools**: Optional one-click setup downloads official upstream releases of `BAAD`, `BAAX`, and `AssetStudio.CLI` directly from their respective repositories.
 - **Asset Disclaimer**: All *Blue Archive* characters, artwork, audio, and Spine data belong to **Nexon Games** and **Yostar**. This is a non-commercial fan project; curated presets do not redistribute proprietary Spine `.skel`/`.atlas`/texture or character voice files.
 

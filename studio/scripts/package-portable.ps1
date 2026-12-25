@@ -112,6 +112,9 @@ $OutTemplates = Join-Path $OutEngine "templates"
 New-Item -ItemType Directory -Force -Path $OutDist, $OutDistStudio, $OutDistHybrid, $OutTemplates | Out-Null
 
 Copy-Item -Path $ExeSrc -Destination (Join-Path $OutDir "Shittim-Chest-Studio.exe") -Force
+$OutRootShaders = Join-Path $OutDir "shaders"
+New-Item -ItemType Directory -Force -Path $OutRootShaders | Out-Null
+Copy-Item -Path (Join-Path $PlayerShadersDir "click_fx_d3d11.hlsl") -Destination (Join-Path $OutRootShaders "click_fx_d3d11.hlsl") -Force
 
 foreach ($item in @("index.html", "project.json", "assets", "css", "js")) {
   $p = Join-Path $DistSrc $item

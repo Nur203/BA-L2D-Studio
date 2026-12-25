@@ -396,6 +396,7 @@ std::wstring PickFolderDialog(HWND owner, const wchar_t* title) {
 }  // namespace
 
 StudioApp::~StudioApp() {
+  m_clickFxOverlay.Shutdown();
   StopDevIpcWorker();
   StopStudioViewport();
   if (m_scanThread.joinable()) m_scanThread.join();
@@ -515,11 +516,14 @@ int StudioApp::Run(HINSTANCE hInstance, int nCmdShow, bool launchedOnStartup) {
     SetWindowPos(m_devHostHwnd, m_libHostHwnd, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
   }
 
+  m_clickFxOverlay.Init(m_hwnd, studio::clickfx::ResolveShaderPath(fs::path(GetExecutableDir())));
+
   m_initialCmdShow = nCmdShow;
   SyncPlaybackPolicyToHost();
   WTSRegisterSessionNotification(m_hwnd, NOTIFY_FOR_THIS_SESSION);
   m_powerNotify = RegisterPowerSettingNotification(m_hwnd, &GUID_CONSOLE_DISPLAY_STATE, DEVICE_NOTIFY_WINDOW_HANDLE);
   m_wmTaskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
+  m_wmActivateExisting = RegisterWindowMessageW(L"ShittimChestStudio_ActivateExisting");
   InitTrayIcon();
   if (!m_trayAdded) {
     SetTimer(m_hwnd, kTimerTrayRetry, 1500, nullptr);
@@ -565,6 +569,10 @@ LRESULT CALLBACK StudioApp::WndProcStatic(HWND hwnd, UINT msg, WPARAM wp, LPARAM
 }
 
 LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+  if (m_wmActivateExisting != 0 && msg == m_wmActivateExisting) {
+    ShowStudioWindow();
+    return 0;
+  }
   if (m_wmTaskbarCreated != 0 && msg == m_wmTaskbarCreated) {
     m_trayAdded = false;
     InitTrayIcon();
@@ -622,8 +630,31 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       SyncViewportRect(true);
       return 0;
 
+    case WM_MOVE:
+      m_clickFxOverlay.SyncToOwner();
+      return 0;
+
+    case WM_WINDOWPOSCHANGED:
+      m_clickFxOverlay.SyncToOwner();
+      break;
+
+    case WM_SHOWWINDOW:
+      if (wp == FALSE) {
+        m_clickFxOverlay.OnOwnerHidden();
+      } else {
+        m_clickFxOverlay.SyncToOwner();
+      }
+      break;
+
+    case WM_ACTIVATE:
+      if (LOWORD(wp) == WA_INACTIVE) {
+        m_clickFxOverlay.CancelPointers();
+      }
+      break;
+
     case WM_SIZE:
       if (wp == SIZE_MINIMIZED) {
+        m_clickFxOverlay.OnOwnerHidden();
         if (m_webview && m_controller && !m_webviewSuspended) {
           m_controller->put_IsVisible(FALSE);
           Microsoft::WRL::ComPtr<ICoreWebView2_3> wv3;
@@ -728,12 +759,18 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
           m_config.assetStudioCliPath = res->assetStudioCliPath.wstring();
           SaveConfig(m_config);
         }
+        std::error_code ecTool;
+        const bool baadReady = !m_config.baadDir.empty() && fs::is_regular_file(fs::path(m_config.baadDir) / L"baad.exe", ecTool) && !ecTool;
+        ecTool.clear();
+        const bool cliReady = !m_config.assetStudioCliPath.empty() && fs::is_regular_file(fs::path(m_config.assetStudioCliPath), ecTool) && !ecTool;
         if (m_webview && m_viewMode == ViewMode::Library) {
           PostJson(m_webview.Get(), {
               {"type", "toolsDownloadDone"},
               {"ok", res->ok},
               {"baadDir", WideToUtf8(res->baadDir.wstring())},
               {"assetStudioCliPath", WideToUtf8(res->assetStudioCliPath.wstring())},
+              {"baadReady", baadReady},
+              {"assetStudioReady", cliReady},
               {"error", res->error},
           });
         }
@@ -864,9 +901,11 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_APP_HIDE_TO_TRAY:
       InitTrayIcon();
       if (!m_trayAdded) SetTimer(m_hwnd, kTimerTrayRetry, 1500, nullptr);
+      m_clickFxOverlay.OnOwnerHidden();
       StopStudioViewport();
       m_viewMode = ViewMode::Library;
       ShowWindow(m_hwnd, SW_HIDE);
+      m_clickFxOverlay.SetModeActive(true);
       SyncFullscreenWallpaperPause();
       DestroyStudioWebView();
       return 0;
@@ -915,9 +954,11 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       if (m_wallpaperHost.IsRunning() && !m_exiting) {
         InitTrayIcon();
         if (!m_trayAdded) SetTimer(m_hwnd, kTimerTrayRetry, 1500, nullptr);
+        m_clickFxOverlay.OnOwnerHidden();
         StopStudioViewport();
         m_viewMode = ViewMode::Library;
         ShowWindow(m_hwnd, SW_HIDE);
+        m_clickFxOverlay.SetModeActive(true);
         SyncFullscreenWallpaperPause();
         DestroyStudioWebView();
         return 0;
@@ -1028,6 +1069,7 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         m_powerNotify = nullptr;
       }
       WTSUnRegisterSessionNotification(m_hwnd);
+      m_clickFxOverlay.Shutdown();
       StopStudioViewport();
       m_wallpaperHost.Stop();
       RemoveTrayIcon();
@@ -1053,6 +1095,7 @@ void StudioApp::Layout() {
   RECT localRc{0, 0, cw, ch};
   if (m_controller) m_controller->put_Bounds(localRc);
   if (m_devController) m_devController->put_Bounds(localRc);
+  m_clickFxOverlay.SyncToOwner();
   if (m_viewMode == ViewMode::Studio && IsStudioViewportAlive()) {
     if (m_inSizeMove) {
       SetTimer(m_hwnd, kTimerViewportResize, 80, nullptr);
@@ -1190,6 +1233,7 @@ void StudioApp::RevealMainWindowIfNeeded() {
   ShowWindow(m_hwnd, m_initialCmdShow);
   UpdateWindow(m_hwnd);
   SetForegroundWindow(m_hwnd);
+  m_clickFxOverlay.SyncToOwner();
   SyncFullscreenWallpaperPause();
 }
 
@@ -1571,6 +1615,7 @@ void StudioApp::SwitchToLibrary() {
     ShowWindow(m_viewport.childHwnd, SW_HIDE);
   }
   m_viewMode = ViewMode::Library;
+  m_clickFxOverlay.SetModeActive(true);
   m_devHoldReady = false;
   m_devHoldReadyTick = 0;
   ++m_devHoldToken;
@@ -1635,6 +1680,7 @@ void StudioApp::SwitchToStudio(int charIdx) {
 
   if (m_devWebview) {
     m_viewMode = ViewMode::Studio;
+    m_clickFxOverlay.SetModeActive(false);
     if (m_devWebviewSuspended) {
       Microsoft::WRL::ComPtr<ICoreWebView2_3> dwv3;
       if (SUCCEEDED(m_devWebview.As(&dwv3)) && dwv3) dwv3->Resume();
@@ -1677,6 +1723,7 @@ void StudioApp::SwitchToStudio(int charIdx) {
   }
   if (StartStudioViewport(m_activeCharDir)) {
     m_viewMode = ViewMode::Studio;
+    m_clickFxOverlay.SetModeActive(false);
     Layout();
     if (m_webview) {
       m_libWebViewNavigatedAway = true;
@@ -1687,6 +1734,7 @@ void StudioApp::SwitchToStudio(int charIdx) {
 
   // Fallback to bundled WebView2 dist-studio/ if native executable is unavailable.
   m_viewMode = ViewMode::Studio;
+  m_clickFxOverlay.SetModeActive(false);
   Layout();
   if (m_webview) {
     m_libWebViewNavigatedAway = true;
@@ -1781,9 +1829,24 @@ void StudioApp::PushLibraryData() {
       {"appVersion", kStudioAppVersion},
       {"baadDir", WideToUtf8(m_config.baadDir)},
       {"assetStudioCliPath", WideToUtf8(m_config.assetStudioCliPath)},
+      {"baadReady", [&]() { std::error_code ec; return !m_config.baadDir.empty() && fs::is_regular_file(fs::path(m_config.baadDir) / L"baad.exe", ec) && !ec; }()},
+      {"assetStudioReady", [&]() { std::error_code ec; return !m_config.assetStudioCliPath.empty() && fs::is_regular_file(fs::path(m_config.assetStudioCliPath), ec) && !ec; }()},
       {"presets", loadPresets()},
       {"openExportModal", openExport},
       {"openShittimSettings", openShittimSettings},
+      {"nativeClickFx", m_clickFxOverlay.IsAvailable()},
+      {"devToolsConfig", [&]() -> json {
+        std::error_code dtec;
+        const fs::path dtPath = fs::path(GetConfigPath()).parent_path() / L"devtools.json";
+        if (!dtPath.empty() && fs::is_regular_file(dtPath, dtec) && !dtec) {
+          try {
+            std::ifstream dtf(dtPath, std::ios::binary);
+            json parsed = json::parse(dtf);
+            if (parsed.is_object()) return parsed;
+          } catch (...) {}
+        }
+        return nullptr;
+      }()},
       {"chars", std::move(arr)},
   };
   m_webview->PostWebMessageAsJson(Utf8ToWide(msg.dump()).c_str());
@@ -2126,6 +2189,7 @@ void StudioApp::ShowStudioWindow() {
   ShowWindow(m_hwnd, SW_SHOW);
   if (IsIconic(m_hwnd)) ShowWindow(m_hwnd, SW_RESTORE);
   SetForegroundWindow(m_hwnd);
+  m_clickFxOverlay.SyncToOwner();
   SyncFullscreenWallpaperPause();
 }
 
@@ -2243,6 +2307,7 @@ void StudioApp::DestroyStudioWebView() {
 void StudioApp::ExitApp() {
   if (m_exiting) return;
   m_exiting = true;
+  m_clickFxOverlay.Shutdown();
   StopStudioViewport();
   m_wallpaperHost.Stop();
   RemoveTrayIcon();
@@ -2470,8 +2535,10 @@ void StudioApp::HandleWebResourceRequested(ICoreWebView2WebResourceRequestedEven
     const fs::path shittimDir(m_config.shittimAssetsDir.empty()
                                   ? ResolveDefaultEnginePaths().shittimAssetsDir
                                   : m_config.shittimAssetsDir);
+    const bool isScript = subPath.ends_with(L".js") || subPath.ends_with(L".mjs");
     serveFile(shittimDir.empty() ? fs::path{} : (shittimDir / fs::path(subPath)).lexically_normal(),
-              L"\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: private, max-age=3600");
+              isScript ? L"\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store"
+                       : L"\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: private, max-age=3600");
     return;
   }
 
@@ -2627,12 +2694,22 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
 
   if (type == "uiReady") {
     m_uiReady = true;
+    if (m_webview) {
+      PostJson(m_webview.Get(), {{"type", "clickFxState"}, {"nativeActive", m_clickFxOverlay.IsAvailable()}});
+    }
     RevealMainWindowIfNeeded();
     SetTimer(m_hwnd, kTimerDevPrewarm, 1200, nullptr);
     if (m_libraryReady) {
       PushLibraryData();
       PushWallpaperState();
       if (m_selectedIndex >= 0) PushCharProperties(m_selectedIndex);
+    }
+  } else if (type == "setClickFx") {
+    if (msg.contains("enabled") && msg["enabled"].is_boolean()) {
+      m_clickFxOverlay.SetEnabled(msg["enabled"].get<bool>());
+    }
+    if (msg.contains("eco") && msg["eco"].is_boolean()) {
+      m_clickFxOverlay.SetEcoMode(msg["eco"].get<bool>());
     }
   } else if (type == "studioOverlayReady") {
     m_devOverlayReady = true;
@@ -2743,14 +2820,18 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
       m_config.baadDir = chosen;
       SaveConfig(m_config);
     }
-    PostJson(m_webview.Get(), {{"type", "toolPathPicked"}, {"target", "baadDir"}, {"path", WideToUtf8(chosen)}});
+    std::error_code ecTool;
+    const bool baadReady = !m_config.baadDir.empty() && fs::is_regular_file(fs::path(m_config.baadDir) / L"baad.exe", ecTool) && !ecTool;
+    PostJson(m_webview.Get(), {{"type", "toolPathPicked"}, {"target", "baadDir"}, {"path", WideToUtf8(chosen)}, {"ready", baadReady}});
   } else if (type == "browseAssetStudioCli") {
     const std::wstring chosen = BrowseExeFile(m_hwnd, L"Locate AssetStudio.CLI.exe");
     if (!chosen.empty()) {
       m_config.assetStudioCliPath = chosen;
       SaveConfig(m_config);
     }
-    PostJson(m_webview.Get(), {{"type", "toolPathPicked"}, {"target", "assetStudioCli"}, {"path", WideToUtf8(chosen)}});
+    std::error_code ecTool;
+    const bool cliReady = !m_config.assetStudioCliPath.empty() && fs::is_regular_file(fs::path(m_config.assetStudioCliPath), ecTool) && !ecTool;
+    PostJson(m_webview.Get(), {{"type", "toolPathPicked"}, {"target", "assetStudioCli"}, {"path", WideToUtf8(chosen)}, {"ready", cliReady}});
   } else if (type == "downloadImportTools") {
     if (m_importRunning.load()) {
       PostJson(m_webview.Get(), {{"type", "toolsDownloadDone"}, {"ok", false}, {"error", "Another import or download is already running."}});
@@ -3014,6 +3095,20 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
         PostJson(m_webview.Get(), {{"type", "importLog"}, {"line", "[Batch] Stop requested — finishing current character..."}});
       }
     }
+  } else if (type == "saveDevToolsConfig") {
+    if (msg.contains("config") && msg["config"].is_object()) {
+      std::error_code dtec;
+      const fs::path dtPath = fs::path(GetConfigPath()).parent_path() / L"devtools.json";
+      if (!dtPath.parent_path().empty()) {
+        fs::create_directories(dtPath.parent_path(), dtec);
+      }
+      try {
+        std::ofstream dtf(dtPath, std::ios::binary | std::ios::trunc);
+        if (dtf) {
+          dtf << msg["config"].dump(2) << "\n";
+        }
+      } catch (...) {}
+    }
   } else if (type == "importAllPresets") {
     if (m_importRunning.load()) {
       PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "import"}, {"error", "An import or download is already running."}});
@@ -3025,6 +3120,20 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
       if (!baadDirW.empty()) m_config.baadDir = baadDirW;
       if (!cliPathW.empty()) m_config.assetStudioCliPath = cliPathW;
       SaveConfig(m_config);
+    }
+    std::error_code toolEc;
+    const bool baadOk = !m_config.baadDir.empty() &&
+                        fs::is_regular_file(fs::path(m_config.baadDir) / L"baad.exe", toolEc) && !toolEc;
+    toolEc.clear();
+    const bool cliOk = !m_config.assetStudioCliPath.empty() &&
+                       fs::is_regular_file(fs::path(m_config.assetStudioCliPath), toolEc) && !toolEc;
+    if (!baadOk) {
+      PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "import"}, {"error", "BAAD (baad.exe) was not found. Click Download tools or locate your BAAD folder first."}});
+      return;
+    }
+    if (!cliOk) {
+      PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "import"}, {"error", "AssetStudio.CLI.exe was not found. Click Download tools or locate AssetStudio.CLI.exe first."}});
+      return;
     }
     if (m_config.weMyProjectsDir.empty()) {
       PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "import"}, {"error", "Projects folder is not configured. Set it in Settings first."}});
@@ -3311,7 +3420,16 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     const bool oldStudioDgpu = UseDiscreteGpuForStudio(m_config.gpuPreference);
     const bool oldWpDgpu = UseDiscreteGpuForWallpaper(m_config.gpuPreference);
     if (nextGpu == "igpu" || nextGpu == "dgpu") m_config.gpuPreference = nextGpu;
-    m_config.weMyProjectsDir = nextProj;
+    if (nextProj.empty()) {
+      const std::wstring defLobbies = GetDefaultLobbiesDir();
+      if (!defLobbies.empty()) {
+        std::error_code ec;
+        fs::create_directories(fs::path(defLobbies), ec);
+      }
+      m_config.weMyProjectsDir = defLobbies;
+    } else {
+      m_config.weMyProjectsDir = nextProj;
+    }
     m_config.weWorkshopDir = nextWork;
     m_config.startFullscreen = nextFullscreen;
     if (nextStartupAction == "wallpaper" || nextStartupAction == "shittim" || nextStartupAction == "both") {

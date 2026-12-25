@@ -294,6 +294,25 @@ fs::path GetUserConfigDir() {
 #endif
 }
 
+fs::path GetUserLocalDataDir() {
+#ifdef _WIN32
+  PWSTR local = nullptr;
+  if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &local)) && local) {
+    fs::path p = fs::path(local) / L"Shittim-Chest-Studio";
+    CoTaskMemFree(local);
+    return p;
+  }
+  return GetUserConfigDir();
+#else
+  if (const char* xdg = std::getenv("XDG_DATA_HOME"); xdg && *xdg) {
+    return fs::path(xdg) / "shittim-chest-studio";
+  }
+  const fs::path home = GetUserHomeDir();
+  if (home.empty()) return {};
+  return home / ".local" / "share" / "shittim-chest-studio";
+#endif
+}
+
 fs::path GetUserHomeDir() {
 #ifdef _WIN32
   wchar_t userProfile[MAX_PATH]{};

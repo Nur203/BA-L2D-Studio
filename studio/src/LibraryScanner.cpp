@@ -132,6 +132,12 @@ std::wstring GetConfigPath() {
   return (dir / L"config.json").wstring();
 }
 
+std::wstring GetDefaultLobbiesDir() {
+  const fs::path dir = studio::platform::GetUserLocalDataDir();
+  if (dir.empty()) return {};
+  return (dir / L"lobbies").lexically_normal().wstring();
+}
+
 StudioConfig LoadConfig(const std::wstring& pathOverride, const std::wstring& exeDirOverride) {
   StudioConfig cfg;
 
@@ -268,6 +274,16 @@ StudioConfig LoadConfig(const std::wstring& pathOverride, const std::wstring& ex
         }
         ec.clear();
       }
+    }
+  }
+
+  // Plug-and-play default lobbies folder for users without Wallpaper Engine
+  if (cfg.weMyProjectsDir.empty()) {
+    const std::wstring defLobbies = GetDefaultLobbiesDir();
+    if (!defLobbies.empty()) {
+      std::error_code ec;
+      fs::create_directories(fs::path(defLobbies), ec);
+      cfg.weMyProjectsDir = defLobbies;
     }
   }
   return cfg;

@@ -80,7 +80,7 @@ struct DownloadToolsResult {
 DownloadToolsResult downloadImportTools(const std::filesystem::path& toolsRoot,
                                         const std::function<void(const std::string&)>& onLog = {});
 
-inline constexpr const char* kStudioAppVersion = "0.1.0";
+inline constexpr const char* kStudioAppVersion = "0.1.1";
 inline constexpr const char* kStudioGitHubRepo = "Nur203/Shittim-Chest-Studio";
 inline constexpr const char* kStudioPresetsBranch = "main";
 

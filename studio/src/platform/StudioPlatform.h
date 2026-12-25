@@ -15,6 +15,7 @@ std::wstring ToLowerWide(const std::wstring& s);
 
 std::wstring GetExecutableDir();
 std::filesystem::path GetUserConfigDir();
+std::filesystem::path GetUserLocalDataDir();
 std::filesystem::path GetUserHomeDir();
 std::wstring MakeUniqueTempSuffix();
 

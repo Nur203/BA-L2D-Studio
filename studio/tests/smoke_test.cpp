@@ -9,6 +9,7 @@
 #include "DevSaveBridge.h"
 #include "LibraryScanner.h"
 #include "ProjectProperties.h"
+#include "StudioClickFxOverlay.h"
 #include "WallpaperExporter.h"
 
 namespace fs = std::filesystem;
@@ -361,18 +362,23 @@ int main() {
       assert(pj["general"]["properties"]["show_fps"]["value"].get<bool>() == false);
     }
 
-    // First-run empty library & empty config checks
+    // First-run empty library & plug-and-play default lobbies folder checks
     const fs::path missingCfg = tmp / L"nonexistent_first_run_config.json";
     StudioConfig firstCfg = LoadConfig(missingCfg.wstring(), tmp.wstring());
-    assert(firstCfg.weMyProjectsDir.empty());
+    const std::wstring expectedLobbies = GetDefaultLobbiesDir();
+    assert(!expectedLobbies.empty());
+    assert(firstCfg.weMyProjectsDir == expectedLobbies);
+    assert(fs::is_directory(fs::path(firstCfg.weMyProjectsDir), ec));
     assert(firstCfg.weWorkshopDir.empty());
     assert(firstCfg.uiTheme == "arona");
     assert(ScanLibrary({}).empty());
 
     firstCfg.uiTheme = "plana";
+    firstCfg.weMyProjectsDir = (tmp / L"custom_projects").wstring();
     assert(SaveConfig(firstCfg, missingCfg.wstring()));
     StudioConfig reloaded = LoadConfig(missingCfg.wstring(), tmp.wstring());
     assert(reloaded.uiTheme == "plana");
+    assert(reloaded.weMyProjectsDir == (tmp / L"custom_projects").wstring());
 
     // Empty weMyProjectsDir export rejection
     ExportOptions emptyExp;
@@ -400,6 +406,51 @@ int main() {
     // UTF-8 <-> Wide CJK round-trip
     const std::string cjk = "\xE3\x82\xA2\xE3\x83\xAD\xE3\x83\x8A_\xE3\x83\x97\xE3\x83\xA9\xE3\x83\x8A";
     assert(WideToUtf8(Utf8ToWide(cjk)) == cjk);
+
+    // Native ClickFX overlay shader path resolution & client-coordinate mapping
+    auto check = [](bool ok, const char* expr) {
+      if (!ok) {
+        std::fprintf(stderr, "smoke_test failed: %s\n", expr);
+        std::abort();
+      }
+    };
+    const fs::path fxPortable = tmp / L"fx_portable";
+    fs::create_directories(fxPortable / L"shaders", ec);
+    {
+      std::ofstream(fxPortable / L"shaders" / L"click_fx_d3d11.hlsl") << "// portable";
+    }
+    check(studio::clickfx::ResolveShaderPath(fxPortable) ==
+              (fxPortable / L"shaders" / L"click_fx_d3d11.hlsl"),
+          "portable shader path");
+
+    const fs::path fxRepo = tmp / L"fx_repo";
+    const fs::path fxRepoExe = fxRepo / L"studio" / L"build" / L"Release";
+    fs::create_directories(fxRepo / L"player" / L"shaders", ec);
+    fs::create_directories(fxRepoExe, ec);
+    {
+      std::ofstream(fxRepo / L"player" / L"shaders" / L"click_fx_d3d11.hlsl") << "// repo";
+    }
+    check(studio::clickfx::ResolveShaderPath(fxRepoExe) ==
+              (fxRepo / L"player" / L"shaders" / L"click_fx_d3d11.hlsl"),
+          "repo shader path");
+
+    const fs::path fxMissing = tmp / L"fx_missing";
+    fs::create_directories(fxMissing, ec);
+    check(studio::clickfx::ResolveShaderPath(fxMissing).empty(), "missing shader fallback");
+
+#ifdef _WIN32
+    const RECT clientRc{100, 200, 1100, 800};
+    check(studio::clickfx::IsScreenPointInClientRect(clientRc, POINT{100, 200}), "client top-left");
+    check(studio::clickfx::IsScreenPointInClientRect(clientRc, POINT{1099, 799}), "client bottom-right");
+    check(!studio::clickfx::IsScreenPointInClientRect(clientRc, POINT{99, 200}), "outside left");
+    check(!studio::clickfx::IsScreenPointInClientRect(clientRc, POINT{1100, 799}), "outside right");
+    check(!studio::clickfx::IsScreenPointInClientRect(RECT{10, 10, 10, 20}, POINT{10, 15}), "empty rect");
+    float cx = -1.0f;
+    float cy = -1.0f;
+    check(studio::clickfx::MapScreenToClientPoint(clientRc, POINT{250, 350}, cx, cy), "map client");
+    check(cx == 150.0f && cy == 150.0f, "mapped coords");
+    check(!studio::clickfx::MapScreenToClientPoint(RECT{0, 0, 0, 0}, POINT{0, 0}, cx, cy), "map empty");
+#endif
   }
 
   fs::remove_all(tmp, ec);

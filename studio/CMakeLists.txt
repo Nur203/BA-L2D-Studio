@@ -34,9 +34,41 @@ if(WIN32)
     file(ARCHIVE_EXTRACT INPUT "${WEBVIEW2_NUPKG}" DESTINATION "${WEBVIEW2_DIR}")
   endif()
 
+  add_library(bafx_fx_core STATIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../player/src/third_party/bafx/src/theme_color.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../player/src/third_party/bafx/src/unity_bloom.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../player/src/third_party/bafx/src/unity_ring_mesh.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../player/src/third_party/bafx/src/unity_trail_mesh.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../player/src/third_party/bafx/src/simulation.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../player/src/third_party/bafx/src/simulation_runtime.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../player/src/third_party/bafx/src/packed_fx_textures.cpp"
+  )
+  target_include_directories(bafx_fx_core PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../player/src/third_party/bafx/include"
+  )
+  target_compile_features(bafx_fx_core PUBLIC cxx_std_20)
+  if(MSVC)
+    target_compile_options(bafx_fx_core PRIVATE /W0 /utf-8)
+  endif()
+
+  set(STUDIO_CLICKFX_SHADER "${CMAKE_CURRENT_SOURCE_DIR}/../player/shaders/click_fx_d3d11.hlsl")
+  set(STUDIO_EMBEDDED_SHADERS_HEADER "${CMAKE_CURRENT_BINARY_DIR}/generated/EmbeddedShaders.h")
+  add_custom_command(
+    OUTPUT "${STUDIO_EMBEDDED_SHADERS_HEADER}"
+    COMMAND "${CMAKE_COMMAND}"
+      -DSHADER_FILE="${STUDIO_CLICKFX_SHADER}"
+      -DOUT_HEADER="${STUDIO_EMBEDDED_SHADERS_HEADER}"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedClickFxShader.cmake"
+    DEPENDS "${STUDIO_CLICKFX_SHADER}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedClickFxShader.cmake"
+    COMMENT "Embedding click_fx_d3d11.hlsl into EmbeddedShaders.h"
+  )
+  add_custom_target(studio_embed_clickfx_shader DEPENDS "${STUDIO_EMBEDDED_SHADERS_HEADER}")
+
   add_executable(Shittim-Chest-Studio WIN32
     src/main.cpp
     src/StudioApp.cpp
+    src/StudioClickFxOverlay.cpp
+    "${CMAKE_CURRENT_SOURCE_DIR}/../player/src/gfx/ClickFxD3D11.cpp"
     src/LibraryScanner.cpp
     src/DevSaveBridge.cpp
     src/WallpaperExporter.cpp
@@ -46,8 +78,11 @@ if(WIN32)
     src/platform/StudioPlatform.cpp
     resources/app.rc
   )
+  add_dependencies(Shittim-Chest-Studio studio_embed_clickfx_shader)
   target_include_directories(Shittim-Chest-Studio PRIVATE
     src
+    "${CMAKE_CURRENT_SOURCE_DIR}/../player/src"
+    "${CMAKE_CURRENT_BINARY_DIR}/generated"
     "${WEBVIEW2_DIR}/build/native/include"
   )
   target_compile_definitions(Shittim-Chest-Studio PRIVATE
@@ -58,7 +93,12 @@ if(WIN32)
   endif()
   target_link_libraries(Shittim-Chest-Studio PRIVATE
     nlohmann_json::nlohmann_json
+    bafx_fx_core
     "${WEBVIEW2_DIR}/build/native/x64/WebView2LoaderStatic.lib"
+    d3d11
+    dxgi
+    dcomp
+    d3dcompiler
     shlwapi
     ole32
     comdlg32
@@ -70,6 +110,13 @@ if(WIN32)
     advapi32
     version
     wtsapi32
+  )
+  add_custom_command(TARGET Shittim-Chest-Studio POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:Shittim-Chest-Studio>/shaders"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+      "${STUDIO_CLICKFX_SHADER}"
+      "$<TARGET_FILE_DIR:Shittim-Chest-Studio>/shaders/click_fx_d3d11.hlsl"
+    COMMENT "Copying click_fx_d3d11.hlsl alongside Shittim-Chest-Studio.exe"
   )
 else()
   find_package(PkgConfig QUIET)
