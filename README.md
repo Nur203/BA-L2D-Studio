@@ -79,7 +79,7 @@ Preview and tune characters inside an embedded native SDL3 GPU viewport paired w
 
 *(Optional: if you already have a Wallpaper Engine `myprojects` folder, add it under **Settings → General → Library Folders**.)*
 
-<!-- Setup walkthrough video: drag & drop tutorial-setup-privacy-hd.mp4 here in the GitHub editor -->
+https://github.com/user-attachments/assets/fdef6efa-307f-45b5-b55e-d236b776dab0
 
 ### Useful shortcuts
 
