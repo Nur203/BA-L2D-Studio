@@ -393,6 +393,20 @@ std::wstring PickFolderDialog(HWND owner, const wchar_t* title) {
   return out;
 }
 
+void SetWebViewMemoryTarget(ICoreWebView2* wv, bool lowMemory) {
+#ifdef __ICoreWebView2_19_INTERFACE_DEFINED__
+  if (!wv) return;
+  Microsoft::WRL::ComPtr<ICoreWebView2_19> wv19;
+  if (SUCCEEDED(wv->QueryInterface(IID_PPV_ARGS(&wv19))) && wv19) {
+    wv19->put_MemoryUsageTargetLevel(lowMemory ? COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+                                               : COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL);
+  }
+#else
+  (void)wv;
+  (void)lowMemory;
+#endif
+}
+
 }  // namespace
 
 StudioApp::~StudioApp() {
@@ -657,6 +671,7 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         m_clickFxOverlay.OnOwnerHidden();
         if (m_webview && m_controller && !m_webviewSuspended) {
           m_controller->put_IsVisible(FALSE);
+          SetWebViewMemoryTarget(m_webview.Get(), true);
           Microsoft::WRL::ComPtr<ICoreWebView2_3> wv3;
           if (SUCCEEDED(m_webview.As(&wv3)) && wv3) {
             wv3->TrySuspend(nullptr);
@@ -665,6 +680,7 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         }
         if (m_devWebview && m_devController && !m_devWebviewSuspended) {
           m_devController->put_IsVisible(FALSE);
+          SetWebViewMemoryTarget(m_devWebview.Get(), true);
           Microsoft::WRL::ComPtr<ICoreWebView2_3> dwv3;
           if (SUCCEEDED(m_devWebview.As(&dwv3)) && dwv3) {
             dwv3->TrySuspend(nullptr);
@@ -683,6 +699,7 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             if (SUCCEEDED(m_webview.As(&wv3)) && wv3) {
               wv3->Resume();
             }
+            SetWebViewMemoryTarget(m_webview.Get(), false);
             m_controller->put_IsVisible(TRUE);
             m_webviewSuspended = false;
           }
@@ -692,6 +709,7 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             if (SUCCEEDED(m_devWebview.As(&dwv3)) && dwv3) {
               dwv3->Resume();
             }
+            SetWebViewMemoryTarget(m_devWebview.Get(), false);
             m_devController->put_IsVisible(TRUE);
             m_devWebviewSuspended = false;
           }
@@ -730,8 +748,7 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       m_importRunning = false;
       if (res) {
         if (res->ok) {
-          RefreshLibrary();
-          SelectCharacterByPath(res->targetDir.wstring());
+          RefreshLibrary(res->targetDir.wstring());
           if (m_webview && m_viewMode == ViewMode::Library) {
             json ok = {
                 {"type", "modalSuccess"},
@@ -907,21 +924,73 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       ShowWindow(m_hwnd, SW_HIDE);
       m_clickFxOverlay.SetModeActive(true);
       SyncFullscreenWallpaperPause();
+      SetWebViewMemoryTarget(m_webview.Get(), true);
+      SetWebViewMemoryTarget(m_devWebview.Get(), true);
       DestroyStudioWebView();
+      SetProcessWorkingSetSize(GetCurrentProcess(), static_cast<SIZE_T>(-1), static_cast<SIZE_T>(-1));
       return 0;
 
     case WM_APP_LIBRARY_SCAN_DONE: {
       if (m_scanThread.joinable()) m_scanThread.join();
+      m_scanInFlight = false;
+      if (m_exiting) return 0;
+
+      const std::wstring pendingSelect = std::move(m_pendingSelectPath);
+      m_pendingSelectPath.clear();
+      const std::wstring prevPath = ToLowerWide(m_activeCharDir.wstring());
       {
         std::lock_guard<std::mutex> lk(m_scanMutex);
         m_allChars = std::move(m_scannedChars);
       }
+      const bool wasReady = m_libraryReady;
       m_libraryReady = true;
-      SelectInitialCharacter();
+
+      bool selected = false;
+      if (!pendingSelect.empty()) {
+        const std::wstring target = ToLowerWide(pendingSelect);
+        for (int i = 0; i < static_cast<int>(m_allChars.size()); ++i) {
+          if (ToLowerWide(m_allChars[i].fullPath) == target) {
+            SelectCharacter(i);
+            selected = true;
+            break;
+          }
+        }
+      }
+      if (!selected) {
+        if (!wasReady && prevPath.empty()) {
+          SelectInitialCharacter();
+        } else {
+          m_selectedIndex = -1;
+          if (!prevPath.empty()) {
+            for (int i = 0; i < static_cast<int>(m_allChars.size()); ++i) {
+              if (ToLowerWide(m_allChars[i].fullPath) == prevPath) {
+                m_selectedIndex = i;
+                break;
+              }
+            }
+          }
+          if (m_selectedIndex < 0 && !m_allChars.empty()) {
+            m_selectedIndex = 0;
+            m_activeCharDir = fs::path(m_allChars[0].fullPath);
+          } else if (m_allChars.empty()) {
+            m_activeCharDir.clear();
+          }
+        }
+      }
+
       if (m_uiReady) {
         PushLibraryData();
         PushWallpaperState();
-        if (m_selectedIndex >= 0) PushCharProperties(m_selectedIndex);
+        if (m_selectedIndex >= 0) {
+          PushCharProperties(m_selectedIndex);
+        } else if (m_webview && m_viewMode == ViewMode::Library) {
+          PostJson(m_webview.Get(), {{"type", "charProperties"}, {"index", -1}, {"props", json::array()}});
+        }
+      }
+
+      if (m_rescanQueued) {
+        m_rescanQueued = false;
+        RefreshLibrary();
       }
       return 0;
     }
@@ -960,7 +1029,10 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         ShowWindow(m_hwnd, SW_HIDE);
         m_clickFxOverlay.SetModeActive(true);
         SyncFullscreenWallpaperPause();
+        SetWebViewMemoryTarget(m_webview.Get(), true);
+        SetWebViewMemoryTarget(m_devWebview.Get(), true);
         DestroyStudioWebView();
+        SetProcessWorkingSetSize(GetCurrentProcess(), static_cast<SIZE_T>(-1), static_cast<SIZE_T>(-1));
         return 0;
       }
       ExitApp();
@@ -1062,6 +1134,7 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       return TRUE;
 
     case WM_DESTROY:
+      m_exiting = true;
       KillTimer(m_hwnd, kTimerTrayRetry);
       KillTimer(m_hwnd, kTimerPlaybackPolicy);
       if (m_powerNotify) {
@@ -1071,7 +1144,7 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       WTSUnRegisterSessionNotification(m_hwnd);
       m_clickFxOverlay.Shutdown();
       StopStudioViewport();
-      m_wallpaperHost.Stop();
+      m_wallpaperHost.Stop(true);
       RemoveTrayIcon();
       DestroyStudioWebView();
       PostQuitMessage(0);
@@ -1238,11 +1311,26 @@ void StudioApp::RevealMainWindowIfNeeded() {
 }
 
 void StudioApp::StartInitialLibraryScanAsync() {
+  RefreshLibrary();
+}
+
+void StudioApp::RefreshLibrary(const std::wstring& selectPath) {
+  if (!selectPath.empty()) {
+    m_pendingSelectPath = selectPath;
+  }
+  if (m_scanInFlight) {
+    m_rescanQueued = true;
+    return;
+  }
+
   std::vector<std::wstring> roots;
   if (!m_config.weMyProjectsDir.empty()) roots.push_back(m_config.weMyProjectsDir);
   if (!m_config.weWorkshopDir.empty()) roots.push_back(m_config.weWorkshopDir);
   for (const auto& extra : m_config.extraFolders) roots.push_back(extra);
+
   if (m_scanThread.joinable()) m_scanThread.join();
+  m_scanInFlight = true;
+  m_rescanQueued = false;
   HWND hwnd = m_hwnd;
   m_scanThread = std::thread([this, hwnd, roots = std::move(roots)]() {
     auto scanned = ScanLibrary(roots);
@@ -1252,38 +1340,6 @@ void StudioApp::StartInitialLibraryScanAsync() {
     }
     if (hwnd) PostMessageW(hwnd, WM_APP_LIBRARY_SCAN_DONE, 0, 0);
   });
-}
-
-void StudioApp::RefreshLibrary() {
-  std::vector<std::wstring> roots;
-  if (!m_config.weMyProjectsDir.empty()) roots.push_back(m_config.weMyProjectsDir);
-  if (!m_config.weWorkshopDir.empty()) roots.push_back(m_config.weWorkshopDir);
-  for (const auto& extra : m_config.extraFolders) roots.push_back(extra);
-
-  const std::wstring prevPath = ToLowerWide(m_activeCharDir.wstring());
-  m_allChars = ScanLibrary(roots);
-
-  m_selectedIndex = -1;
-  if (!prevPath.empty()) {
-    for (int i = 0; i < static_cast<int>(m_allChars.size()); ++i) {
-      if (ToLowerWide(m_allChars[i].fullPath) == prevPath) {
-        m_selectedIndex = i;
-        break;
-      }
-    }
-  }
-  if (m_selectedIndex < 0 && !m_allChars.empty()) {
-    m_selectedIndex = 0;
-    m_activeCharDir = fs::path(m_allChars[0].fullPath);
-  } else if (m_allChars.empty()) {
-    m_activeCharDir.clear();
-  }
-  PushLibraryData();
-  if (m_selectedIndex >= 0) {
-    PushCharProperties(m_selectedIndex);
-  } else if (m_webview && m_viewMode == ViewMode::Library) {
-    PostJson(m_webview.Get(), {{"type", "charProperties"}, {"index", -1}, {"props", json::array()}});
-  }
 }
 
 void StudioApp::SelectInitialCharacter() {
@@ -1768,6 +1824,9 @@ void StudioApp::PushLibraryData() {
   json arr = json::array();
   for (int i = 0; i < static_cast<int>(m_allChars.size()); ++i) {
     const auto& ch = m_allChars[i];
+    const fs::path previewFile = FindCharacterPreviewFile(ch);
+    const bool previewIsGif =
+        !previewFile.empty() && ToLowerWide(previewFile.extension().wstring()) == L".gif";
     arr.push_back({
         {"index", i},
         {"title", WideToUtf8(ch.title)},
@@ -1775,7 +1834,8 @@ void StudioApp::PushLibraryData() {
         {"fullPath", WideToUtf8(ch.fullPath)},
         {"sid", WideToUtf8(ch.sid)},
         {"workshopId", WideToUtf8(ch.workshopId)},
-        {"hasPreview", !FindCharacterPreviewFile(ch).empty()},
+        {"hasPreview", !previewFile.empty()},
+        {"previewIsGif", previewIsGif},
     });
   }
   const bool openExport = m_openExportOnLibraryReady;
@@ -1811,6 +1871,7 @@ void StudioApp::PushLibraryData() {
       {"platform", "windows"},
       {"selectedIndex", m_selectedIndex},
       {"uiTheme", m_uiTheme},
+      {"uiPrefs", m_config.uiPrefs},
       {"gpuPreference", m_config.gpuPreference},
       {"weMyProjectsDir", WideToUtf8(m_config.weMyProjectsDir)},
       {"weWorkshopDir", WideToUtf8(m_config.weWorkshopDir)},
@@ -2188,6 +2249,8 @@ void StudioApp::ShowStudioWindow() {
   }
   ShowWindow(m_hwnd, SW_SHOW);
   if (IsIconic(m_hwnd)) ShowWindow(m_hwnd, SW_RESTORE);
+  SetWebViewMemoryTarget(m_webview.Get(), false);
+  SetWebViewMemoryTarget(m_devWebview.Get(), false);
   SetForegroundWindow(m_hwnd);
   m_clickFxOverlay.SyncToOwner();
   SyncFullscreenWallpaperPause();
@@ -2309,7 +2372,7 @@ void StudioApp::ExitApp() {
   m_exiting = true;
   m_clickFxOverlay.Shutdown();
   StopStudioViewport();
-  m_wallpaperHost.Stop();
+  m_wallpaperHost.Stop(true);
   RemoveTrayIcon();
   DestroyStudioWebView();
   DestroyWindow(m_hwnd);
@@ -3012,8 +3075,7 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
       PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "import"}, {"error", res.error}});
       return;
     }
-    RefreshLibrary();
-    SelectCharacterByPath(res.targetDir.wstring());
+    RefreshLibrary(res.targetDir.wstring());
     PostJson(m_webview.Get(), {
         {"type", "modalSuccess"},
         {"modal", "import"},
@@ -3351,7 +3413,42 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     SaveConfig(m_config);
     m_wallpaperHost.SetFps(fps);
     PushWallpaperState();
+  } else if (type == "saveUiPrefs") {
+    if (msg.contains("prefs") && msg["prefs"].is_object()) {
+      bool changed = false;
+      for (const auto& [k, v] : msg["prefs"].items()) {
+        if (!IsAllowedUiPrefKey(k) || !v.is_string()) continue;
+        const std::string val = v.get<std::string>();
+        if (val.size() > 128) continue;
+        auto it = m_config.uiPrefs.find(k);
+        if (it == m_config.uiPrefs.end() || it->second != val) {
+          m_config.uiPrefs[k] = val;
+          changed = true;
+        }
+        if (k == "shittim_theme" && (val == "plana" || val == "arona")) {
+          if (m_config.uiTheme != val || m_uiTheme != val) {
+            m_config.uiTheme = val;
+            m_uiTheme = val;
+            changed = true;
+          }
+        }
+      }
+      if (changed) SaveConfig(m_config);
+    }
   } else if (type == "setGpuPreference") {
+    if (msg.contains("uiPrefs") && msg["uiPrefs"].is_object()) {
+      for (const auto& [k, v] : msg["uiPrefs"].items()) {
+        if (!IsAllowedUiPrefKey(k) || !v.is_string()) continue;
+        const std::string val = v.get<std::string>();
+        if (val.size() <= 128) {
+          m_config.uiPrefs[k] = val;
+          if (k == "shittim_theme" && (val == "plana" || val == "arona")) {
+            m_config.uiTheme = val;
+            m_uiTheme = val;
+          }
+        }
+      }
+    }
     const std::string next = msg.value("value", "igpu");
     if ((next == "igpu" || next == "dgpu") && next != m_config.gpuPreference) {
       const bool oldStudioDgpu = UseDiscreteGpuForStudio(m_config.gpuPreference);
@@ -3451,6 +3548,19 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     applyPb("playbackOnBattery", m_config.playbackOnBattery, false, true);
     if (msg.contains("autoCheckUpdates") && msg["autoCheckUpdates"].is_boolean()) {
       m_config.autoCheckUpdates = msg["autoCheckUpdates"].get<bool>();
+    }
+    if (msg.contains("uiPrefs") && msg["uiPrefs"].is_object()) {
+      for (const auto& [k, v] : msg["uiPrefs"].items()) {
+        if (!IsAllowedUiPrefKey(k) || !v.is_string()) continue;
+        const std::string val = v.get<std::string>();
+        if (val.size() <= 128) {
+          m_config.uiPrefs[k] = val;
+          if (k == "shittim_theme" && (val == "plana" || val == "arona")) {
+            m_config.uiTheme = val;
+            m_uiTheme = val;
+          }
+        }
+      }
     }
     SaveConfig(m_config);
     SyncPlaybackPolicyToHost();

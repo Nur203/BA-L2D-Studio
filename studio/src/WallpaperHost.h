@@ -4,8 +4,14 @@
 #include <wrl.h>
 #include <WebView2.h>
 
+#include <atomic>
+#include <condition_variable>
+#include <cstdint>
+#include <deque>
 #include <filesystem>
+#include <mutex>
 #include <string>
+#include <thread>
 
 struct WallpaperPlaybackPolicy {
   std::string otherFocused = "keep_running";       // keep_running, mute, pause
@@ -29,7 +35,7 @@ class WallpaperHost {
              bool muted,
              bool preferDiscreteGpu,
              HWND studioHwnd);
-  void Stop();
+  void Stop(bool waitForExit = false);
   bool SwitchCharacter(const std::filesystem::path& characterDir);
   void SetManualPaused(bool paused);
   void SetMuted(bool muted);
@@ -58,12 +64,12 @@ class WallpaperHost {
                    bool muted,
                    bool preferDiscreteGpu,
                    HWND studioHwnd);
-  void StopNative();
+  void StopNative(bool waitForExit = false);
   bool IsNativeProcessAlive() const;
-  bool ConnectNativePipe(DWORD timeoutMs);
-  void CloseNativePipe();
-  void DrainNativePipe();
-  bool SendNativeJsonLine(const std::string& jsonLine, DWORD connectTimeoutMs, DWORD waitReplyMs = 0, std::string* outReply = nullptr, const char* expectedCmd = nullptr);
+  void EnsureIpcWorker();
+  void ShutdownIpcWorker();
+  void IpcWorkerLoop();
+  void EnqueueNativeCmd(const std::string& coalesceKey, std::string jsonLine, DWORD connectTimeoutMs = 2500);
 
   bool AttachToDesktop();
   void InitWebView();
@@ -80,11 +86,37 @@ class WallpaperHost {
   bool m_nativeMode = false;
   bool m_autoStopped = false;
   std::wstring m_nativeExe;
+  struct NativeIpcTask {
+    enum class Kind { Command, StopProcess };
+    Kind kind = Kind::Command;
+    uint64_t generation = 0;
+    std::string coalesceKey;
+    std::string jsonLine;
+    DWORD connectTimeoutMs = 2500;
+    HANDLE proc = nullptr;
+    HANDLE job = nullptr;
+    std::wstring pipeName;
+  };
+
+  std::atomic<uint64_t> m_nativeGen{0};
   HANDLE m_nativeJob = nullptr;
   HANDLE m_nativeProcess = nullptr;
   DWORD m_nativePid = 0;
-  HANDLE m_nativePipe = INVALID_HANDLE_VALUE;
   std::wstring m_nativePipeName;
+
+  // Worker-owned pipe + IPC queue
+  HANDLE m_nativePipe = INVALID_HANDLE_VALUE;
+  uint64_t m_nativePipeOwnedGen = 0;
+  std::mutex m_ipcMutex;
+  std::condition_variable m_ipcCv;
+  std::condition_variable m_ipcDoneCv;
+  std::deque<NativeIpcTask> m_ipcQueue;
+  std::thread m_ipcThread;
+  bool m_ipcStop = false;
+  bool m_ipcBusy = false;
+  uint64_t m_ipcActiveGen = 0;
+  HANDLE m_ipcActiveProc = nullptr;
+  std::wstring m_ipcActivePipeName;
   bool m_manualPaused = false;
   bool m_autoPaused = false;
   bool m_sessionLocked = false;

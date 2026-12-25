@@ -126,6 +126,26 @@ std::wstring ResolveNativePlayerExe(const std::wstring& exeDirOverride,
   return {};
 }
 
+bool IsAllowedUiPrefKey(const std::string& key) {
+  static constexpr const char* kAllowed[] = {
+      "shittim_theme",
+      "shittim_bgm_enabled",
+      "shittim_bgm_track",
+      "shittim_bgm_vol",
+      "ba_grid_dens",
+      "shittim_panel_width",
+      "shittim_live_classroom",
+      "shittim_clean_ui",
+      "shittim_show_subtitles",
+      "shittim_subtitle_style",
+      "shittim_click_fx",
+  };
+  for (const char* k : kAllowed) {
+    if (key == k) return true;
+  }
+  return false;
+}
+
 std::wstring GetConfigPath() {
   const fs::path dir = studio::platform::GetUserConfigDir();
   if (dir.empty()) return {};
@@ -229,6 +249,14 @@ StudioConfig LoadConfig(const std::wstring& pathOverride, const std::wstring& ex
         }
       }
     }
+    if (j.contains("uiPrefs") && j["uiPrefs"].is_object()) {
+      for (const auto& [k, v] : j["uiPrefs"].items()) {
+        if (IsAllowedUiPrefKey(k) && v.is_string()) {
+          const std::string val = v.get<std::string>();
+          if (val.size() <= 128) cfg.uiPrefs[k] = val;
+        }
+      }
+    }
   }
 
   // Auto-detect BAAD & AssetStudio CLI on first run if not yet configured
@@ -323,6 +351,7 @@ bool SaveConfig(const StudioConfig& cfg, const std::wstring& pathOverride) {
       {"autoCheckUpdates", cfg.autoCheckUpdates},
       {"baadDir", WideToUtf8(cfg.baadDir)},
       {"assetStudioCliPath", WideToUtf8(cfg.assetStudioCliPath)},
+      {"uiPrefs", cfg.uiPrefs},
   };
 
   return studio::platform::AtomicWriteFile(p, j.dump(2) + "\n");

@@ -43,7 +43,7 @@ class StudioApp {
   void PostJson(ICoreWebView2* target, const nlohmann::json& msg);
   void BeginViewportRevealWatch();
   void FinishViewportReveal();
-  void RefreshLibrary();
+  void RefreshLibrary(const std::wstring& selectPath = {});
   void SelectCharacter(int charIdx);
   void SelectCharacterByPath(const std::wstring& fullPath);
   void SelectInitialCharacter();
@@ -141,6 +141,9 @@ class StudioApp {
   std::mutex m_scanMutex;
   std::vector<CharacterEntry> m_scannedChars;
   std::thread m_scanThread;
+  bool m_scanInFlight = false;
+  bool m_rescanQueued = false;
+  std::wstring m_pendingSelectPath;
 
   HBRUSH m_bgBrush = nullptr;
 

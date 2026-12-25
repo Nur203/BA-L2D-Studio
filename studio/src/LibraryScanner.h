@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -38,7 +39,10 @@ struct StudioConfig {
   std::string uiTheme = "arona";       // "arona" or "plana"
   std::wstring baadDir;
   std::wstring assetStudioCliPath;
+  std::map<std::string, std::string> uiPrefs;
 };
+
+bool IsAllowedUiPrefKey(const std::string& key);
 
 inline bool UseDiscreteGpuForStudio(const std::string& pref) {
   return pref == "dgpu";

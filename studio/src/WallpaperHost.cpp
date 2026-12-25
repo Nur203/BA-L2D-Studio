@@ -520,43 +520,41 @@ std::wstring QuoteWin32Arg(const std::wstring& arg) {
   return out;
 }
 
-}  // namespace
-
-WallpaperHost* WallpaperHost::s_activeInstance = nullptr;
-
-WallpaperHost::~WallpaperHost() {
-  Stop();
+bool IsHandleAlive(HANDLE proc) {
+  return proc != nullptr && WaitForSingleObject(proc, 0) == WAIT_TIMEOUT;
 }
 
-bool WallpaperHost::IsRunning() const {
-  return m_running && (!m_nativeMode || m_autoStopped || IsNativeProcessAlive());
-}
-
-bool WallpaperHost::IsNativeProcessAlive() const {
-  return m_nativeProcess != nullptr && WaitForSingleObject(m_nativeProcess, 0) == WAIT_TIMEOUT;
-}
-
-void WallpaperHost::CloseNativePipe() {
-  if (m_nativePipe != INVALID_HANDLE_VALUE) {
-    CloseHandle(m_nativePipe);
-    m_nativePipe = INVALID_HANDLE_VALUE;
+void ClosePipeHandle(HANDLE& pipe, uint64_t& ownedGen) {
+  if (pipe != INVALID_HANDLE_VALUE) {
+    CloseHandle(pipe);
+    pipe = INVALID_HANDLE_VALUE;
   }
+  ownedGen = 0;
 }
 
-bool WallpaperHost::ConnectNativePipe(DWORD timeoutMs) {
-  if (m_nativePipe != INVALID_HANDLE_VALUE) return true;
-  if (m_nativePipeName.empty()) return false;
+bool ConnectPipeHandle(HANDLE& pipe,
+                       uint64_t& ownedGen,
+                       uint64_t gen,
+                       const std::wstring& pipeName,
+                       HANDLE proc,
+                       const std::atomic<uint64_t>* activeGen,
+                       DWORD timeoutMs) {
+  if (pipe != INVALID_HANDLE_VALUE && ownedGen == gen) return true;
+  ClosePipeHandle(pipe, ownedGen);
+  if (pipeName.empty()) return false;
   const ULONGLONG start = GetTickCount64();
   for (;;) {
-    if (!IsNativeProcessAlive()) return false;
-    HANDLE h = CreateFileW(m_nativePipeName.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr,
+    if (activeGen && activeGen->load() != gen) return false;
+    if (!IsHandleAlive(proc)) return false;
+    HANDLE h = CreateFileW(pipeName.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr,
                            OPEN_EXISTING, FILE_FLAG_OVERLAPPED, nullptr);
     if (h != INVALID_HANDLE_VALUE) {
-      m_nativePipe = h;
+      pipe = h;
+      ownedGen = gen;
       return true;
     }
     if (GetLastError() == ERROR_PIPE_BUSY) {
-      WaitNamedPipeW(m_nativePipeName.c_str(), 50);
+      WaitNamedPipeW(pipeName.c_str(), 50);
     } else {
       Sleep(25);
     }
@@ -564,29 +562,29 @@ bool WallpaperHost::ConnectNativePipe(DWORD timeoutMs) {
   }
 }
 
-void WallpaperHost::DrainNativePipe() {
-  if (m_nativePipe == INVALID_HANDLE_VALUE) return;
+void DrainPipeHandle(HANDLE pipe) {
+  if (pipe == INVALID_HANDLE_VALUE) return;
   char buf[1024];
   for (int i = 0; i < 64; ++i) {
     DWORD avail = 0;
-    if (!PeekNamedPipe(m_nativePipe, nullptr, 0, nullptr, &avail, nullptr) || avail == 0) break;
+    if (!PeekNamedPipe(pipe, nullptr, 0, nullptr, &avail, nullptr) || avail == 0) break;
     HANDLE evt = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     if (!evt) break;
     OVERLAPPED ov{};
     ov.hEvent = evt;
     DWORD read = 0;
     const DWORD toRead = std::min<DWORD>(avail, sizeof(buf));
-    BOOL ok = ReadFile(m_nativePipe, buf, toRead, &read, &ov);
+    BOOL ok = ReadFile(pipe, buf, toRead, &read, &ov);
     if (!ok) {
       if (GetLastError() == ERROR_IO_PENDING) {
         if (WaitForSingleObject(evt, 50) == WAIT_TIMEOUT) {
-          CancelIoEx(m_nativePipe, &ov);
+          CancelIoEx(pipe, &ov);
           DWORD unused = 0;
-          GetOverlappedResult(m_nativePipe, &ov, &unused, TRUE);
+          GetOverlappedResult(pipe, &ov, &unused, TRUE);
           CloseHandle(evt);
           break;
         }
-        GetOverlappedResult(m_nativePipe, &ov, &read, FALSE);
+        GetOverlappedResult(pipe, &ov, &read, FALSE);
       } else {
         CloseHandle(evt);
         break;
@@ -597,18 +595,26 @@ void WallpaperHost::DrainNativePipe() {
   }
 }
 
-bool WallpaperHost::SendNativeJsonLine(const std::string& jsonLine, DWORD connectTimeoutMs, DWORD waitReplyMs, std::string* outReply, const char* expectedCmd) {
-  if (outReply) outReply->clear();
+bool SendPipeJsonLine(HANDLE& pipe,
+                      uint64_t& ownedGen,
+                      uint64_t gen,
+                      const std::wstring& pipeName,
+                      HANDLE proc,
+                      const std::atomic<uint64_t>* activeGen,
+                      const std::string& jsonLine,
+                      DWORD connectTimeoutMs,
+                      DWORD waitReplyMs = 0) {
   std::string line = jsonLine;
   if (line.empty() || line.back() != '\n') line.push_back('\n');
 
   for (int attempt = 0; attempt < 2; ++attempt) {
-    if (!IsNativeProcessAlive()) {
-      CloseNativePipe();
+    if (activeGen && activeGen->load() != gen) return false;
+    if (!IsHandleAlive(proc)) {
+      ClosePipeHandle(pipe, ownedGen);
       return false;
     }
-    if (!ConnectNativePipe(connectTimeoutMs)) return false;
-    DrainNativePipe();
+    if (!ConnectPipeHandle(pipe, ownedGen, gen, pipeName, proc, activeGen, connectTimeoutMs)) return false;
+    DrainPipeHandle(pipe);
 
     HANDLE writeEvt = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     if (!writeEvt) return false;
@@ -621,17 +627,17 @@ bool WallpaperHost::SendNativeJsonLine(const std::string& jsonLine, DWORD connec
       ov.hEvent = writeEvt;
       DWORD written = 0;
       const DWORD chunk = static_cast<DWORD>(std::min<size_t>(line.size() - offset, 64u * 1024u));
-      BOOL ok = WriteFile(m_nativePipe, line.data() + offset, chunk, &written, &ov);
+      BOOL ok = WriteFile(pipe, line.data() + offset, chunk, &written, &ov);
       if (!ok) {
         if (GetLastError() == ERROR_IO_PENDING) {
           if (WaitForSingleObject(writeEvt, 500) == WAIT_TIMEOUT) {
-            CancelIoEx(m_nativePipe, &ov);
+            CancelIoEx(pipe, &ov);
             DWORD unused = 0;
-            GetOverlappedResult(m_nativePipe, &ov, &unused, TRUE);
+            GetOverlappedResult(pipe, &ov, &unused, TRUE);
             writeOk = false;
             break;
           }
-          if (!GetOverlappedResult(m_nativePipe, &ov, &written, FALSE)) {
+          if (!GetOverlappedResult(pipe, &ov, &written, FALSE)) {
             writeOk = false;
             break;
           }
@@ -649,14 +655,12 @@ bool WallpaperHost::SendNativeJsonLine(const std::string& jsonLine, DWORD connec
     CloseHandle(writeEvt);
 
     if (!writeOk) {
-      CloseNativePipe();
-      if (attempt == 0 && IsNativeProcessAlive()) continue;
+      ClosePipeHandle(pipe, ownedGen);
+      if (attempt == 0 && IsHandleAlive(proc) && (!activeGen || activeGen->load() == gen)) continue;
       return false;
     }
 
     if (waitReplyMs > 0) {
-      bool gotReply = false;
-      std::string replyBuf;
       HANDLE readEvt = CreateEventW(nullptr, TRUE, FALSE, nullptr);
       if (readEvt) {
         const ULONGLONG deadline = GetTickCount64() + waitReplyMs;
@@ -667,50 +671,161 @@ bool WallpaperHost::SendNativeJsonLine(const std::string& jsonLine, DWORD connec
           OVERLAPPED ov{};
           ov.hEvent = readEvt;
           DWORD read = 0;
-          BOOL ok = ReadFile(m_nativePipe, buf, sizeof(buf), &read, &ov);
+          BOOL ok = ReadFile(pipe, buf, sizeof(buf), &read, &ov);
           if (!ok) {
             if (GetLastError() == ERROR_IO_PENDING) {
               if (WaitForSingleObject(readEvt, static_cast<DWORD>(rem)) == WAIT_TIMEOUT) {
-                CancelIoEx(m_nativePipe, &ov);
+                CancelIoEx(pipe, &ov);
                 DWORD unused = 0;
-                GetOverlappedResult(m_nativePipe, &ov, &unused, TRUE);
+                GetOverlappedResult(pipe, &ov, &unused, TRUE);
                 break;
               }
-              if (!GetOverlappedResult(m_nativePipe, &ov, &read, FALSE) || read == 0) break;
+              if (!GetOverlappedResult(pipe, &ov, &read, FALSE) || read == 0) break;
             } else {
               break;
             }
           } else if (read == 0) {
             break;
           }
-          replyBuf.append(buf, read);
-          size_t nl = 0;
-          while ((nl = replyBuf.find('\n')) != std::string::npos) {
-            std::string candidate = replyBuf.substr(0, nl);
-            replyBuf.erase(0, nl + 1);
-            if (!candidate.empty() && candidate.back() == '\r') candidate.pop_back();
-            if (expectedCmd && *expectedCmd) {
-              const auto j = nlohmann::json::parse(candidate, nullptr, false);
-              if (j.is_discarded() || !j.is_object() || j.value("cmd", "") != expectedCmd) {
-                continue;
-              }
-            }
-            if (outReply) *outReply = std::move(candidate);
-            gotReply = true;
-            break;
-          }
-          if (gotReply) break;
+          if (memchr(buf, '\n', read) != nullptr) break;
         }
         CloseHandle(readEvt);
-      }
-      if (outReply && !gotReply) {
-        CloseNativePipe();
-        return false;
       }
     }
     return true;
   }
   return false;
+}
+
+}  // namespace
+
+WallpaperHost* WallpaperHost::s_activeInstance = nullptr;
+
+WallpaperHost::~WallpaperHost() {
+  Stop(true);
+  ShutdownIpcWorker();
+}
+
+bool WallpaperHost::IsRunning() const {
+  return m_running && (!m_nativeMode || m_autoStopped || IsNativeProcessAlive());
+}
+
+bool WallpaperHost::IsNativeProcessAlive() const {
+  return m_nativeProcess != nullptr && WaitForSingleObject(m_nativeProcess, 0) == WAIT_TIMEOUT;
+}
+
+void WallpaperHost::EnsureIpcWorker() {
+  if (m_ipcThread.joinable()) return;
+  m_ipcStop = false;
+  m_ipcThread = std::thread([this]() { IpcWorkerLoop(); });
+}
+
+void WallpaperHost::ShutdownIpcWorker() {
+  if (!m_ipcThread.joinable()) return;
+  {
+    std::lock_guard<std::mutex> lk(m_ipcMutex);
+    m_ipcStop = true;
+  }
+  m_ipcCv.notify_all();
+  m_ipcThread.join();
+  ClosePipeHandle(m_nativePipe, m_nativePipeOwnedGen);
+}
+
+void WallpaperHost::EnqueueNativeCmd(const std::string& coalesceKey, std::string jsonLine, DWORD connectTimeoutMs) {
+  EnsureIpcWorker();
+  const uint64_t gen = m_nativeGen.load();
+  {
+    std::lock_guard<std::mutex> lk(m_ipcMutex);
+    if (!coalesceKey.empty()) {
+      for (auto it = m_ipcQueue.begin(); it != m_ipcQueue.end();) {
+        if (it->kind == NativeIpcTask::Kind::Command && it->generation == gen &&
+            it->coalesceKey == coalesceKey) {
+          it = m_ipcQueue.erase(it);
+        } else {
+          ++it;
+        }
+      }
+    }
+    NativeIpcTask task;
+    task.kind = NativeIpcTask::Kind::Command;
+    task.generation = gen;
+    task.coalesceKey = coalesceKey;
+    task.jsonLine = std::move(jsonLine);
+    task.connectTimeoutMs = connectTimeoutMs;
+    m_ipcQueue.push_back(std::move(task));
+  }
+  m_ipcCv.notify_one();
+}
+
+void WallpaperHost::IpcWorkerLoop() {
+  for (;;) {
+    NativeIpcTask task;
+    {
+      std::unique_lock<std::mutex> lk(m_ipcMutex);
+      m_ipcCv.wait(lk, [this]() { return m_ipcStop || !m_ipcQueue.empty(); });
+      if (m_ipcQueue.empty()) {
+        if (m_ipcStop) break;
+        continue;
+      }
+      task = std::move(m_ipcQueue.front());
+      m_ipcQueue.pop_front();
+      m_ipcBusy = true;
+    }
+
+    if (task.kind == NativeIpcTask::Kind::StopProcess) {
+      if (IsHandleAlive(task.proc) && !task.pipeName.empty()) {
+        if (m_nativePipe != INVALID_HANDLE_VALUE && m_nativePipeOwnedGen == task.generation) {
+          SendPipeJsonLine(m_nativePipe, m_nativePipeOwnedGen, task.generation, task.pipeName,
+                           task.proc, nullptr, "{\"cmd\":\"quit\"}\n", 400, 200);
+          ClosePipeHandle(m_nativePipe, m_nativePipeOwnedGen);
+        } else {
+          HANDLE tempPipe = INVALID_HANDLE_VALUE;
+          uint64_t tempGen = 0;
+          SendPipeJsonLine(tempPipe, tempGen, task.generation, task.pipeName,
+                           task.proc, nullptr, "{\"cmd\":\"quit\"}\n", 400, 200);
+          ClosePipeHandle(tempPipe, tempGen);
+        }
+      } else if (m_nativePipe != INVALID_HANDLE_VALUE && m_nativePipeOwnedGen == task.generation) {
+        ClosePipeHandle(m_nativePipe, m_nativePipeOwnedGen);
+      }
+
+      if (task.proc) {
+        if (WaitForSingleObject(task.proc, 1500) == WAIT_TIMEOUT) {
+          if (task.job) {
+            TerminateJobObject(task.job, 0);
+          } else {
+            TerminateProcess(task.proc, 0);
+          }
+          WaitForSingleObject(task.proc, 500);
+        }
+        CloseHandle(task.proc);
+      }
+      if (task.job) {
+        CloseHandle(task.job);
+      }
+    } else if (!m_ipcStop && task.generation == m_nativeGen.load()) {
+      HANDLE activeProc = nullptr;
+      std::wstring activePipeName;
+      {
+        std::lock_guard<std::mutex> lk(m_ipcMutex);
+        if (m_ipcActiveGen == task.generation) {
+          activeProc = m_ipcActiveProc;
+          activePipeName = m_ipcActivePipeName;
+        }
+      }
+      if (activeProc && !activePipeName.empty()) {
+        SendPipeJsonLine(m_nativePipe, m_nativePipeOwnedGen, task.generation, activePipeName,
+                         activeProc, &m_nativeGen, task.jsonLine, task.connectTimeoutMs, 0);
+      }
+    }
+
+    {
+      std::lock_guard<std::mutex> lk(m_ipcMutex);
+      m_ipcBusy = false;
+    }
+    m_ipcDoneCv.notify_all();
+  }
+  ClosePipeHandle(m_nativePipe, m_nativePipeOwnedGen);
 }
 
 bool WallpaperHost::StartNative(const fs::path& playerExe,
@@ -720,7 +835,9 @@ bool WallpaperHost::StartNative(const fs::path& playerExe,
                                 bool muted,
                                 bool preferDiscreteGpu,
                                 HWND studioHwnd) {
-  m_nativePipeName = L"\\\\.\\pipe\\BA_L2D_Player_" + std::to_wstring(GetCurrentProcessId());
+  const uint64_t gen = m_nativeGen.fetch_add(1) + 1;
+  m_nativePipeName = L"\\\\.\\pipe\\BA_L2D_Player_" + std::to_wstring(GetCurrentProcessId()) +
+                     L"_" + std::to_wstring(gen);
 
   std::wstring cmdLine = QuoteWin32Arg(playerExe.wstring());
   cmdLine += L" --renderer gpu";
@@ -789,33 +906,61 @@ bool WallpaperHost::StartNative(const fs::path& playerExe,
   m_sessionLocked = false;
   m_lastEffectivePaused = false;
   m_studioHwnd = studioHwnd;
+  EnsureIpcWorker();
+  {
+    std::lock_guard<std::mutex> lk(m_ipcMutex);
+    m_ipcActiveGen = gen;
+    m_ipcActiveProc = pi.hProcess;
+    m_ipcActivePipeName = m_nativePipeName;
+  }
   return true;
 }
 
-void WallpaperHost::StopNative() {
-  if (IsNativeProcessAlive()) {
-    SendNativeJsonLine("{\"cmd\":\"quit\"}\n", 1500, 300);
-  }
-  CloseNativePipe();
-  if (m_nativeProcess) {
-    if (WaitForSingleObject(m_nativeProcess, 2000) == WAIT_TIMEOUT) {
-      if (m_nativeJob) {
-        TerminateJobObject(m_nativeJob, 0);
-      } else {
-        TerminateProcess(m_nativeProcess, 0);
-      }
-      WaitForSingleObject(m_nativeProcess, 500);
-    }
-    CloseHandle(m_nativeProcess);
-    m_nativeProcess = nullptr;
-  }
+void WallpaperHost::StopNative(bool waitForExit) {
+  const uint64_t prevGen = m_nativeGen.fetch_add(1);
+  HANDLE proc = m_nativeProcess;
+  HANDLE job = m_nativeJob;
+  std::wstring pipeName = std::move(m_nativePipeName);
+  m_nativeProcess = nullptr;
+  m_nativeJob = nullptr;
   m_nativePid = 0;
-  if (m_nativeJob) {
-    CloseHandle(m_nativeJob);
-    m_nativeJob = nullptr;
-  }
   m_nativePipeName.clear();
   m_nativeMode = false;
+
+  if (proc || job || !pipeName.empty()) {
+    EnsureIpcWorker();
+    {
+      std::lock_guard<std::mutex> lk(m_ipcMutex);
+      m_ipcActiveGen = 0;
+      m_ipcActiveProc = nullptr;
+      m_ipcActivePipeName.clear();
+      for (auto it = m_ipcQueue.begin(); it != m_ipcQueue.end();) {
+        if (it->kind == NativeIpcTask::Kind::Command) {
+          it = m_ipcQueue.erase(it);
+        } else {
+          ++it;
+        }
+      }
+      NativeIpcTask stopTask;
+      stopTask.kind = NativeIpcTask::Kind::StopProcess;
+      stopTask.generation = prevGen;
+      stopTask.proc = proc;
+      stopTask.job = job;
+      stopTask.pipeName = std::move(pipeName);
+      m_ipcQueue.push_back(std::move(stopTask));
+    }
+    m_ipcCv.notify_one();
+  } else if (m_ipcThread.joinable()) {
+    std::lock_guard<std::mutex> lk(m_ipcMutex);
+    m_ipcActiveGen = 0;
+    m_ipcActiveProc = nullptr;
+    m_ipcActivePipeName.clear();
+  }
+
+  if (waitForExit && m_ipcThread.joinable()) {
+    std::unique_lock<std::mutex> lk(m_ipcMutex);
+    m_ipcDoneCv.wait(lk, [this]() { return !m_ipcBusy && m_ipcQueue.empty(); });
+  }
 }
 
 bool WallpaperHost::Start(HINSTANCE hInstance,
@@ -914,13 +1059,17 @@ bool WallpaperHost::Start(HINSTANCE hInstance,
   return true;
 }
 
-void WallpaperHost::Stop() {
+void WallpaperHost::Stop(bool waitForExit) {
   m_autoStopped = false;
   m_autoMuted = false;
   if (m_nativeMode || m_nativeProcess || m_nativeJob) {
     m_running = false;
-    StopNative();
+    StopNative(waitForExit);
     return;
+  }
+  if (waitForExit && m_ipcThread.joinable()) {
+    std::unique_lock<std::mutex> lk(m_ipcMutex);
+    m_ipcDoneCv.wait(lk, [this]() { return !m_ipcBusy && m_ipcQueue.empty(); });
   }
   if (!m_running && !m_hwnd && !m_controller) return;
   m_running = false;
@@ -949,15 +1098,10 @@ void WallpaperHost::Stop() {
 bool WallpaperHost::SwitchCharacter(const fs::path& characterDir) {
   m_charDir = characterDir;
   if (m_nativeMode) {
-    if (!m_running) return false;
+    if (!m_running || !IsNativeProcessAlive()) return false;
     const nlohmann::json msg = {{"cmd", "load"}, {"charDir", WideToUtf8(characterDir.wstring())}};
-    std::string reply;
-    if (!SendNativeJsonLine(msg.dump() + "\n", 2500, 8000, &reply, "load")) {
-      return false;
-    }
-    const auto parsed = nlohmann::json::parse(reply, nullptr, false);
-    return !parsed.is_discarded() && parsed.is_object() &&
-           parsed.value("cmd", "") == "load" && parsed.value("ok", false);
+    EnqueueNativeCmd("load", msg.dump() + "\n", 2500);
+    return true;
   }
   if (m_webview) {
     m_webview->Navigate(kWallpaperEntry);
@@ -972,7 +1116,7 @@ void WallpaperHost::SetManualPaused(bool paused) {
       const bool eff = m_manualPaused || m_autoPaused || m_sessionLocked;
       m_lastEffectivePaused = eff;
       const nlohmann::json msg = {{"cmd", "setPaused"}, {"value", eff}};
-      SendNativeJsonLine(msg.dump() + "\n", 1500);
+      EnqueueNativeCmd("setPaused", msg.dump() + "\n", 1500);
     }
     return;
   }
@@ -986,7 +1130,7 @@ void WallpaperHost::SetMuted(bool muted) {
   if (m_nativeMode) {
     if (m_running && !m_autoStopped) {
       const nlohmann::json msg = {{"cmd", "setMuted"}, {"value", effMuted}};
-      SendNativeJsonLine(msg.dump() + "\n", 1500);
+      EnqueueNativeCmd("setMuted", msg.dump() + "\n", 1500);
     }
     return;
   }
@@ -1128,16 +1272,14 @@ void WallpaperHost::EvaluatePlaybackPolicy(bool displayAsleep, bool sessionLocke
     const bool effPaused = m_manualPaused || m_autoPaused || m_sessionLocked;
     const bool effMuted = m_muted || m_autoMuted;
     if (effPaused != m_lastEffectivePaused) {
+      m_lastEffectivePaused = effPaused;
       const nlohmann::json msg = {{"cmd", "setPaused"}, {"value", effPaused}};
-      if (SendNativeJsonLine(msg.dump() + "\n", 800)) {
-        m_lastEffectivePaused = effPaused;
-      }
+      EnqueueNativeCmd("setPaused", msg.dump() + "\n", 1500);
     }
     if (effMuted != m_lastEffectiveMuted) {
+      m_lastEffectiveMuted = effMuted;
       const nlohmann::json msg = {{"cmd", "setMuted"}, {"value", effMuted}};
-      if (SendNativeJsonLine(msg.dump() + "\n", 800)) {
-        m_lastEffectiveMuted = effMuted;
-      }
+      EnqueueNativeCmd("setMuted", msg.dump() + "\n", 1500);
     }
     return;
   }
@@ -1162,7 +1304,7 @@ void WallpaperHost::SetFps(int fps) {
   if (m_nativeMode) {
     if (m_running) {
       const nlohmann::json msg = {{"cmd", "setFps"}, {"value", m_fps}};
-      SendNativeJsonLine(msg.dump() + "\n", 1500);
+      EnqueueNativeCmd("setFps", msg.dump() + "\n", 1500);
     }
     return;
   }
@@ -1180,7 +1322,7 @@ void WallpaperHost::applyUserProperties(const std::string& jsonPayload) {
     nlohmann::json props = nlohmann::json::parse(jsonPayload, nullptr, false);
     if (!props.is_discarded() && props.is_object()) {
       const nlohmann::json msg = {{"cmd", "setProps"}, {"props", std::move(props)}};
-      SendNativeJsonLine(msg.dump() + "\n", 1500);
+      EnqueueNativeCmd("setProps", msg.dump() + "\n", 1500);
     }
     return;
   }

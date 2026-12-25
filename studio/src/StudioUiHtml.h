@@ -133,30 +133,36 @@ inline std::string GetStudioUiHtml() {
   .bg-scrim {
     background: var(--scrim);
     pointer-events: none;
-    transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   html.clean-ui .bg-scrim { opacity: 0; }
   html.clean-ui .topbar {
     opacity: 0;
     pointer-events: none;
-    transform: translateY(-100%);
+    transform: translate3d(0, -100%, 0);
   }
   html.clean-ui .workspace-panel {
     position: absolute; top: 0; right: 0; bottom: 0;
     opacity: 0;
     pointer-events: none;
-    transform: translateX(calc(100% + 28px));
+    transform: translate3d(calc(100% + 28px), 0, 0);
   }
   html.clean-ui .panel-resizer {
     position: absolute; top: 0; right: calc(var(--panel-w, 56vw) + 16px); bottom: 0;
     opacity: 0;
     pointer-events: none;
-    transform: translateX(calc(var(--panel-w, 56vw) + 28px));
+    transform: translate3d(calc(var(--panel-w, 56vw) + 28px), 0, 0);
   }
   html.clean-ui .panel-expand-tab {
     opacity: 0 !important;
     pointer-events: none !important;
-    transform: translate(32px, -50%) !important;
+    transform: translate3d(32px, -50%, 0) !important;
+  }
+  html.ui-transitioning .topbar,
+  html.ui-transitioning .workspace-panel,
+  html.ui-transitioning .panel-resizer,
+  html.ui-transitioning .panel-expand-tab {
+    will-change: transform, opacity;
   }
   html.hide-subtitles .speech-bubble { display: none !important; }
   .clean-ui-exit-zone {
@@ -194,7 +200,7 @@ inline std::string GetStudioUiHtml() {
     box-shadow: inset 0 1px 0 var(--spec-edge);
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     z-index: 20;
-    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform, opacity;
   }
   .brand {
@@ -575,7 +581,7 @@ inline std::string GetStudioUiHtml() {
     position: relative; z-index: 6;
     display: flex; align-items: center; justify-content: center;
     touch-action: none;
-    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .panel-resizer::after {
     content: "";
@@ -601,14 +607,22 @@ inline std::string GetStudioUiHtml() {
     border: 1px solid var(--border);
     box-shadow: var(--shadow-panel), inset 0 1px 0 var(--spec-edge);
     display: flex; flex-direction: column; overflow: hidden;
-    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform, opacity;
   }
 
   /* Collapsed Panel State & Restore Edge Tab */
-  .stage-layout.panel-collapsed .panel-resizer,
   .stage-layout.panel-collapsed .workspace-panel {
-    display: none;
+    position: absolute; top: 0; right: 0; bottom: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(calc(100% + 28px), 0, 0);
+  }
+  .stage-layout.panel-collapsed .panel-resizer {
+    position: absolute; top: 0; right: calc(var(--panel-w, 56vw) + 16px); bottom: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(calc(var(--panel-w, 56vw) + 28px), 0, 0);
   }
   .panel-collapse-btn {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -633,8 +647,11 @@ inline std::string GetStudioUiHtml() {
     transform: translate(-50%, -50%) scale(0.96);
   }
   .panel-expand-tab {
-    display: none;
-    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    display: inline-flex;
+    position: absolute; right: 16px; top: 50%;
+    transform: translate3d(28px, -50%, 0);
+    opacity: 0;
+    pointer-events: none;
     z-index: 8;
     padding: 11px 14px 11px 11px;
     border-radius: 999px;
@@ -645,15 +662,17 @@ inline std::string GetStudioUiHtml() {
     font-family: var(--font-display); font-size: 13px; font-weight: 600;
     align-items: center; gap: 6px;
     cursor: pointer;
-    transition: transform 0.16s ease, background 0.16s, border-color 0.16s, color 0.16s, box-shadow 0.16s;
-  }
-  .panel-expand-tab:hover {
-    transform: translate(-2px, -50%);
-    border-color: var(--accent); color: var(--accent);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--accent), inset 0 1px 0 var(--spec-edge);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), background 0.16s, border-color 0.16s, color 0.16s, box-shadow 0.16s;
   }
   .stage-layout.panel-collapsed .panel-expand-tab {
-    display: inline-flex;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, -50%, 0);
+  }
+  .stage-layout.panel-collapsed .panel-expand-tab:hover {
+    transform: translate3d(-2px, -50%, 0);
+    border-color: var(--accent); color: var(--accent);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--accent), inset 0 1px 0 var(--spec-edge);
   }
 
   /* Selected Lobby Hero Strip */
@@ -813,9 +832,15 @@ inline std::string GetStudioUiHtml() {
     border: 1.5px solid var(--border);
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
     cursor: pointer;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, border-color 160ms ease;
+  }
+  #charGrid .card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 185px;
+    contain: layout style paint;
   }
   .card:hover {
+    transform: translate3d(0, -2px, 0);
     border-color: var(--border-strong);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
   }
@@ -859,14 +884,32 @@ inline std::string GetStudioUiHtml() {
   }
 
   /* Compact Inspector Drawer */
+  @keyframes uiPaneIn {
+    from { opacity: 0; transform: translate3d(0, 4px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes uiDrawerIn {
+    from { opacity: 0; transform: translate3d(14px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes uiModalIn {
+    from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.98); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes uiBackdropIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
   .inspector-drawer {
     width: 308px; flex: 0 0 308px;
     border-left: 1px solid var(--border);
     background: var(--glass-strong);
     display: flex; flex-direction: column;
     overflow: hidden;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    animation: uiDrawerIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .inspector-drawer.closed { display: none; }
+  .inspector-drawer.closed { display: none; content-visibility: auto; }
   .drawer-head {
     flex: 0 0 auto;
     padding: 11px 14px;
@@ -992,14 +1035,16 @@ inline std::string GetStudioUiHtml() {
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 9200;
     background: rgba(8, 14, 24, 0.64);
-    display: none; align-items: center; justify-content: center; padding: 18px;
+    display: none; content-visibility: auto; align-items: center; justify-content: center; padding: 18px;
   }
-  .modal-backdrop.open { display: flex; }
+  .modal-backdrop.open { display: flex; content-visibility: visible; animation: uiBackdropIn 180ms ease; }
+  .modal-backdrop.open .modal { animation: uiModalIn 200ms cubic-bezier(0.22, 1, 0.36, 1); }
   #workspacePanel.settings-active > .selected-hero,
   #workspacePanel.settings-active > .roster-toolbar,
   #workspacePanel.settings-active > .workspace-body { display: none !important; }
-  .settings-view { display: none; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
-  #workspacePanel.settings-active > .settings-view { display: flex; }
+  .settings-view { display: none; content-visibility: auto; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+  #workspacePanel.settings-active > .settings-view { display: flex; content-visibility: visible; animation: uiPaneIn 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+  #settingsPaneGeneral:not(.is-hidden), #settingsPaneDevtools:not(.is-hidden) { animation: uiPaneIn 180ms cubic-bezier(0.22, 1, 0.36, 1); }
   .settings-view .modal-body, .settings-view .dt-body { flex: 1; min-height: 0; overflow-y: auto; }
   #btnCloseToTray.is-hidden, #settingsPaneDevtools.is-hidden, #settingsPaneGeneral.is-hidden, #settingsFootGeneral.is-hidden { display: none !important; }
   .modal {
@@ -1138,7 +1183,7 @@ inline std::string GetStudioUiHtml() {
   }
   .dt-body { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
   .dt-pane { display: none; flex-direction: column; gap: 10px; }
-  .dt-pane.active { display: flex; }
+  .dt-pane.active { display: flex; animation: uiPaneIn 180ms cubic-bezier(0.22, 1, 0.36, 1); }
   .dt-sec {
     margin-top: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
     font-family: var(--font-display); font-size: 12.5px; font-weight: 600; color: var(--text-soft);
@@ -2231,6 +2276,60 @@ inline std::string GetStudioUiHtml() {
     panelWidthPx: Number(localStorage.getItem("shittim_panel_width")) || 0,
   };
 
+  const UI_PREF_KEYS = [
+    "shittim_theme",
+    "shittim_bgm_enabled",
+    "shittim_bgm_track",
+    "shittim_bgm_vol",
+    "ba_grid_dens",
+    "shittim_panel_width",
+    "shittim_live_classroom",
+    "shittim_clean_ui",
+    "shittim_show_subtitles",
+    "shittim_subtitle_style",
+    "shittim_click_fx",
+  ];
+  const UI_PREF_KEY_SET = new Set(UI_PREF_KEYS);
+  let isHydratingUiPrefs = false;
+  let uiPrefsMigrated = false;
+  let uiPrefsPending = {};
+  let uiPrefsTimer = 0;
+
+  function collectLocalUiPrefs() {
+    const out = {};
+    for (const k of UI_PREF_KEYS) {
+      try {
+        const v = localStorage.getItem(k);
+        if (v !== null && typeof v === "string" && v.length <= 128) out[k] = v;
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  function flushUiPrefs() {
+    if (uiPrefsTimer) { clearTimeout(uiPrefsTimer); uiPrefsTimer = 0; }
+    const keys = Object.keys(uiPrefsPending);
+    if (!keys.length) return;
+    const prefs = uiPrefsPending;
+    uiPrefsPending = {};
+    try { post({ type: "saveUiPrefs", prefs }); } catch (_) {}
+  }
+
+  function persistUiPref(key, value, opts = {}) {
+    if (!UI_PREF_KEY_SET.has(key)) return;
+    const strVal = String(value);
+    try { localStorage.setItem(key, strVal); } catch (_) {}
+    if (isHydratingUiPrefs) return;
+    uiPrefsPending[key] = strVal;
+    const debounceMs = Number(opts && opts.debounceMs) || 0;
+    if (debounceMs > 0) {
+      if (uiPrefsTimer) clearTimeout(uiPrefsTimer);
+      uiPrefsTimer = setTimeout(flushUiPrefs, debounceMs);
+    } else {
+      flushUiPrefs();
+    }
+  }
+
   const SHITTIM_BGM_TRACKS = {
     aoharu: { label: "Aoharu (Original)", file: "bgm/Track_34_Nor_Aoharu.ogg" },
     aoharu_concert: { label: "Aoharu (Sound Archive Concert)", file: "bgm/Sound_Archive_Concert_Aoharu.ogg" },
@@ -2960,7 +3059,7 @@ inline std::string GetStudioUiHtml() {
 
     function setTrack(trackId, persist = true) {
       state.bgmTrack = resolveTrackId(trackId);
-      if (persist) localStorage.setItem("shittim_bgm_track", state.bgmTrack);
+      if (persist) persistUiPref("shittim_bgm_track", state.bgmTrack);
       syncUi();
       if (state.bgmEnabled) loadTrack(state.bgmTrack);
       else disposeAudio();
@@ -2968,7 +3067,7 @@ inline std::string GetStudioUiHtml() {
 
     function setEnabled(enabled, persist = true) {
       state.bgmEnabled = Boolean(enabled);
-      if (persist) localStorage.setItem("shittim_bgm_enabled", state.bgmEnabled ? "on" : "off");
+      if (persist) persistUiPref("shittim_bgm_enabled", state.bgmEnabled ? "on" : "off");
       syncUi();
       if (state.bgmEnabled) {
         loadTrack(state.bgmTrack);
@@ -2981,7 +3080,7 @@ inline std::string GetStudioUiHtml() {
     function setVolume(vol, persist = true) {
       const v = Math.max(0, Math.min(1, Number(vol) || 0));
       state.bgmVolume = v;
-      if (persist) localStorage.setItem("shittim_bgm_vol", String(v));
+      if (persist) persistUiPref("shittim_bgm_vol", String(v), { debounceMs: 180 });
       syncUi();
       if (audio && !audio.paused) {
         stopFade();
@@ -3243,6 +3342,9 @@ inline std::string GetStudioUiHtml() {
     let rafId = 0;
     let lastDraw = 0;
     let lastStep = 0;
+    let scrollThrottleUntil = 0;
+    let motionBoostUntil = 0;
+    let stageCenterAnim = null;
     let windowFocused = document.hasFocus();
     let studioPaused = false;
     let ready = false;
@@ -3633,8 +3735,29 @@ inline std::string GetStudioUiHtml() {
       try { new ResizeObserver(invalidateStageCenter).observe(stageInteract); } catch (_) {}
     }
 
+    function easeOutCubicBezier(t) {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      const x1 = 0.22, y1 = 1.0, x2 = 0.36, y2 = 1.0;
+      const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+      const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      let u = t;
+      for (let i = 0; i < 5; i++) {
+        const x = ((ax * u + bx) * u + cx) * u - t;
+        const dx = (3 * ax * u + 2 * bx) * u + cx;
+        if (Math.abs(x) < 1e-5 || Math.abs(dx) < 1e-6) break;
+        u = Math.max(0, Math.min(1, u - x / dx));
+      }
+      return ((ay * u + by) * u + cy) * u;
+    }
+
+    function boostMotion(ms = 360) {
+      motionBoostUntil = Math.max(motionBoostUntil, performance.now() + ms);
+      syncLoop();
+    }
+
     function getStageCenterNorm() {
-      if (window.innerWidth <= 960 || state.cleanUi) return 0.5;
+      if (window.innerWidth <= 960 || state.cleanUiMode) return 0.5;
       if (state.panelCollapsed) return 0.48;
       if (stageCenterDirty) {
         stageCenterDirty = false;
@@ -3729,8 +3852,14 @@ inline std::string GetStudioUiHtml() {
 
     function projectClassroom(cw, ch, dt) {
       const stCfg = getDevCfg().stage;
-      const targetAnchor = getStageCenterNorm();
-      camAnchorX = dt > 0 ? camAnchorX + (targetAnchor - camAnchorX) * Math.min(1, dt * 10) : targetAnchor;
+      if (stageCenterAnim) {
+        const p = Math.min(1, (performance.now() - stageCenterAnim.start) / stageCenterAnim.duration);
+        camAnchorX = stageCenterAnim.from + (stageCenterAnim.to - stageCenterAnim.from) * easeOutCubicBezier(p);
+        if (p >= 1) stageCenterAnim = null;
+      } else {
+        const targetAnchor = getStageCenterNorm();
+        camAnchorX = dt > 0 ? camAnchorX + (targetAnchor - camAnchorX) * Math.min(1, dt * 10) : targetAnchor;
+      }
 
       const b = CLASSROOM_STAGE_BOUNDS;
       const baseScale = Math.max(cw / b.w, ch / b.h);
@@ -4644,13 +4773,21 @@ void main() {
       rafId = 0;
       if (!shouldRun()) return;
       rafId = requestAnimationFrame(tick);
-      const frameMs = 1000 / Math.max(15, Math.min(60, getDevCfg().stage.targetFps || 30));
+      let frameMs = 1000 / Math.max(15, Math.min(60, getDevCfg().stage.targetFps || 30));
+      const inHoloTransition = closeMode === "react" || closeMode === "demat" || closeMode === "mat" || closeMode === "exiting";
+      const inMotionBoost = inHoloTransition || Boolean(stageCenterAnim) || now < motionBoostUntil;
+      if (inMotionBoost) {
+        frameMs = 1000 / 60;
+      } else if (now < scrollThrottleUntil) {
+        frameMs = Math.min(Math.max(frameMs * 2, 66), 84);
+      }
       if (lastDraw && (now - lastDraw) < frameMs) return;
 
       const dt = Math.min(Math.max((now - lastStep) / 1000, 0), 0.1);
       lastStep = now;
       lastDraw = now;
       renderFrame(dt);
+      if (inMotionBoost) applyBubbleConfig();
     }
 
     function destroy() {
@@ -5602,7 +5739,17 @@ void main() {
       else if (closeMode === "idle") playClassroomTouch();
     }
 
-    function onLayoutChange() {
+    function onLayoutChange(opts) {
+      invalidateStageCenter();
+      const target = getStageCenterNorm();
+      if (opts && opts.animate && !REDUCED_MOTION && ready && gl && shouldRun()) {
+        stageCenterAnim = { from: camAnchorX, to: target, start: performance.now(), duration: 280 };
+        boostMotion(360);
+        return;
+      }
+      stageCenterAnim = null;
+      camAnchorX = target;
+      if (opts && opts.boost) boostMotion(200);
       if (ready && gl) renderFrame(0);
       else updateHitboxOverlay();
       applyBubbleConfig();
@@ -5736,13 +5883,15 @@ void main() {
     window.addEventListener("focus", () => { windowFocused = true; syncLoop(); });
     window.addEventListener("resize", () => { if (ready && gl) renderFrame(0); applyBubbleConfig(); });
 
+    function noteScroll() { scrollThrottleUntil = performance.now() + 140; }
+
     return {
       loadTheme, destroy, triggerReaction,
       handleStagePointerDown, handleStagePointerMove, handleStagePointerUp,
       handleKeyboardInteract, backToClassroom, replayTransition,
       setExpression, triggerTalk, triggerTestAnim,
       hasCloseAnim, applyClassroomIdle, onLayoutChange, pauseForStudio, resumeFromStudio, syncLoop,
-      getStatus, getBubbleAnchor, updateHitboxOverlay, setStateListener: (fn) => { onStateChanged = fn; },
+      noteScroll, getStatus, getBubbleAnchor, updateHitboxOverlay, setStateListener: (fn) => { onStateChanged = fn; },
     };
   })();
 )HTML";
@@ -5759,22 +5908,37 @@ void main() {
     return Math.max(420, Math.min(maxW, Math.round(px)));
   }
 
-  function applyPanelWidth(px, persist = false) {
+  let uiTransitionTimer = 0;
+  let uiTransitionUntil = 0;
+  function beginUiTransition(ms = 320) {
+    uiTransitionUntil = Math.max(uiTransitionUntil, performance.now() + ms);
+    document.documentElement.classList.add("ui-transitioning");
+    if (uiTransitionTimer) clearTimeout(uiTransitionTimer);
+    uiTransitionTimer = setTimeout(() => {
+      uiTransitionTimer = 0;
+      document.documentElement.classList.remove("ui-transitioning");
+    }, ms);
+  }
+
+  function applyPanelWidth(px, persist = false, boost = false) {
     if (px > 0) {
       const clamped = clampPanelWidth(px);
       state.panelWidthPx = clamped;
       stageLayout.style.setProperty("--panel-w", clamped + "px");
-      if (persist) localStorage.setItem("shittim_panel_width", String(clamped));
+      if (persist) persistUiPref("shittim_panel_width", String(clamped), { debounceMs: 180 });
     } else {
       stageLayout.style.removeProperty("--panel-w");
     }
-    ShittimSpine.onLayoutChange();
+    ShittimSpine.onLayoutChange(boost ? { boost: true } : undefined);
   }
 
-  function setPanelCollapsed(collapsed) {
-    state.panelCollapsed = Boolean(collapsed);
+  function setPanelCollapsed(collapsed, animate = true) {
+    const next = Boolean(collapsed);
+    if (state.panelCollapsed === next) return;
+    state.panelCollapsed = next;
+    if (animate) beginUiTransition(320);
     stageLayout.classList.toggle("panel-collapsed", state.panelCollapsed);
-    ShittimSpine.onLayoutChange();
+    ShittimSpine.onLayoutChange({ animate });
   }
 
   if (state.panelWidthPx >= 420) applyPanelWidth(state.panelWidthPx, false);
@@ -5791,14 +5955,14 @@ void main() {
     });
     panelResizer.addEventListener("pointermove", (e) => {
       if (!dragging) return;
-      applyPanelWidth(window.innerWidth - e.clientX - 16, false);
+      applyPanelWidth(window.innerWidth - e.clientX - 16, false, true);
     });
     const endDrag = (e) => {
       if (!dragging) return;
       dragging = false;
       panelResizer.classList.remove("dragging");
       document.body.style.cursor = "";
-      if (state.panelWidthPx >= 420) localStorage.setItem("shittim_panel_width", String(state.panelWidthPx));
+      if (state.panelWidthPx >= 420) persistUiPref("shittim_panel_width", String(state.panelWidthPx));
       try { panelResizer.releasePointerCapture(e.pointerId); } catch (_) {}
     };
     panelResizer.addEventListener("pointerup", endDrag);
@@ -5819,7 +5983,7 @@ void main() {
     const wasEnabled = state.liveEnabled;
     state.liveMode = mode;
     state.liveEnabled = mode !== "off";
-    if (persist) localStorage.setItem("shittim_live_classroom", mode);
+    if (persist) persistUiPref("shittim_live_classroom", mode);
     updateLiveToggleUi();
     if (state.liveEnabled) {
       if (!wasEnabled) ShittimSpine.loadTheme(state.theme);
@@ -5832,7 +5996,7 @@ void main() {
   function applyTheme(themeName, persist = true) {
     state.theme = themeName === "plana" ? "plana" : "arona";
     document.documentElement.setAttribute("data-theme", state.theme);
-    if (persist) localStorage.setItem("shittim_theme", state.theme);
+    if (persist) persistUiPref("shittim_theme", state.theme);
     if (window.baTransition) window.baTransition.setTheme(state.theme);
     post({ type: "setUiTheme", theme: state.theme });
     document.querySelectorAll(".theme-btn[data-theme-pick]").forEach((b) => {
@@ -5874,15 +6038,15 @@ void main() {
     bd.addEventListener("click", (e) => { if (e.target === bd) closeModal(bd.id); });
   });
 
-  function applyDensity(d) {
+  function applyDensity(d, persist = true) {
     if (!DENS_MAP[d]) d = "md";
     state.density = d;
-    localStorage.setItem("ba_grid_dens", d);
+    if (persist) persistUiPref("ba_grid_dens", d);
     document.documentElement.style.setProperty("--card-min", DENS_MAP[d]);
     document.querySelectorAll(".dens-btn").forEach((b) => b.classList.toggle("active", b.dataset.dens === d));
     document.querySelectorAll("[data-chk]").forEach((s) => { s.textContent = s.dataset.chk === d ? "✓" : ""; });
   }
-  applyDensity(state.density);
+  applyDensity(state.density, false);
 
   function weColorToHex(s) {
     if (!s || typeof s !== "string") return "#ffffff";
@@ -6328,8 +6492,74 @@ void main() {
       post({ type: "openStudio", index: idx });
     });
   }
+)HTML";
+
+  html += R"HTML(
+  const GIF_STATIC_CACHE_MAX = 96;
+  const gifStaticCache = new Map();
+  let gifCacheRev = -1;
+  let gifObserver = null;
+
+  function clearGifStaticCache() {
+    for (const url of gifStaticCache.values()) {
+      try { URL.revokeObjectURL(url); } catch (_) {}
+    }
+    gifStaticCache.clear();
+  }
+
+  function freezeOffscreenGif(img) {
+    if (performance.now() < uiTransitionUntil) return;
+    const key = img.dataset.gifKey;
+    const gifSrc = img.dataset.gifSrc;
+    if (!key || !gifSrc || img.dataset.inView !== "0") return;
+    const cached = gifStaticCache.get(key);
+    if (cached) {
+      if (img.getAttribute("src") !== cached) img.src = cached;
+      return;
+    }
+    if (!img.complete || !img.naturalWidth || img.dataset.capturing === "1" || img.getAttribute("src") !== gifSrc) return;
+    img.dataset.capturing = "1";
+    try {
+      const nw = img.naturalWidth;
+      const nh = img.naturalHeight || nw;
+      const scale = Math.min(1, 256 / Math.max(nw, nh));
+      const cw = Math.max(1, Math.round(nw * scale));
+      const ch = Math.max(1, Math.round(nh * scale));
+      const c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      const ctx = c.getContext("2d");
+      if (!ctx) { delete img.dataset.capturing; return; }
+      ctx.drawImage(img, 0, 0, cw, ch);
+      c.toBlob((blob) => {
+        delete img.dataset.capturing;
+        if (!blob) return;
+        let url = gifStaticCache.get(key);
+        if (!url) {
+          if (gifStaticCache.size >= GIF_STATIC_CACHE_MAX) {
+            const oldestKey = gifStaticCache.keys().next().value;
+            const oldestUrl = gifStaticCache.get(oldestKey);
+            gifStaticCache.delete(oldestKey);
+            try { URL.revokeObjectURL(oldestUrl); } catch (_) {}
+          }
+          url = URL.createObjectURL(blob);
+          gifStaticCache.set(key, url);
+        }
+        if (img.isConnected && img.dataset.inView === "0" && img.getAttribute("src") !== url) {
+          img.src = url;
+        }
+      }, "image/webp", 0.82);
+    } catch (_) {
+      delete img.dataset.capturing;
+    }
+  }
 
   function renderGrid() {
+    if (gifObserver) { gifObserver.disconnect(); gifObserver = null; }
+    if (gifCacheRev !== state.thumbRev) {
+      clearGifStaticCache();
+      gifCacheRev = state.thumbRev;
+    }
     const list = getFilteredChars();
     if (countPill) {
       countPill.textContent = list.length === state.chars.length
@@ -6355,6 +6585,7 @@ void main() {
     }
 
     const frag = document.createDocumentFragment();
+    const gifImgs = [];
     for (const c of list) {
       const card = document.createElement("div");
       card.className = "card" + (c.index === state.selectedIndex ? " selected" : "");
@@ -6363,12 +6594,22 @@ void main() {
 
       const live = isLiveChar(c);
       const thumbUrl = `https://ba-studio.local/__thumb/${c.index}?v=${state.thumbRev}`;
+      const isGif = Boolean(c.hasPreview && c.previewIsGif);
       card.innerHTML = `
         <div class="thumb-fallback"${c.hasPreview ? ' style="display:none"' : ""}>${NO_IMG_SVG}</div>
-        ${c.hasPreview ? `<img src="${thumbUrl}" loading="lazy" alt="" onerror="this.previousElementSibling.style.display='flex';this.remove()">` : ""}
+        ${c.hasPreview ? `<img src="${thumbUrl}" loading="lazy" decoding="async" alt="" onerror="this.previousElementSibling.style.display='flex';this.remove()">` : ""}
         ${live ? `<span class="badge-live">Live</span>` : ""}
         <div class="card-caption">${esc(c.title)}</div>
       `;
+      if (isGif) {
+        const img = card.querySelector("img");
+        if (img) {
+          img.dataset.gifSrc = thumbUrl;
+          img.dataset.gifKey = c.fullPath || c.folderName || String(c.index);
+          img.addEventListener("load", () => freezeOffscreenGif(img));
+          gifImgs.push(img);
+        }
+      }
 
       card.addEventListener("click", () => {
         hideCtxMenu();
@@ -6403,6 +6644,27 @@ void main() {
       frag.appendChild(card);
     }
     grid.appendChild(frag);
+
+    if (gifImgs.length && typeof IntersectionObserver === "function") {
+      const gridPane = el("gridPane");
+      gifObserver = new IntersectionObserver((entries) => {
+        if (performance.now() < uiTransitionUntil) return;
+        for (const entry of entries) {
+          const img = entry.target;
+          if (!img.isConnected) continue;
+          const gifSrc = img.dataset.gifSrc;
+          if (!gifSrc) continue;
+          if (entry.isIntersecting) {
+            img.dataset.inView = "1";
+            if (img.getAttribute("src") !== gifSrc) img.src = gifSrc;
+          } else {
+            img.dataset.inView = "0";
+            freezeOffscreenGif(img);
+          }
+        }
+      }, { root: gridPane || null, rootMargin: "220px 0px" });
+      for (const img of gifImgs) gifObserver.observe(img);
+    }
   }
 
   function renderSelectedHero() {
@@ -7143,9 +7405,13 @@ void main() {
     el("setVoiceMute").checked = Boolean(vCfg.muted);
     ShittimBgm.syncUi();
   }
-  function setCleanUiMode(enabled, persist = true) {
+)HTML";
+
+  html += R"HTML(  function setCleanUiMode(enabled, persist = true) {
     const on = Boolean(enabled);
+    const changed = state.cleanUiMode !== on;
     state.cleanUiMode = on;
+    if (changed && persist) beginUiTransition(320);
     document.documentElement.classList.toggle("clean-ui", on);
     const cb = el("setCleanUiMode");
     if (cb) cb.checked = on;
@@ -7155,8 +7421,9 @@ void main() {
       hideCtxMenu();
       closeSettingsView();
     }
+    if (changed) ShittimSpine.onLayoutChange({ animate: persist });
     if (persist) {
-      try { localStorage.setItem("shittim_clean_ui", on ? "1" : "0"); } catch (_) {}
+      persistUiPref("shittim_clean_ui", on ? "1" : "0");
     }
   }
   function setShowSubtitles(enabled, persist = true) {
@@ -7168,7 +7435,7 @@ void main() {
     const styleRow = el("setSubtitleStyleRow");
     if (styleRow) styleRow.style.display = on ? "" : "none";
     if (persist) {
-      try { localStorage.setItem("shittim_show_subtitles", on ? "1" : "0"); } catch (_) {}
+      persistUiPref("shittim_show_subtitles", on ? "1" : "0");
     }
   }
   function setSubtitleStyle(style, persist = true) {
@@ -7179,7 +7446,7 @@ void main() {
     if (sel) sel.value = next;
     applyBubbleConfig();
     if (persist) {
-      try { localStorage.setItem("shittim_subtitle_style", next); } catch (_) {}
+      persistUiPref("shittim_subtitle_style", next);
     }
   }
   function setClickFx(enabled, persist = true) {
@@ -7190,7 +7457,7 @@ void main() {
     if (window.ShittimClickFx) window.ShittimClickFx.setEnabled(on);
     post({ type: "setClickFx", enabled: on });
     if (persist) {
-      try { localStorage.setItem("shittim_click_fx", on ? "1" : "0"); } catch (_) {}
+      persistUiPref("shittim_click_fx", on ? "1" : "0");
     }
   }
   try {
@@ -7335,6 +7602,7 @@ void main() {
     state.playbackOnBattery = nextPbOnBattery;
     state.autoCheckUpdates = nextAutoCheck;
     closeSettingsView();
+    flushUiPrefs();
     post({
       type: "saveStudioSettings",
       gpuPreference: nextGpu,
@@ -7350,6 +7618,7 @@ void main() {
       playbackDisplayAsleep: nextPbDisplayAsleep,
       playbackOnBattery: nextPbOnBattery,
       autoCheckUpdates: nextAutoCheck,
+      uiPrefs: collectLocalUiPrefs(),
     });
   });
   el("btnRefresh").addEventListener("click", () => {
@@ -7443,7 +7712,10 @@ void main() {
   // Context menu wiring
   window.addEventListener("click", (e) => { if (!ctxMenu.contains(e.target)) hideCtxMenu(); });
   window.addEventListener("blur", hideCtxMenu);
-  el("gridPane").addEventListener("scroll", hideCtxMenu);
+  el("gridPane").addEventListener("scroll", () => {
+    hideCtxMenu();
+    ShittimSpine.noteScroll();
+  }, { passive: true });
   document.addEventListener("contextmenu", (e) => {
     if (!e.target.closest(".card") && e.target.tagName !== "INPUT") {
       e.preventDefault();
@@ -7805,6 +8077,72 @@ void main() {
           }
         }
         if (Array.isArray(msg.presets)) { curatedPresets = msg.presets; renderPresetOptions(el("impPresetSearch") ? el("impPresetSearch").value : ""); }
+)HTML";
+
+  html += R"HTML(        const srvPrefs = (msg.uiPrefs && typeof msg.uiPrefs === "object") ? msg.uiPrefs : null;
+        const srvKeys = srvPrefs ? Object.keys(srvPrefs).filter((k) => UI_PREF_KEY_SET.has(k) && typeof srvPrefs[k] === "string") : [];
+        if (srvKeys.length > 0) {
+          isHydratingUiPrefs = true;
+          try {
+            for (const k of srvKeys) {
+              try { localStorage.setItem(k, srvPrefs[k]); } catch (_) {}
+            }
+            if (typeof srvPrefs.shittim_theme === "string") {
+              const th = srvPrefs.shittim_theme === "plana" ? "plana" : "arona";
+              if (th !== state.theme) applyTheme(th, false);
+            }
+            if (typeof srvPrefs.shittim_bgm_track === "string" && srvPrefs.shittim_bgm_track !== state.bgmTrack) {
+              ShittimBgm.setTrack(srvPrefs.shittim_bgm_track, false);
+            }
+            if (typeof srvPrefs.shittim_bgm_vol === "string") {
+              const v = Number(srvPrefs.shittim_bgm_vol);
+              if (Number.isFinite(v) && v >= 0 && v <= 1 && Math.abs(v - state.bgmVolume) > 1e-4) {
+                ShittimBgm.setVolume(v, false);
+              }
+            }
+            if (typeof srvPrefs.shittim_bgm_enabled === "string") {
+              const on = srvPrefs.shittim_bgm_enabled !== "off";
+              if (on !== state.bgmEnabled) ShittimBgm.setEnabled(on, false);
+            }
+            if (typeof srvPrefs.ba_grid_dens === "string" && DENS_MAP[srvPrefs.ba_grid_dens] && srvPrefs.ba_grid_dens !== state.density) {
+              applyDensity(srvPrefs.ba_grid_dens, false);
+            }
+            if (typeof srvPrefs.shittim_panel_width === "string") {
+              const w = Number(srvPrefs.shittim_panel_width);
+              if (w >= 420 && w !== state.panelWidthPx) applyPanelWidth(w, false);
+            }
+            if (typeof srvPrefs.shittim_live_classroom === "string" && state.liveInitialized) {
+              const raw = srvPrefs.shittim_live_classroom;
+              const mode = REDUCED_MOTION ? "off" : ((raw === "always" || raw === "focus" || raw === "off") ? raw : (raw === "on" ? "focus" : "focus"));
+              if (mode !== state.liveMode) setLiveClassroom(mode, false);
+            }
+            if (typeof srvPrefs.shittim_clean_ui === "string") {
+              const on = srvPrefs.shittim_clean_ui === "1";
+              if (on !== Boolean(state.cleanUiMode)) setCleanUiMode(on, false);
+            }
+            if (typeof srvPrefs.shittim_show_subtitles === "string") {
+              const on = srvPrefs.shittim_show_subtitles !== "0";
+              if (on !== Boolean(state.showSubtitles)) setShowSubtitles(on, false);
+            }
+            if (typeof srvPrefs.shittim_subtitle_style === "string") {
+              const st = srvPrefs.shittim_subtitle_style === "pill" ? "pill" : "comic";
+              if (st !== state.subtitleStyle) setSubtitleStyle(st, false);
+            }
+            if (typeof srvPrefs.shittim_click_fx === "string") {
+              const on = srvPrefs.shittim_click_fx !== "0";
+              if (on !== Boolean(state.clickFxEnabled)) setClickFx(on, false);
+            }
+          } finally {
+            isHydratingUiPrefs = false;
+          }
+        } else if (!uiPrefsMigrated) {
+          uiPrefsMigrated = true;
+          const localPrefs = collectLocalUiPrefs();
+          if (Object.keys(localPrefs).length > 0) {
+            post({ type: "saveUiPrefs", prefs: localPrefs });
+          }
+        }
+
         state.thumbRev++;
         renderGrid();
         renderSelectedHero();

@@ -373,12 +373,42 @@ int main() {
     assert(firstCfg.uiTheme == "arona");
     assert(ScanLibrary({}).empty());
 
+    auto checkUi = [](bool ok, const char* expr) {
+      if (!ok) {
+        std::fprintf(stderr, "smoke_test failed: %s\n", expr);
+        std::abort();
+      }
+    };
     firstCfg.uiTheme = "plana";
     firstCfg.weMyProjectsDir = (tmp / L"custom_projects").wstring();
-    assert(SaveConfig(firstCfg, missingCfg.wstring()));
+    firstCfg.uiPrefs["shittim_theme"] = "plana";
+    firstCfg.uiPrefs["shittim_bgm_vol"] = "0.5";
+    firstCfg.uiPrefs["ba_grid_dens"] = "lg";
+    const bool savedCfg = SaveConfig(firstCfg, missingCfg.wstring());
+    checkUi(savedCfg, "SaveConfig(firstCfg)");
     StudioConfig reloaded = LoadConfig(missingCfg.wstring(), tmp.wstring());
-    assert(reloaded.uiTheme == "plana");
-    assert(reloaded.weMyProjectsDir == (tmp / L"custom_projects").wstring());
+    checkUi(reloaded.uiTheme == "plana", "reloaded.uiTheme == plana");
+    checkUi(reloaded.weMyProjectsDir == (tmp / L"custom_projects").wstring(), "reloaded.weMyProjectsDir");
+    checkUi(reloaded.uiPrefs.size() == 3, "reloaded.uiPrefs.size() == 3");
+    checkUi(reloaded.uiPrefs["shittim_theme"] == "plana", "uiPrefs[shittim_theme]");
+    checkUi(reloaded.uiPrefs["shittim_bgm_vol"] == "0.5", "uiPrefs[shittim_bgm_vol]");
+    checkUi(reloaded.uiPrefs["ba_grid_dens"] == "lg", "uiPrefs[ba_grid_dens]");
+
+    // uiPrefs allowlist & value-type sanitization on LoadConfig
+    {
+      json rawCfg = json::parse(std::ifstream(missingCfg));
+      rawCfg["uiPrefs"]["unknown_pref"] = "should_drop";
+      rawCfg["uiPrefs"]["shittim_click_fx"] = true;  // non-string -> drop
+      rawCfg["uiPrefs"]["shittim_clean_ui"] = std::string(200, 'x');  // >128 bytes -> drop
+      rawCfg["uiPrefs"]["shittim_subtitle_style"] = "pill";
+      std::ofstream(missingCfg) << rawCfg.dump(2);
+      StudioConfig filtered = LoadConfig(missingCfg.wstring(), tmp.wstring());
+      checkUi(filtered.uiPrefs.count("unknown_pref") == 0, "drop unknown_pref");
+      checkUi(filtered.uiPrefs.count("shittim_click_fx") == 0, "drop non-string");
+      checkUi(filtered.uiPrefs.count("shittim_clean_ui") == 0, "drop >128B value");
+      checkUi(filtered.uiPrefs["shittim_subtitle_style"] == "pill", "keep shittim_subtitle_style");
+      checkUi(filtered.uiPrefs["shittim_theme"] == "plana", "keep shittim_theme");
+    }
 
     // Empty weMyProjectsDir export rejection
     ExportOptions emptyExp;
