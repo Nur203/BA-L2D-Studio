@@ -199,6 +199,8 @@ int main() {
     outCfg.weMyProjectsDir = L"C:\\we\\myprojects";
     outCfg.lastWallpaperDir = L"C:\\we\\myprojects\\char2";
     outCfg.wallpaperFps = 60;
+    outCfg.devtoolsFps = 30;
+    outCfg.classroomFps = 0;
     outCfg.wallpaperMuted = true;
     outCfg.gpuPreference = "dgpu";
     assert(SaveConfig(outCfg, cfgPath.wstring()));
@@ -207,6 +209,8 @@ int main() {
     const StudioConfig inCfg = LoadConfig(cfgPath.wstring(), isolatedExeDir.wstring());
     assert(inCfg.lastWallpaperDir == L"C:\\we\\myprojects\\char2");
     assert(inCfg.wallpaperFps == 60);
+    assert(inCfg.devtoolsFps == 30);
+    assert(inCfg.classroomFps == 0);
     assert(inCfg.wallpaperMuted == true);
     assert(inCfg.gpuPreference == "dgpu");
     assert(UseDiscreteGpuForStudio(inCfg.gpuPreference));
@@ -419,6 +423,63 @@ int main() {
     emptyExp.targetFolderName = L"valid_name";
     assert(!exportToWallpaperEngine(emptyExp).ok);
 
+    // Built-in Shittim export rejection & speech bubble export seeding + compound EvaluateCondition
+    {
+      ExportOptions shittimExp = mergeExp;
+      shittimExp.sourceCharDir = L"shittim://arona";
+      assert(!exportToWallpaperEngine(shittimExp).ok);
+      shittimExp.sourceCharDir = L"shittim://plana";
+      assert(!exportToWallpaperEngine(shittimExp).ok);
+
+      const fs::path bTplDir = tmp / L"bubble_tpl";
+      fs::create_directories(bTplDir, ec);
+      std::ofstream(bTplDir / L"project.json") << R"({
+        "general": {
+          "properties": {
+            "subtitle_show": { "order": 401, "type": "bool", "value": true },
+            "subtitle_display_mode": { "order": 402, "type": "combo", "condition": "subtitle_show.value == true", "value": "bubble" },
+            "bubble_tail": { "order": 403, "type": "combo", "condition": "subtitle_show.value == true && subtitle_display_mode.value == 'bubble'", "value": "auto" },
+            "bubble_offset_x": { "order": 404, "type": "slider", "min": -600, "max": 600, "step": 1, "condition": "subtitle_show.value == true && subtitle_display_mode.value == 'bubble'", "value": 0 },
+            "bubble_offset_y": { "order": 405, "type": "slider", "min": -400, "max": 400, "step": 1, "condition": "subtitle_show.value == true && subtitle_display_mode.value == 'bubble'", "value": 0 },
+            "subtitle_size": { "order": 406, "type": "slider", "min": 12, "max": 48, "step": 1, "condition": "subtitle_show.value == true && subtitle_display_mode.value == 'memorial'", "value": 30 }
+          }
+        }
+      })";
+      auto bProps = LoadProjectProperties(legacyDir, bTplDir, settingsPath.wstring());
+      checkUi(EvaluateCondition("subtitle_show.value == true && subtitle_display_mode.value == 'bubble'", bProps), "bubble cond true");
+      checkUi(!EvaluateCondition("subtitle_show.value == true && subtitle_display_mode.value == 'memorial'", bProps), "memorial cond false");
+
+      const std::string legacyKey = MakeCharacterKey(legacyDir);
+      checkUi(SaveCharacterPropertyOverrides(legacyKey, {{"subtitle_display_mode", "memorial"}, {"bubble_tail", "right"}, {"bubble_offset_x", -120}, {"bubble_offset_y", 85}}, settingsPath.wstring()), "save bubble overrides");
+      auto bMerged = LoadProjectProperties(legacyDir, {}, settingsPath.wstring());
+      const json bPayload = BuildWePropertiesPayload(bMerged);
+      checkUi(bPayload["subtitle_display_mode"]["value"] == "memorial", "subtitle_display_mode preserved without template");
+      checkUi(bPayload["bubble_tail"]["value"] == "right", "bubble_tail preserved without template");
+      checkUi(bPayload["bubble_offset_x"]["value"] == -120, "bubble_offset_x preserved");
+      checkUi(bPayload["bubble_offset_y"]["value"] == 85, "bubble_offset_y preserved");
+
+      // Per-character subtitle_display_mode override wins over global default on export seeding
+      const json savedOv = LoadCharacterPropertyOverrides(legacyKey, settingsPath.wstring());
+      const std::string resolvedSeedMode =
+          (savedOv.contains("subtitle_display_mode") && savedOv["subtitle_display_mode"].is_string())
+              ? (savedOv["subtitle_display_mode"].get<std::string>() == "memorial" ? "memorial" : "bubble")
+              : "bubble";
+      ExportOptions bExp = mergeExp;
+      bExp.templateDir = bTplDir;
+      bExp.targetFolderName = L"bubble_seeded";
+      bExp.subtitleDisplayMode = resolvedSeedMode;
+      bExp.bubbleTail = "left";
+      bExp.bubbleOffsetX = 900;   // clamped to 600
+      bExp.bubbleOffsetY = -500;  // clamped to -400
+      const auto bRes = exportToWallpaperEngine(bExp);
+      checkUi(bRes.ok, "bubble seeded export ok");
+      json bpj = json::parse(std::ifstream(bRes.targetDir / L"project.json"));
+      checkUi(bpj["general"]["properties"]["subtitle_display_mode"]["value"] == "memorial", "seeded mode");
+      checkUi(bpj["general"]["properties"]["bubble_tail"]["value"] == "left", "seeded tail");
+      checkUi(bpj["general"]["properties"]["bubble_offset_x"]["value"] == 600, "seeded clamped X");
+      checkUi(bpj["general"]["properties"]["bubble_offset_y"]["value"] == -400, "seeded clamped Y");
+    }
+
     // IsSafeFolderName hardening (trailing dots/spaces, control chars, reserved Win32 names)
     assert(IsSafeFolderName(L"arona_l2d"));
     assert(!IsSafeFolderName(L""));
@@ -436,6 +497,19 @@ int main() {
     // UTF-8 <-> Wide CJK round-trip
     const std::string cjk = "\xE3\x82\xA2\xE3\x83\xAD\xE3\x83\x8A_\xE3\x83\x97\xE3\x83\xA9\xE3\x83\x8A";
     assert(WideToUtf8(Utf8ToWide(cjk)) == cjk);
+
+    // Shittim Chest sentinel path helpers
+    checkUi(IsShittimWallpaperPath(L"shittim://arona"), "IsShittimWallpaperPath(arona)");
+    checkUi(IsShittimWallpaperPath(L"shittim://plana"), "IsShittimWallpaperPath(plana)");
+    checkUi(IsShittimWallpaperPath(L"SHITTIM://ARONA"), "IsShittimWallpaperPath(ARONA)");
+    checkUi(IsShittimWallpaperPath(L"Shittim://Plana"), "IsShittimWallpaperPath(Plana)");
+    checkUi(!IsShittimWallpaperPath(L""), "IsShittimWallpaperPath(empty)");
+    checkUi(!IsShittimWallpaperPath(L"shittim://other"), "IsShittimWallpaperPath(other)");
+    checkUi(!IsShittimWallpaperPath(L"C:\\we\\myprojects\\arona"), "IsShittimWallpaperPath(fs path)");
+    checkUi(ShittimThemeFromPath(L"shittim://arona") == "arona", "ShittimThemeFromPath(arona)");
+    checkUi(ShittimThemeFromPath(L"SHITTIM://PLANA") == "plana", "ShittimThemeFromPath(PLANA)");
+    checkUi(ShittimThemeFromPath(L"C:\\we\\myprojects\\arona").empty(), "ShittimThemeFromPath(fs path)");
+    checkUi(IsAllowedUiPrefKey("shittim_wallpaper_sub_mode"), "IsAllowedUiPrefKey(shittim_wallpaper_sub_mode)");
 
     // Native ClickFX overlay shader path resolution & client-coordinate mapping
     auto check = [](bool ok, const char* expr) {

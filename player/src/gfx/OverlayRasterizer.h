@@ -17,6 +17,17 @@ struct RasterImage {
     std::vector<uint8_t> rgba; // premultiplied RGBA8
 };
 
+struct SpeechBubbleStyle {
+    std::string speaker;
+    std::string style = "comic"; // "comic" or "clean"
+    int tailSide = 0;            // -1=None (centered pill), 0=Left, 1=Right, 2=Top
+    bool isPlana = false;        // speaker is Plana
+    bool themeIsPlana = false;   // active theme is Plana
+    bool isCloseUp = false;      // Classroom vs Close-Up proportions
+    float dpiScale = 1.0f;
+    float viewportW = 1920.0f;
+};
+
 class OverlayRasterizer {
 public:
     OverlayRasterizer();
@@ -47,6 +58,12 @@ public:
                            float& outDrawH) const;
 
     bool rasterizeCornerHud(const std::string& text, RasterImage& outImg) const;
+
+    bool rasterizeSpeechBubble(const std::string& text,
+                               const SpeechBubbleStyle& style,
+                               RasterImage& outImg,
+                               float& outTipOffsetX,
+                               float& outTipOffsetY) const;
 
     bool rasterizeDebugHitboxes(float vpW,
                                 float vpH,

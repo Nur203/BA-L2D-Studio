@@ -39,6 +39,16 @@ public:
                        float vpH,
                        const std::string& text);
 
+    void drawSpeechBubble(SDL_GPUCommandBuffer* cmd,
+                          SDL_GPUTexture* target,
+                          float vpW,
+                          float vpH,
+                          const std::string& text,
+                          float anchorX,
+                          float anchorY,
+                          float alpha,
+                          const SpeechBubbleStyle& style);
+
     static void computeSubtitlePreviewRect(float vpW,
                                            float vpH,
                                            const SubtitleStyleConfig& style,
@@ -96,6 +106,21 @@ private:
     uint32_t m_hudW = 0;
     uint32_t m_hudH = 0;
     std::string m_cachedHudText;
+
+    SDL_GPUTexture* m_bubbleTex = nullptr;
+    uint32_t m_bubbleW = 0;
+    uint32_t m_bubbleH = 0;
+    float m_bubbleTipX = 0.0f;
+    float m_bubbleTipY = 0.0f;
+    std::string m_cachedBubbleText;
+    std::string m_cachedBubbleSpeaker;
+    std::string m_cachedBubbleStyle;
+    int m_cachedBubbleTail = -99;
+    bool m_cachedBubblePlana = false;
+    bool m_cachedBubbleThemePlana = false;
+    bool m_cachedBubbleCloseUp = false;
+    int m_cachedBubbleDpiBucket = 0;
+    int m_cachedBubbleVpWBucket = 0;
 
     SDL_GPUTexture* m_debugTex = nullptr;
     uint32_t m_debugW = 0;

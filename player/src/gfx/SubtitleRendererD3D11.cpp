@@ -52,6 +52,15 @@ void SubtitleRendererD3D11::shutdown() {
     m_hudTex.Reset();
     m_hudW = m_hudH = 0;
     m_cachedHudText.clear();
+    m_bubbleSrv.Reset();
+    m_bubbleTex.Reset();
+    m_bubbleW = m_bubbleH = 0;
+    m_cachedBubbleText.clear();
+    m_cachedBubbleSpeaker.clear();
+    m_cachedBubbleStyle.clear();
+    m_cachedBubbleTail = -1;
+    m_cachedBubbleDpiBucket = 0;
+    m_cachedBubbleVpWBucket = 0;
     releaseDebugHitboxResources();
     m_depthState.Reset();
     m_blendPremul.Reset();
@@ -307,6 +316,75 @@ void SubtitleRendererD3D11::drawCornerHud(ID3D11DeviceContext* ctx,
     const float top = 14.0f;
     drawQuad(ctx, backbufferRtv, vpW, vpH, m_hudSrv.Get(),
              left, top, static_cast<float>(m_hudW), static_cast<float>(m_hudH), 1.0f);
+}
+
+void SubtitleRendererD3D11::drawSpeechBubble(ID3D11DeviceContext* ctx,
+                                             ID3D11RenderTargetView* backbufferRtv,
+                                             float vpW,
+                                             float vpH,
+                                             const std::string& text,
+                                             float anchorX,
+                                             float anchorY,
+                                             float alpha,
+                                             const SpeechBubbleStyle& style,
+                                             float animScale,
+                                             float animOffsetY) {
+    if (!m_initialized || !ctx || !backbufferRtv || text.empty() ||
+        !std::isfinite(vpW) || !std::isfinite(vpH) || !std::isfinite(alpha) ||
+        alpha <= 0.001f || vpW < 1.0f || vpH < 1.0f) {
+        return;
+    }
+
+    const int dpiBucket = static_cast<int>(std::lround(std::clamp(style.dpiScale, 0.75f, 2.0f) * 20.0f));
+    const int vpWBucket = static_cast<int>(std::lround(vpW / 16.0f));
+    const bool dirty = !m_bubbleSrv ||
+                       (m_cachedBubbleText != text) ||
+                       (m_cachedBubbleSpeaker != style.speaker) ||
+                       (m_cachedBubbleStyle != style.style) ||
+                       (m_cachedBubbleTail != style.tailSide) ||
+                       (m_cachedBubblePlana != style.isPlana) ||
+                       (m_cachedBubbleThemePlana != style.themeIsPlana) ||
+                       (m_cachedBubbleCloseUp != style.isCloseUp) ||
+                       (m_cachedBubbleDpiBucket != dpiBucket) ||
+                       (style.isCloseUp && m_cachedBubbleVpWBucket != vpWBucket);
+    if (dirty) {
+        ID3D11ShaderResourceView* nullSrv[] = {nullptr};
+        ctx->PSSetShaderResources(0, 1, nullSrv);
+
+        SpeechBubbleStyle effStyle = style;
+        effStyle.viewportW = vpW;
+        RasterImage img;
+        float tipX = 0.0f, tipY = 0.0f;
+        if (!m_rasterizer.rasterizeSpeechBubble(text, effStyle, img, tipX, tipY) ||
+            !uploadImage(ctx, img, m_bubbleTex, m_bubbleSrv, m_bubbleW, m_bubbleH)) {
+            m_cachedBubbleText.clear();
+            return;
+        }
+        m_bubbleTipX = tipX;
+        m_bubbleTipY = tipY;
+        m_cachedBubbleText = text;
+        m_cachedBubbleSpeaker = style.speaker;
+        m_cachedBubbleStyle = style.style;
+        m_cachedBubbleTail = style.tailSide;
+        m_cachedBubblePlana = style.isPlana;
+        m_cachedBubbleThemePlana = style.themeIsPlana;
+        m_cachedBubbleCloseUp = style.isCloseUp;
+        m_cachedBubbleDpiBucket = dpiBucket;
+        m_cachedBubbleVpWBucket = vpWBucket;
+        ++m_rasterizeCount;
+    }
+
+    const float sc = std::clamp(animScale, 0.5f, 1.25f);
+    const float drawW = static_cast<float>(m_bubbleW) * sc;
+    const float drawH = static_cast<float>(m_bubbleH) * sc;
+    const float scaledTipX = m_bubbleTipX * sc;
+    const float scaledTipY = m_bubbleTipY * sc;
+    const float margin = 10.0f;
+    const float maxLeft = std::max(margin, vpW - drawW - margin);
+    const float maxTop = std::max(margin, vpH - drawH - margin);
+    const float left = std::clamp(anchorX - scaledTipX, margin, maxLeft);
+    const float top = std::clamp(anchorY - scaledTipY + animOffsetY, margin, maxTop);
+    drawQuad(ctx, backbufferRtv, vpW, vpH, m_bubbleSrv.Get(), left, top, drawW, drawH, alpha);
 }
 
 void SubtitleRendererD3D11::releaseDebugHitboxResources() {

@@ -8,6 +8,7 @@
 #include <WebView2.h>
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <string>
 #include <vector>
@@ -22,6 +23,8 @@ namespace {
 constexpr int kDlgWidth = 420;
 constexpr int kDlgHeight = 640;
 
+HWND g_activePropsDialogHwnd = nullptr;
+
 struct WebPropsDialogState {
   HWND hwnd = nullptr;
   HBRUSH bgBrush = nullptr;
@@ -34,7 +37,9 @@ struct WebPropsDialogState {
   std::string charKey;
   std::wstring title;
   std::string theme = "arona";
+  std::string defaultSubtitleMode = "bubble";
   std::vector<ProjectProperty> props;
+  json overrides = json::object();
   std::function<void(const std::string&)> onApply;
 
   bool done = false;
@@ -49,6 +54,62 @@ struct WebPropsDialogState {
   }
 };
 
+json SanitizePropValue(const std::string& key, const json& v) {
+  if (key == "subtitle_display_mode") {
+    return (v.is_string() && v.get<std::string>() == "memorial") ? json("memorial") : json("bubble");
+  }
+  if (key == "bubble_tail") {
+    if (v.is_string()) {
+      const std::string t = v.get<std::string>();
+      if (t == "left" || t == "right" || t == "none") return json(t);
+    }
+    return json("auto");
+  }
+  if (key == "bubble_offset_x") {
+    const double dv = v.is_number() ? v.get<double>() : 0.0;
+    return json(std::isfinite(dv) ? std::clamp(static_cast<int>(std::lround(dv)), -600, 600) : 0);
+  }
+  if (key == "bubble_offset_y") {
+    const double dv = v.is_number() ? v.get<double>() : 0.0;
+    return json(std::isfinite(dv) ? std::clamp(static_cast<int>(std::lround(dv)), -400, 400) : 0);
+  }
+  return v;
+}
+
+void UpsertPropValue(WebPropsDialogState* st, const std::string& key, const json& val) {
+  for (auto& p : st->props) {
+    if (p.key == key) {
+      p.currentValue = val;
+      return;
+    }
+  }
+  if (key == "subtitle_display_mode" || key == "bubble_tail" ||
+      key == "bubble_offset_x" || key == "bubble_offset_y") {
+    ProjectProperty p;
+    p.key = key;
+    p.text = key;
+    p.type = (key == "bubble_offset_x" || key == "bubble_offset_y") ? "slider" : "combo";
+    p.order = (key == "subtitle_display_mode") ? 402
+              : (key == "bubble_tail") ? 403
+              : (key == "bubble_offset_x") ? 404 : 405;
+    p.minVal = (key == "bubble_offset_x") ? -600.0 : (key == "bubble_offset_y" ? -400.0 : 0.0);
+    p.maxVal = (key == "bubble_offset_x") ? 600.0 : (key == "bubble_offset_y" ? 400.0 : 0.0);
+    p.step = 1.0;
+    p.defaultValue = (key == "subtitle_display_mode") ? json("bubble")
+                     : (key == "bubble_tail") ? json("auto") : json(0);
+    p.currentValue = val;
+    st->props.push_back(std::move(p));
+  }
+}
+
+json BuildEffectivePayload(const WebPropsDialogState* st) {
+  json payload = BuildWePropertiesPayload(st->props);
+  if (!st->overrides.contains("subtitle_display_mode")) {
+    payload["subtitle_display_mode"] = {{"value", st->defaultSubtitleMode}};
+  }
+  return payload;
+}
+
 std::wstring GetPropsWebViewDataDir() {
   PWSTR localAppData = nullptr;
   if (FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &localAppData)) || !localAppData) {
@@ -61,18 +122,20 @@ std::wstring GetPropsWebViewDataDir() {
   return p.wstring();
 }
 
-json BuildPropsArray(const std::vector<ProjectProperty>& props) {
+json BuildPropsArray(const WebPropsDialogState* st) {
   json arr = json::array();
-  for (const auto& p : props) {
+  for (const auto& p : st->props) {
     arr.push_back({
         {"key", p.key},
         {"text", p.text},
         {"type", p.type},
+        {"condition", p.condition},
         {"min", p.minVal},
         {"max", p.maxVal},
         {"step", p.step},
         {"value", p.currentValue},
-        {"visible", EvaluateCondition(p.condition, props)},
+        {"overridden", st->overrides.contains(p.key)},
+        {"visible", EvaluateCondition(p.condition, st->props)},
     });
   }
   return arr;
@@ -200,6 +263,19 @@ std::string BuildPropsHtml(const std::string& theme) {
     user-select: text;
   }
   .prop-text:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-ring); }
+  .prop-sel {
+    width: 100%; padding: 6px 9px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-family: var(--font-body); font-size: 12.5px; outline: none; cursor: pointer;
+  }
+  .prop-sel:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-ring); }
+  .prop-sel option { background: var(--surface); color: var(--text); }
+  .prop-section-row {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .prop-section-row .reset-link {
+    padding: 0 4px; font-size: 11.5px; text-transform: none; letter-spacing: 0;
+  }
   .empty { color: var(--muted); text-align: center; padding: 36px 12px; }
 </style>
 </head>
@@ -211,11 +287,15 @@ std::string BuildPropsHtml(const std::string& theme) {
   <div class="scroll">
     <div class="prop-list" id="propList"></div>
   </div>
-<script>
+)HTML";
+  html += R"HTML(<script>
 (() => {
   const propList = document.getElementById("propList");
   const hdrTitle = document.getElementById("hdrTitle");
+  const BUBBLE_KEYS = new Set(["subtitle_display_mode", "bubble_tail", "bubble_offset_x", "bubble_offset_y"]);
+  const MEMORIAL_ONLY_KEYS = new Set(["subtitle_size", "subtitle_color", "subtitle_pos_x", "subtitle_pos_y"]);
   let props = [];
+  let defaultSubtitleMode = "bubble";
 
   function post(obj) {
     if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(obj);
@@ -240,24 +320,189 @@ std::string BuildPropsHtml(const std::string& theme) {
     const dec = s < 0.01 ? 3 : (s < 0.1 ? 2 : (s < 1 ? 1 : 0));
     return Number(v || 0).toFixed(dec);
   }
+  function getPropValue(key, fallback) {
+    const p = props.find((x) => x.key === key);
+    return p && p.value !== undefined ? p.value : fallback;
+  }
+  function setLocalProp(key, value, markOverridden = false) {
+    const p = props.find((x) => x.key === key);
+    if (p) {
+      p.value = value;
+      if (markOverridden) p.overridden = true;
+    } else {
+      props.push({ key, type: typeof value === "number" ? "slider" : "combo", value, overridden: Boolean(markOverridden), visible: true });
+    }
+  }
+  function evalCond(cond, effSubMode) {
+    if (!cond) return true;
+    for (const rawClause of String(cond).split("&&")) {
+      const clause = rawClause.trim();
+      if (!clause) continue;
+      const m = clause.match(/^([A-Za-z0-9_]+)\.value\s*(==|!=)\s*(true|false|'[^']*'|"[^"]*"|-?\d+(?:\.\d+)?)$/);
+      if (!m) continue;
+      const key = m[1], op = m[2], rhs = m[3];
+      let curVal;
+      if (key === "subtitle_display_mode") {
+        curVal = effSubMode;
+      } else {
+        const p = props.find((x) => x.key === key);
+        if (!p) continue;
+        curVal = p.value;
+      }
+      let eq;
+      if (rhs === "true" || rhs === "false") {
+        eq = Boolean(curVal) === (rhs === "true");
+      } else if ((rhs.startsWith("'") && rhs.endsWith("'")) || (rhs.startsWith("\"") && rhs.endsWith("\""))) {
+        eq = String(curVal ?? "") === rhs.slice(1, -1);
+      } else {
+        eq = Math.abs(Number(curVal) - Number(rhs)) < 1e-4;
+      }
+      if (!(op === "==" ? eq : !eq)) return false;
+    }
+    return true;
+  }
 
-  function render() {
+  function appendSpeechBubbleGroup() {
+    const rawTail = String(getPropValue("bubble_tail", "auto"));
+    const tailVal = (rawTail === "left" || rawTail === "right" || rawTail === "none") ? rawTail : "auto";
+    const offX = Math.max(-600, Math.min(600, Math.round(Number(getPropValue("bubble_offset_x", 0)) || 0)));
+    const offY = Math.max(-400, Math.min(400, Math.round(Number(getPropValue("bubble_offset_y", 0)) || 0)));
+
+    const hdr = document.createElement("div");
+    hdr.className = "prop-section prop-section-row";
+    const titleSpan = document.createElement("span");
+    titleSpan.textContent = "Speech Bubble";
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "reset-link";
+    resetBtn.textContent = "Reset";
+    resetBtn.addEventListener("click", () => {
+      setLocalProp("bubble_tail", "auto", true);
+      setLocalProp("bubble_offset_x", 0, true);
+      setLocalProp("bubble_offset_y", 0, true);
+      post({ type: "resetBubble" });
+      render();
+    });
+    hdr.append(titleSpan, resetBtn);
+    propList.appendChild(hdr);
+
+    const tailRow = document.createElement("div");
+    tailRow.className = "prop-row";
+    const tailLbl = document.createElement("span");
+    tailLbl.className = "prop-label";
+    tailLbl.textContent = "Bubble side / tail";
+    const tailSel = document.createElement("select");
+    tailSel.className = "prop-sel";
+    for (const [val, txt] of [
+      ["auto", "Auto"],
+      ["left", "Right of character (Left tail)"],
+      ["right", "Left of character (Right tail)"],
+      ["none", "No tail"],
+    ]) {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = txt;
+      if (val === tailVal) opt.selected = true;
+      tailSel.appendChild(opt);
+    }
+    tailSel.addEventListener("change", () => {
+      setLocalProp("bubble_tail", tailSel.value, true);
+      post({ type: "setProp", key: "bubble_tail", value: tailSel.value, commit: true });
+    });
+    tailRow.append(tailLbl, tailSel);
+    propList.appendChild(tailRow);
+
+    const addOffsetSlider = (key, label, min, max, cur) => {
+      const row = document.createElement("div");
+      row.className = "prop-row";
+      const top = document.createElement("div");
+      top.className = "prop-row-inline";
+      const lbl = document.createElement("span");
+      lbl.className = "prop-label";
+      lbl.textContent = label;
+      const valEl = document.createElement("span");
+      valEl.className = "prop-val";
+      valEl.textContent = `${cur}px`;
+      top.append(lbl, valEl);
+      const inp = document.createElement("input");
+      inp.className = "prop-range";
+      inp.type = "range";
+      inp.min = String(min);
+      inp.max = String(max);
+      inp.step = "1";
+      inp.value = String(cur);
+      inp.addEventListener("input", () => {
+        const nv = Math.max(min, Math.min(max, Math.round(Number(inp.value) || 0)));
+        valEl.textContent = `${nv}px`;
+        setLocalProp(key, nv, true);
+        post({ type: "setProp", key, value: nv, commit: false });
+      });
+      inp.addEventListener("change", () => {
+        const nv = Math.max(min, Math.min(max, Math.round(Number(inp.value) || 0)));
+        valEl.textContent = `${nv}px`;
+        setLocalProp(key, nv, true);
+        post({ type: "setProp", key, value: nv, commit: true });
+      });
+      row.append(top, inp);
+      propList.appendChild(row);
+    };
+    addOffsetSlider("bubble_offset_x", "Bubble offset X", -600, 600, offX);
+    addOffsetSlider("bubble_offset_y", "Bubble offset Y", -400, 400, offY);
+  }
+
+  function appendSubtitleStyleControls(effSubMode) {
+    const row = document.createElement("div");
+    row.className = "prop-row";
+    const lbl = document.createElement("span");
+    lbl.className = "prop-label";
+    lbl.textContent = "Subtitle Style";
+    const sel = document.createElement("select");
+    sel.className = "prop-sel";
+    for (const [val, txt] of [["bubble", "Speech Bubble"], ["memorial", "Memorial Lobby (Bottom)"]]) {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = txt;
+      if (val === effSubMode) opt.selected = true;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener("change", () => {
+      const next = sel.value === "memorial" ? "memorial" : "bubble";
+      setLocalProp("subtitle_display_mode", next, true);
+      post({ type: "setProp", key: "subtitle_display_mode", value: next, commit: true });
+      render();
+    });
+    row.append(lbl, sel);
+    propList.appendChild(row);
+    if (effSubMode === "bubble") {
+      appendSpeechBubbleGroup();
+    }
+  }
+
+)HTML";
+  html += R"HTML(  function render() {
     propList.innerHTML = "";
-    const vis = props.filter((p) => p.visible !== false);
-    if (!vis.length) {
+    if (!props.length) {
       propList.innerHTML = `<div class="empty">No configurable wallpaper settings.</div>`;
       return;
     }
-    for (const p of vis) {
+    const subShowProp = props.find((x) => x.key === "subtitle_show");
+    const subEnabled = subShowProp ? Boolean(subShowProp.value) : true;
+    const subModeProp = props.find((x) => x.key === "subtitle_display_mode");
+    const effSubMode = (subModeProp && subModeProp.overridden)
+      ? (subModeProp.value === "memorial" ? "memorial" : "bubble")
+      : (defaultSubtitleMode === "memorial" ? "memorial" : "bubble");
+
+    let subStyleInserted = false;
+    for (const p of props) {
+      if (BUBBLE_KEYS.has(p.key)) continue;
+      if (MEMORIAL_ONLY_KEYS.has(p.key) && (!subEnabled || effSubMode !== "memorial")) continue;
+      if (!evalCond(p.condition, effSubMode)) continue;
+
       if (p.type === "text") {
         const clean = stripHeaderDashes(p.text || p.key);
         if (!clean) continue;
         const h = document.createElement("div");
-        if (/^note\s*:/i.test(clean)) {
-          h.className = "prop-note";
-        } else {
-          h.className = "prop-section";
-        }
+        h.className = /^note\s*:/i.test(clean) ? "prop-note" : "prop-section";
         h.textContent = clean;
         propList.appendChild(h);
         continue;
@@ -273,10 +518,19 @@ std::string BuildPropsHtml(const std::string& theme) {
         const cb = document.createElement("input");
         cb.type = "checkbox";
         cb.checked = Boolean(p.value);
-        cb.addEventListener("change", () => post({ type: "setProp", key: p.key, value: cb.checked }));
+        cb.addEventListener("change", () => {
+          p.value = cb.checked;
+          p.overridden = true;
+          post({ type: "setProp", key: p.key, value: cb.checked, commit: true });
+          render();
+        });
         wrap.appendChild(cb);
         row.append(lbl, wrap);
         propList.appendChild(row);
+        if (p.key === "subtitle_show" && subEnabled && !subStyleInserted) {
+          appendSubtitleStyleControls(effSubMode);
+          subStyleInserted = true;
+        }
       } else if (p.type === "slider") {
         const row = document.createElement("div");
         row.className = "prop-row";
@@ -298,11 +552,13 @@ std::string BuildPropsHtml(const std::string& theme) {
         inp.value = String(p.value ?? p.min ?? 0);
         inp.addEventListener("input", () => {
           const nv = Number(inp.value);
+          p.value = nv;
           valEl.textContent = fmtNum(nv, p.step);
           post({ type: "setProp", key: p.key, value: nv, commit: false });
         });
         inp.addEventListener("change", () => {
           const nv = Number(inp.value);
+          p.value = nv;
           valEl.textContent = fmtNum(nv, p.step);
           post({ type: "setProp", key: p.key, value: nv, commit: true });
         });
@@ -326,11 +582,15 @@ std::string BuildPropsHtml(const std::string& theme) {
         inp.value = hex;
         inp.addEventListener("input", () => {
           hexLbl.textContent = inp.value;
-          post({ type: "setProp", key: p.key, value: hexToWeColor(inp.value), commit: false });
+          const we = hexToWeColor(inp.value);
+          p.value = we;
+          post({ type: "setProp", key: p.key, value: we, commit: false });
         });
         inp.addEventListener("change", () => {
           hexLbl.textContent = inp.value;
-          post({ type: "setProp", key: p.key, value: hexToWeColor(inp.value), commit: true });
+          const we = hexToWeColor(inp.value);
+          p.value = we;
+          post({ type: "setProp", key: p.key, value: we, commit: true });
         });
         cw.append(hexLbl, inp);
         row.append(lbl, cw);
@@ -345,10 +605,16 @@ std::string BuildPropsHtml(const std::string& theme) {
         inp.type = "text";
         inp.className = "prop-text";
         inp.value = String(p.value || "");
-        inp.addEventListener("change", () => post({ type: "setProp", key: p.key, value: inp.value }));
+        inp.addEventListener("change", () => {
+          p.value = inp.value;
+          post({ type: "setProp", key: p.key, value: inp.value, commit: true });
+        });
         row.append(lbl, inp);
         propList.appendChild(row);
       }
+    }
+    if (subEnabled && !subStyleInserted) {
+      appendSubtitleStyleControls(effSubMode);
     }
   }
 
@@ -413,6 +679,9 @@ std::string BuildPropsHtml(const std::string& theme) {
       if (!msg) return;
       if (msg.type === "init" || msg.type === "props") {
         if (msg.title) hdrTitle.textContent = msg.title;
+        if (typeof msg.defaultSubtitleMode === "string") {
+          defaultSubtitleMode = msg.defaultSubtitleMode === "memorial" ? "memorial" : "bubble";
+        }
         props = Array.isArray(msg.props) ? msg.props : [];
         render();
       }
@@ -431,7 +700,8 @@ void PushPropsToWebView(WebPropsDialogState* st, const char* type) {
   json msg = {
       {"type", type},
       {"title", WideToUtf8(st->title)},
-      {"props", BuildPropsArray(st->props)},
+      {"defaultSubtitleMode", st->defaultSubtitleMode},
+      {"props", BuildPropsArray(st)},
   };
   st->webview->PostWebMessageAsJson(Utf8ToWide(msg.dump()).c_str());
 }
@@ -445,11 +715,7 @@ void LayoutWebView(WebPropsDialogState* st) {
 
 void FlushPropsOverrides(WebPropsDialogState* st) {
   if (!st || !st->dirtyOverrides) return;
-  json overrides = LoadCharacterPropertyOverrides(st->charKey);
-  for (const auto& p : st->props) {
-    if (p.type != "text") overrides[p.key] = p.currentValue;
-  }
-  SaveCharacterPropertyOverrides(st->charKey, overrides);
+  SaveCharacterPropertyOverrides(st->charKey, st->overrides);
   st->dirtyOverrides = false;
 }
 
@@ -509,41 +775,36 @@ void AttachPropsController(const std::shared_ptr<WebPropsDialogState>& st, ICore
                           const std::string key = msg.value("key", "");
                           const bool commit = msg.value("commit", true);
                           if (!key.empty() && msg.contains("value")) {
-                            std::vector<bool> prevVis;
-                            prevVis.reserve(st->props.size());
-                            for (const auto& p : st->props) prevVis.push_back(EvaluateCondition(p.condition, st->props));
-
-                            for (auto& p : st->props) {
-                              if (p.key == key) {
-                                p.currentValue = msg["value"];
-                                break;
-                              }
-                            }
+                            const json cleanVal = SanitizePropValue(key, msg["value"]);
+                            UpsertPropValue(st.get(), key, cleanVal);
+                            st->overrides[key] = cleanVal;
                             st->changed = true;
                             st->dirtyOverrides = true;
                             if (commit) {
-                              json overrides = LoadCharacterPropertyOverrides(st->charKey);
-                              overrides[key] = msg["value"];
-                              SaveCharacterPropertyOverrides(st->charKey, overrides);
+                              SaveCharacterPropertyOverrides(st->charKey, st->overrides);
                               st->dirtyOverrides = false;
                             }
-                            if (st->onApply) st->onApply(BuildWePropertiesPayload(st->props).dump());
-
-                            bool visChanged = false;
-                            for (size_t i = 0; i < st->props.size(); ++i) {
-                              if (EvaluateCondition(st->props[i].condition, st->props) != prevVis[i]) {
-                                visChanged = true;
-                                break;
-                              }
-                            }
-                            if (visChanged) PushPropsToWebView(st.get(), "props");
+                            if (st->onApply) st->onApply(BuildEffectivePayload(st.get()).dump());
                           }
+                        } else if (type == "resetBubble") {
+                          UpsertPropValue(st.get(), "bubble_tail", "auto");
+                          UpsertPropValue(st.get(), "bubble_offset_x", 0);
+                          UpsertPropValue(st.get(), "bubble_offset_y", 0);
+                          st->overrides["bubble_tail"] = "auto";
+                          st->overrides["bubble_offset_x"] = 0;
+                          st->overrides["bubble_offset_y"] = 0;
+                          SaveCharacterPropertyOverrides(st->charKey, st->overrides);
+                          st->changed = true;
+                          st->dirtyOverrides = false;
+                          if (st->onApply) st->onApply(BuildEffectivePayload(st.get()).dump());
+                          PushPropsToWebView(st.get(), "props");
                         } else if (type == "resetProps") {
                           ResetCharacterPropertyOverrides(st->charKey);
+                          st->overrides = json::object();
                           st->props = LoadProjectProperties(st->charDir, st->templateDir);
                           st->changed = true;
                           st->dirtyOverrides = false;
-                          if (st->onApply) st->onApply(BuildWePropertiesPayload(st->props).dump());
+                          if (st->onApply) st->onApply(BuildEffectivePayload(st.get()).dump());
                           PushPropsToWebView(st.get(), "props");
                         }
                         return S_OK;
@@ -601,9 +862,14 @@ LRESULT CALLBACK PropsDialogWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       DestroyWindow(hwnd);
       return 0;
     case WM_DESTROY:
+      if (g_activePropsDialogHwnd == hwnd) {
+        g_activePropsDialogHwnd = nullptr;
+      }
+      SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
       if (st) {
         FlushPropsOverrides(st);
         st->done = true;
+        st->hwnd = nullptr;
         if (st->controller) {
           st->controller->Close();
           st->controller.Reset();
@@ -618,20 +884,36 @@ LRESULT CALLBACK PropsDialogWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
 }  // namespace
 
+void CloseActivePropertiesDialog() {
+  if (g_activePropsDialogHwnd && IsWindow(g_activePropsDialogHwnd)) {
+    DestroyWindow(g_activePropsDialogHwnd);
+  }
+  g_activePropsDialogHwnd = nullptr;
+}
+
 bool ShowPropertiesDialog(HWND owner,
                           const fs::path& charDir,
                           const fs::path& templateDir,
                           const std::wstring& title,
                           std::function<void(const std::string& jsonPayload)> onApply,
                           const std::string& theme,
-                          ICoreWebView2Environment* sharedEnv) {
+                          ICoreWebView2Environment* sharedEnv,
+                          const std::string& defaultSubtitleMode) {
+  if (g_activePropsDialogHwnd && IsWindow(g_activePropsDialogHwnd)) {
+    if (IsIconic(g_activePropsDialogHwnd)) ShowWindow(g_activePropsDialogHwnd, SW_RESTORE);
+    SetForegroundWindow(g_activePropsDialogHwnd);
+    return false;
+  }
+
   auto st = std::make_shared<WebPropsDialogState>();
   st->charDir = charDir;
   st->templateDir = templateDir;
   st->charKey = MakeCharacterKey(charDir);
   st->title = title;
   st->theme = (theme == "plana") ? "plana" : "arona";
+  st->defaultSubtitleMode = (defaultSubtitleMode == "memorial") ? "memorial" : "bubble";
   st->props = LoadProjectProperties(charDir, templateDir);
+  st->overrides = LoadCharacterPropertyOverrides(st->charKey);
   st->onApply = std::move(onApply);
   const bool isPlana = (st->theme == "plana");
   st->bgBrush = CreateSolidBrush(isPlana ? RGB(13, 10, 22) : RGB(244, 249, 255));
@@ -676,6 +958,7 @@ bool ShowPropertiesDialog(HWND owner,
   if (!st->hwnd) {
     return false;
   }
+  g_activePropsDialogHwnd = st->hwnd;
 
   BOOL dark = isPlana ? TRUE : FALSE;
   DwmSetWindowAttribute(st->hwnd, 20 /*DWMWA_USE_IMMERSIVE_DARK_MODE*/, &dark, sizeof(dark));
@@ -687,13 +970,34 @@ bool ShowPropertiesDialog(HWND owner,
 
   InitPropsWebView(st, sharedEnv);
 
-  MSG msg;
-  while (!st->done && GetMessageW(&msg, nullptr, 0, 0) > 0) {
+  MSG msg{};
+  bool sawQuit = false;
+  WPARAM quitCode = 0;
+  while (!st->done) {
+    const BOOL r = GetMessageW(&msg, nullptr, 0, 0);
+    if (r == 0) {
+      sawQuit = true;
+      quitCode = msg.wParam;
+      break;
+    }
+    if (r < 0) break;
     TranslateMessage(&msg);
     DispatchMessageW(&msg);
   }
 
-  if (ownerVisible) {
+  if (sawQuit) {
+    if (st->hwnd && IsWindow(st->hwnd)) {
+      DestroyWindow(st->hwnd);
+    }
+    if (st->hwnd && g_activePropsDialogHwnd == st->hwnd) {
+      g_activePropsDialogHwnd = nullptr;
+    }
+    PostQuitMessage(static_cast<int>(quitCode));
+  } else if (st->hwnd && g_activePropsDialogHwnd == st->hwnd) {
+    g_activePropsDialogHwnd = nullptr;
+  }
+
+  if (ownerVisible && IsWindow(owner)) {
     EnableWindow(owner, TRUE);
     SetForegroundWindow(owner);
   }

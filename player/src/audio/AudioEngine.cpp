@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <iterator>
 
 namespace ba {
 
@@ -265,6 +266,73 @@ bool AudioEngine::isVoicePlayingLocked() const {
 float AudioEngine::voiceDurationMs() const {
     std::lock_guard<std::mutex> lock(m_mutex);
     return m_voiceDurationMs;
+}
+
+float AudioEngine::voicePositionSec() const {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    if (!m_voiceLoaded || !m_voiceSound) return 0.0f;
+    float sec = 0.0f;
+    if (ma_sound_get_cursor_in_seconds(m_voiceSound, &sec) == MA_SUCCESS &&
+        std::isfinite(sec) && sec >= 0.0f) {
+        return sec;
+    }
+    return 0.0f;
+}
+
+std::vector<float> AudioEngine::decodeRmsEnvelope30Hz(const std::filesystem::path& filePath) {
+    std::vector<float> env;
+    if (filePath.empty()) return env;
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(filePath, ec)) return env;
+
+    static ma_decoding_backend_vtable* kCustomDecoders[] = {
+        &g_ma_decoding_backend_vtable_libopus
+    };
+    constexpr ma_uint32 kSampleRate = 48000;
+    constexpr ma_uint32 kBinFrames = kSampleRate / 30;  // 1600 frames = 30 Hz
+
+    ma_decoder_config cfg = ma_decoder_config_init(ma_format_f32, 1, kSampleRate);
+    cfg.ppCustomBackendVTables = kCustomDecoders;
+    cfg.customBackendCount = static_cast<ma_uint32>(std::size(kCustomDecoders));
+    cfg.pCustomBackendUserData = nullptr;
+
+    ma_decoder decoder{};
+#ifdef _WIN32
+    const std::wstring wpath = filePath.wstring();
+    ma_result res = ma_decoder_init_file_w(wpath.c_str(), &cfg, &decoder);
+#else
+    const std::string u8path = pathToUtf8(filePath);
+    ma_result res = ma_decoder_init_file(u8path.c_str(), &cfg, &decoder);
+#endif
+    if (res != MA_SUCCESS) return env;
+
+    float pcm[4096];
+    double sumSq = 0.0;
+    ma_uint32 binCount = 0;
+
+    for (;;) {
+        ma_uint64 framesRead = 0;
+        const ma_result r = ma_decoder_read_pcm_frames(&decoder, pcm, std::size(pcm), &framesRead);
+        if (framesRead == 0) break;
+        for (ma_uint64 i = 0; i < framesRead; ++i) {
+            const double s = static_cast<double>(pcm[i]);
+            sumSq += s * s;
+            ++binCount;
+            if (binCount >= kBinFrames) {
+                const float rms = static_cast<float>(std::sqrt(sumSq / static_cast<double>(binCount)));
+                env.push_back(std::clamp(rms * 2.4f, 0.0f, 1.0f));
+                sumSq = 0.0;
+                binCount = 0;
+            }
+        }
+        if (r != MA_SUCCESS) break;
+    }
+    if (binCount > 0) {
+        const float rms = static_cast<float>(std::sqrt(sumSq / static_cast<double>(binCount)));
+        env.push_back(std::clamp(rms * 2.4f, 0.0f, 1.0f));
+    }
+    ma_decoder_uninit(&decoder);
+    return env;
 }
 
 float AudioEngine::volume() const {

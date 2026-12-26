@@ -441,6 +441,10 @@ void SpineRendererD3D11::drawSlotRange(ID3D11DeviceContext* ctx,
         const spine::Color& skelColor = skeleton.getColor();
         const spine::Color& slotColor = slot->getColor();
         const float alpha = skelColor.a * slotColor.a * attColor.a;
+        if (alpha <= 0.001f) {
+            m_clipper.clipEnd(*slot);
+            continue;
+        }
         float r = skelColor.r * slotColor.r * attColor.r;
         float g = skelColor.g * slotColor.g * attColor.g;
         float b = skelColor.b * slotColor.b * attColor.b;

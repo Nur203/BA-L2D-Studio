@@ -78,8 +78,11 @@ class StudioApp {
   void ApplyFullscreen(bool enabled);
   void RefreshFullscreenDwm();
   void SyncFullscreenWallpaperPause();
+  void FinalizeHideToTray();
   void DestroyStudioWebView();
   void SyncPlaybackPolicyToHost();
+  std::filesystem::path ResolveShittimDir() const;
+  void SyncShittimSettingsToHost();
   void ExitApp();
 
   void HandleWebResourceRequested(ICoreWebView2WebResourceRequestedEventArgs* args);

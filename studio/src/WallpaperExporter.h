@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -15,6 +16,10 @@ struct ExportOptions {
   std::string title;
   std::filesystem::path optionalPreviewFile;
   bool preserveWorkshopId = true;
+  std::optional<std::string> subtitleDisplayMode;  // "bubble" | "memorial"
+  std::optional<std::string> bubbleTail;           // "auto" | "left" | "right" | "none"
+  std::optional<int> bubbleOffsetX;                // -600..600
+  std::optional<int> bubbleOffsetY;                // -400..400
 };
 
 struct ExportResult {

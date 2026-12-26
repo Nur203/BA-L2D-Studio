@@ -12,6 +12,9 @@ export function useSubtitles(deps) {
   } = deps;
 
   const subtitleLines = ref([]);
+  const lastSpokenLine = ref("");
+  const bubblePreviewVisible = ref(false);
+  let bubblePreviewTimer = null;
   let subtitleList = {};
   let subtitleTimer = null;
   let subtitleTypeInterval = null;
@@ -56,6 +59,37 @@ export function useSubtitles(deps) {
     }
     return activeLines;
   });
+
+  const bubbleDisplayText = computed(() => {
+    if (subtitleLines.value.length > 0) {
+      return subtitleLines.value[subtitleLines.value.length - 1]?.full || "";
+    }
+    if (bubblePreviewVisible.value) {
+      return lastSpokenLine.value || "Bubble position preview";
+    }
+    return "";
+  });
+
+  const clearBubblePreview = () => {
+    if (bubblePreviewTimer !== null) {
+      clearTimeout(bubblePreviewTimer);
+      bubblePreviewTimer = null;
+    }
+    bubblePreviewVisible.value = false;
+  };
+
+  const triggerBubblePreview = () => {
+    if (subtitleLines.value.length > 0) return;
+    if (bubblePreviewTimer !== null) {
+      clearTimeout(bubblePreviewTimer);
+      bubblePreviewTimer = null;
+    }
+    bubblePreviewVisible.value = true;
+    bubblePreviewTimer = setTimeout(() => {
+      bubblePreviewTimer = null;
+      bubblePreviewVisible.value = false;
+    }, 2500);
+  };
 
   const clearSubtitleTimers = () => {
     if (subtitleTypeInterval !== null) {
@@ -219,6 +253,32 @@ export function useSubtitles(deps) {
       (entry.append === true || Boolean(fileName) || Boolean(animName));
 
     clearSubtitleTimers();
+    lastSpokenLine.value = formattedText;
+    clearBubblePreview();
+
+    if (userConfig.subtitleDisplayMode === "bubble") {
+      subtitleLines.value = [{ full: formattedText, displayed: formattedText }];
+      activeSubtitleSession = {
+        sessionId,
+        animName,
+        lastFile: fileName,
+        lastTriggerAt: now,
+        linesHistory: [formattedText],
+      };
+      const hideSessionId = sessionId;
+      const holdMs = audioDurationMs ? Math.max(1500, audioDurationMs + 800) : 4800;
+      startSubtitleTimer(holdMs, () => {
+        if (
+          getCurrentTalkAnim() ||
+          (hideSessionId !== 0 &&
+            activeSubtitleSession.sessionId === hideSessionId)
+        ) {
+          return;
+        }
+        subtitleLines.value = [];
+      });
+      return;
+    }
 
     if (canAppend) {
       if (subtitleLines.value.length >= 1) {
@@ -412,13 +472,19 @@ export function useSubtitles(deps) {
     }
   };
 
-  const disposeSubtitles = clearSubtitle;
+  const disposeSubtitles = () => {
+    clearBubblePreview();
+    clearSubtitle();
+  };
 
   return {
     subtitleLines,
     subtitleWrapperStyle,
     subtitleTextStyle,
     displayedSubtitleLines,
+    bubbleDisplayText,
+    triggerBubblePreview,
+    clearBubblePreview,
     setSubtitleList,
     getSubtitleList,
     showSubtitle,

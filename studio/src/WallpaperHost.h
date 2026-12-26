@@ -43,6 +43,16 @@ class WallpaperHost {
   void SetPlaybackPolicy(const WallpaperPlaybackPolicy& policy);
   void EvaluatePlaybackPolicy(bool displayAsleep, bool sessionLocked);
   void applyUserProperties(const std::string& jsonPayload);
+  void SetShittimPaths(const std::filesystem::path& shittimDir,
+                       const std::filesystem::path& devtoolsJsonPath);
+  void ReloadShittimDevtools(const std::filesystem::path& devtoolsJsonPath = {});
+  void SetShittimProps(bool showSubtitles,
+                       bool clickFx,
+                       const std::string& subtitleDisplayMode = "bubble",
+                       const std::string& subtitleStyle = "comic",
+                       const std::string& bgmTrack = "aoharu",
+                       float bgmVolume = 0.35f,
+                       bool bgmEnabled = true);
 
   bool IsRunning() const;
   bool IsAutoStopped() const { return m_autoStopped; }
@@ -84,6 +94,8 @@ class WallpaperHost {
 
   bool m_running = false;
   bool m_nativeMode = false;
+  bool m_nativeShittimMode = false;
+  std::string m_nativeShittimTheme;
   bool m_autoStopped = false;
   std::wstring m_nativeExe;
   struct NativeIpcTask {
@@ -140,6 +152,15 @@ class WallpaperHost {
   std::filesystem::path m_engineProdDir;
   std::filesystem::path m_templateDir;
   std::filesystem::path m_charDir;
+  std::filesystem::path m_shittimDir;
+  std::filesystem::path m_devtoolsJsonPath;
+  bool m_shittimShowSubtitles = true;
+  bool m_shittimClickFx = true;
+  std::string m_shittimSubtitleDisplayMode = "bubble";
+  std::string m_shittimSubtitleStyle = "comic";
+  std::string m_shittimBgmTrack = "aoharu";
+  float m_shittimBgmVolume = 0.35f;
+  bool m_shittimBgmEnabled = true;
 
   Microsoft::WRL::ComPtr<ICoreWebView2Controller> m_controller;
   Microsoft::WRL::ComPtr<ICoreWebView2> m_webview;

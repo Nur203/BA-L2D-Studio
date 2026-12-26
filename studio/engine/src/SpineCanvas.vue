@@ -185,6 +185,10 @@ const DEFAULT_USER_CONFIG = {
   l2dOffsetX: 0,
   l2dOffsetY: 50,
   subtitleShow: true,
+  subtitleDisplayMode: "bubble",
+  bubbleTail: "auto",
+  bubbleOffsetX: 0,
+  bubbleOffsetY: 0,
   subtitleSize: 30,
   subtitlePosX: 4.5,
   subtitlePosY: 11,
@@ -378,6 +382,9 @@ const {
   subtitleWrapperStyle,
   subtitleTextStyle,
   displayedSubtitleLines,
+  bubbleDisplayText,
+  triggerBubblePreview,
+  clearBubblePreview,
   setSubtitleList,
   getSubtitleList,
   showSubtitle,
@@ -396,6 +403,191 @@ const {
   getActiveCharacter: () => activeCharacter,
   getCurrentTalkAnim: () => currentTalkAnim,
   getTalkSessionCounter: () => talkSessionCounter,
+});
+
+const characterAnchorRev = ref(0);
+
+const bubbleLayout = computed(() => {
+  void characterAnchorRev.value;
+  const vpW = Math.max(1, viewportSizeRef.width || windowOriginalWidth || 1280);
+  const vpH = Math.max(1, viewportSizeRef.height || windowOriginalHeight || 720);
+  const refScale = vpH / 1080;
+  const sc = clamp(refScale, 0.75, 2.0);
+  const tailOverride = userConfig.bubbleTail || "auto";
+  const offX = clamp(Number(userConfig.bubbleOffsetX) || 0, -600, 600);
+  const offY = clamp(Number(userConfig.bubbleOffsetY) || 0, -400, 400);
+
+  let hasFace = false;
+  let faceX = vpW * 0.5;
+  let faceY = vpH * 0.45;
+  let faceHalfW = vpW * 0.11;
+
+  const isOnScreen = (sx, sy) =>
+    Number.isFinite(sx) &&
+    Number.isFinite(sy) &&
+    sx >= vpW * 0.04 &&
+    sx <= vpW * 0.96 &&
+    sy >= vpH * 0.04 &&
+    sy <= vpH * 0.92;
+
+  const student = activeCharacter?.spineStudent;
+  if (student && student.skeleton) {
+    const l2dOffX = userConfig.l2dOffsetX ?? DEFAULT_USER_CONFIG.l2dOffsetX;
+    const l2dOffY = userConfig.l2dOffsetY ?? DEFAULT_USER_CONFIG.l2dOffsetY;
+    const localCX = student.localCenterX || 0;
+    const localCY = student.localCenterY || 0;
+    const cssScale = student.cssScale || 1;
+
+    const staticWorldToScreen = (wx, wy) => ({
+      x: vpW * 0.5 + l2dOffX + (wx - localCX) * cssScale,
+      y: vpH * 0.5 + l2dOffY - (wy - localCY) * cssScale,
+    });
+
+    // Tier 1: static rest-pose touchBoneMap face/head bones
+    const boneMap = activeCharacter.touchBoneMap || {};
+    const priorityKeys = ["look", "cheek", "chin", "pat1", "pat", "pat2", "talk"];
+    for (const key of priorityKeys) {
+      const entry = boneMap[key];
+      if (!entry || !entry.bone) continue;
+      const pt = staticWorldToScreen(entry.initialWorldX, entry.initialWorldY);
+      if (isOnScreen(pt.x, pt.y)) {
+        hasFace = true;
+        faceX = pt.x;
+        faceY = pt.y + (key === "pat1" || key === "pat" || key === "pat2" ? vpH * 0.06 : 0);
+        break;
+      }
+    }
+
+    // Tier 2: slot bounding box for eye/mouth/face/cheek/brow -> head
+    if (!hasFace && Array.isArray(student.skeleton.drawOrder)) {
+      const scanSlots = (faceOnly) => {
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minY = Infinity;
+        let maxY = -Infinity;
+        let count = 0;
+        for (const slot of student.skeleton.drawOrder) {
+          if (!slot || (slot.color && slot.color.a <= 0.01)) continue;
+          const att = slot.getAttachment?.();
+          if (!att) continue;
+          const sname = String(slot.data?.name || "").toLowerCase();
+          const isFaceSlot =
+            sname.includes("eye") ||
+            sname.includes("mouth") ||
+            sname.includes("face") ||
+            sname.includes("cheek") ||
+            sname.includes("brow");
+          const isHeadSlot = isFaceSlot || sname.includes("head");
+          if (faceOnly ? !isFaceSlot : !isHeadSlot) continue;
+
+          let verts = null;
+          if (typeof spine !== "undefined" && att instanceof spine.RegionAttachment) {
+            verts = new Float32Array(8);
+            att.computeWorldVertices(slot, verts, 0, 2);
+          } else if (typeof spine !== "undefined" && att instanceof spine.MeshAttachment) {
+            const n = att.worldVerticesLength || 0;
+            if (n >= 4) {
+              verts = new Float32Array(n);
+              att.computeWorldVertices(slot, 0, n, verts, 0, 2);
+            }
+          }
+          if (!verts) continue;
+          for (let i = 0; i + 1 < verts.length; i += 2) {
+            const pt = staticWorldToScreen(verts[i], verts[i + 1]);
+            if (Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
+              if (pt.x < minX) minX = pt.x;
+              if (pt.x > maxX) maxX = pt.x;
+              if (pt.y < minY) minY = pt.y;
+              if (pt.y > maxY) maxY = pt.y;
+              count += 1;
+            }
+          }
+        }
+        if (count > 0) {
+          const cx = (minX + maxX) * 0.5;
+          const cy = (minY + maxY) * 0.5;
+          if (isOnScreen(cx, cy)) {
+            faceX = cx;
+            faceY = cy;
+            faceHalfW = Math.max(faceHalfW, (maxX - minX) * 0.5);
+            return true;
+          }
+        }
+        return false;
+      };
+      hasFace = scanSlots(true) || scanSlots(false);
+    }
+  }
+
+  // Tier 3: apply tailOverride or open-side selection + user offsets
+  const halfClear = clamp(
+    faceHalfW * 1.15,
+    Math.max(110 * sc, vpW * 0.09),
+    vpW * 0.20,
+  );
+  const baseFaceY = clamp(faceY - vpH * 0.02, vpH * 0.14, vpH * 0.78);
+  let baseX = vpW * 0.5;
+  let baseY = vpH * 0.80;
+  let tail = "none";
+
+  if (tailOverride === "left") {
+    tail = "left";
+    baseX = hasFace ? faceX + halfClear : vpW * 0.5;
+    baseY = hasFace ? baseFaceY : vpH * 0.80;
+  } else if (tailOverride === "right") {
+    tail = "right";
+    baseX = hasFace ? faceX - halfClear : vpW * 0.5;
+    baseY = hasFace ? baseFaceY : vpH * 0.80;
+  } else if (tailOverride === "none") {
+    tail = "none";
+    baseX = hasFace ? faceX : vpW * 0.5;
+    baseY = hasFace ? baseFaceY : vpH * 0.80;
+  } else if (hasFace) {
+    const minRoom = 220 * sc;
+    const rightAnchorX = faceX + halfClear;
+    const leftAnchorX = faceX - halfClear;
+    const rightFits = vpW - rightAnchorX >= minRoom;
+    const leftFits = leftAnchorX >= minRoom;
+    const preferRight = faceX < vpW * 0.48;
+    let bx = vpW * 0.5;
+    if (preferRight && rightFits) {
+      tail = "left";
+      bx = rightAnchorX;
+    } else if (!preferRight && leftFits) {
+      tail = "right";
+      bx = leftAnchorX;
+    } else if (rightFits) {
+      tail = "left";
+      bx = rightAnchorX;
+    } else if (leftFits) {
+      tail = "right";
+      bx = leftAnchorX;
+    }
+    if (tail !== "none") {
+      baseX = clamp(bx, 24 * sc, vpW - 24 * sc);
+      baseY = baseFaceY;
+    }
+  }
+
+  const pad = 16 * sc;
+  const x = clamp(baseX + offX * refScale, pad, Math.max(pad, vpW - pad));
+  const y = clamp(baseY + offY * refScale, pad, Math.max(pad, vpH - pad));
+  const transform =
+    tail === "left"
+      ? "translate(0, -50%)"
+      : tail === "right"
+        ? "translate(-100%, -50%)"
+        : "translate(-50%, -50%)";
+
+  return {
+    tail,
+    style: {
+      left: `${x.toFixed(1)}px`,
+      top: `${y.toFixed(1)}px`,
+      transform,
+      "--bubble-sc": String(sc),
+    },
+  };
 });
 
 const stopRenderLoop = () => {
@@ -638,6 +830,7 @@ const loadActiveCharacter = async (playConfig) => {
     touchPhysics.resetTouchState();
   }
   nextCharacter.begin();
+  characterAnchorRev.value += 1;
   syncPauseState();
 };
 
@@ -927,7 +1120,7 @@ const initWebGLPipeline = (canvas) => {
     antialias: false,
     stencil: false,
     preserveDrawingBuffer: false,
-    powerPreference: window.__baGpuPreference === "high-performance" ? "high-performance" : "low-power",
+    powerPreference: "low-power",
   };
   gl =
     canvas.getContext("webgl2", config) ||
@@ -1027,6 +1220,11 @@ const { attachWallpaperBridge, detachWallpaperBridge } = useWallpaperBridge({
     lastRenderTime = 0;
     setBaClickFxTargetFps(fps);
   },
+  triggerBubblePreview,
+  clearBubblePreview,
+  onTransformChanged: () => {
+    characterAnchorRev.value += 1;
+  },
 });
 attachWallpaperBridge();
 
@@ -1049,6 +1247,7 @@ const handleResize = () => {
   }
   postController?.resize?.(w, h);
   activeCharacter?.updateTransformAndBounds();
+  characterAnchorRev.value += 1;
 };
 
 const handleVisibilityChange = () => {
@@ -1323,10 +1522,28 @@ onUnmounted(() => {
       </div>
 
       <div class="subtitle-scale-layer" :style="devOverlayScaleStyle">
+        <transition name="ba-bubble-fade">
+          <div
+            v-if="
+              userConfig.subtitleDisplayMode === 'bubble' &&
+              userConfig.subtitleShow &&
+              !userConfig.editMode &&
+              Boolean(bubbleDisplayText)
+            "
+            class="ba-comic-bubble"
+            :data-tail="bubbleLayout.tail"
+            :style="bubbleLayout.style"
+          >
+            <span class="ba-comic-bubble-text">{{ bubbleDisplayText }}</span>
+          </div>
+        </transition>
+
         <transition name="vn-sub-fade">
           <div
             v-if="
-              (userConfig.subtitleShow && displayedSubtitleLines.length > 0) ||
+              (userConfig.subtitleDisplayMode !== 'bubble' &&
+                userConfig.subtitleShow &&
+                displayedSubtitleLines.length > 0) ||
               userConfig.editMode
             "
             class="vn-subtitle-wrapper"
@@ -1599,6 +1816,74 @@ onUnmounted(() => {
 
 .vn-sub-fade-enter-from,
 .vn-sub-fade-leave-to {
+  opacity: 0;
+}
+
+.ba-comic-bubble {
+  position: absolute;
+  z-index: 7;
+  box-sizing: border-box;
+  pointer-events: none;
+  user-select: none;
+  background: #ffffff;
+  opacity: 0.92;
+  border: none;
+  border-radius: 999px;
+  padding: calc(11px * var(--bubble-sc, 1)) calc(24px * var(--bubble-sc, 1));
+  min-width: calc(72px * var(--bubble-sc, 1));
+  max-width: calc(260px * var(--bubble-sc, 1));
+  text-align: center;
+  filter: drop-shadow(0 calc(6px * var(--bubble-sc, 1)) calc(18px * var(--bubble-sc, 1)) rgba(15, 23, 42, 0.14));
+}
+
+.ba-comic-bubble-text {
+  display: inline-block;
+  font-family: "Segoe UI", "Malgun Gothic", "Noto Sans", sans-serif;
+  font-size: calc(15.5px * var(--bubble-sc, 1));
+  line-height: 1.35;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #3a3f47;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.ba-comic-bubble[data-tail="left"]::after {
+  content: "";
+  position: absolute;
+  right: calc(100% - 4px * var(--bubble-sc, 1));
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: calc(7px * var(--bubble-sc, 1)) solid transparent;
+  border-bottom: calc(7px * var(--bubble-sc, 1)) solid transparent;
+  border-right: calc(13px * var(--bubble-sc, 1)) solid #ffffff;
+}
+
+.ba-comic-bubble[data-tail="right"]::after {
+  content: "";
+  position: absolute;
+  left: calc(100% - 4px * var(--bubble-sc, 1));
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: calc(7px * var(--bubble-sc, 1)) solid transparent;
+  border-bottom: calc(7px * var(--bubble-sc, 1)) solid transparent;
+  border-left: calc(13px * var(--bubble-sc, 1)) solid #ffffff;
+}
+
+.ba-bubble-fade-enter-active {
+  transition: opacity 0.24s ease-out;
+}
+
+.ba-bubble-fade-leave-active {
+  transition: opacity 0.22s ease-in;
+}
+
+.ba-bubble-fade-enter-from,
+.ba-bubble-fade-leave-to {
   opacity: 0;
 }
 

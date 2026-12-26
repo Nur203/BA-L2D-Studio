@@ -145,6 +145,23 @@ std::vector<ProjectProperty> LoadProjectProperties(const fs::path& charDir,
     props.push_back(std::move(p));
   }
 
+  // Preserve saved per-character speech bubble overrides even if project.json/template lacks them
+  auto appendOverrideIfMissing = [&](const char* key, const char* type, int order, const json& defVal) {
+    if (!overrides.contains(key) || map.contains(key)) return;
+    ProjectProperty p;
+    p.key = key;
+    p.type = type;
+    p.text = key;
+    p.order = order;
+    p.defaultValue = defVal;
+    p.currentValue = overrides[key];
+    props.push_back(std::move(p));
+  };
+  appendOverrideIfMissing("subtitle_display_mode", "combo", 402, "bubble");
+  appendOverrideIfMissing("bubble_tail", "combo", 403, "auto");
+  appendOverrideIfMissing("bubble_offset_x", "slider", 404, 0);
+  appendOverrideIfMissing("bubble_offset_y", "slider", 405, 0);
+
   std::sort(props.begin(), props.end(), [](const ProjectProperty& a, const ProjectProperty& b) {
     if (a.order != b.order) return a.order < b.order;
     if (a.index != b.index) return a.index < b.index;
@@ -158,27 +175,47 @@ bool EvaluateCondition(const std::string& condition, const std::vector<ProjectPr
   const std::string c = Trim(condition);
   if (c.empty()) return true;
 
-  const size_t eq = c.find("==");
-  if (eq == std::string::npos) return true;
+  size_t pos = 0;
+  while (pos < c.size()) {
+    const size_t sep = c.find("&&", pos);
+    const std::string clause = Trim(sep == std::string::npos ? c.substr(pos) : c.substr(pos, sep - pos));
+    pos = (sep == std::string::npos) ? c.size() : (sep + 2);
+    if (clause.empty()) continue;
 
-  std::string lhs = Trim(c.substr(0, eq));
-  std::string rhs = Trim(c.substr(eq + 2));
-
-  constexpr std::string_view suffix = ".value";
-  if (lhs.size() <= suffix.size() || lhs.substr(lhs.size() - suffix.size()) != suffix) return true;
-  const std::string propKey = lhs.substr(0, lhs.size() - suffix.size());
-
-  bool expected = false;
-  if (rhs == "true") expected = true;
-  else if (rhs == "false") expected = false;
-  else return true;
-
-  for (const auto& p : props) {
-    if (p.key == propKey) {
-      return p.currentValue.is_boolean() ? (p.currentValue.get<bool>() == expected) : false;
+    bool negate = false;
+    size_t opPos = clause.find("==");
+    if (opPos == std::string::npos) {
+      opPos = clause.find("!=");
+      if (opPos == std::string::npos) continue;
+      negate = true;
     }
+
+    const std::string lhs = Trim(clause.substr(0, opPos));
+    const std::string rhs = Trim(clause.substr(opPos + 2));
+
+    constexpr std::string_view suffix = ".value";
+    if (lhs.size() <= suffix.size() || lhs.substr(lhs.size() - suffix.size()) != suffix) continue;
+    const std::string propKey = lhs.substr(0, lhs.size() - suffix.size());
+
+    const ProjectProperty* found = nullptr;
+    for (const auto& p : props) {
+      if (p.key == propKey) { found = &p; break; }
+    }
+    if (!found) return false;
+
+    bool eq = false;
+    if (rhs == "true" || rhs == "false") {
+      eq = found->currentValue.is_boolean() && (found->currentValue.get<bool>() == (rhs == "true"));
+    } else if (rhs.size() >= 2 &&
+               ((rhs.front() == '\'' && rhs.back() == '\'') || (rhs.front() == '"' && rhs.back() == '"'))) {
+      const std::string want = rhs.substr(1, rhs.size() - 2);
+      eq = found->currentValue.is_string() && (found->currentValue.get<std::string>() == want);
+    } else {
+      continue;
+    }
+    if (negate ? eq : !eq) return false;
   }
-  return false;
+  return true;
 }
 
 json BuildWePropertiesPayload(const std::vector<ProjectProperty>& props) {

@@ -437,11 +437,13 @@ inline std::string GetStudioUiHtml() {
     box-shadow: var(--shadow-soft), inset 0 1px 0 var(--spec-edge);
     position: relative;
     pointer-events: auto;
-    transition: opacity 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    will-change: opacity;
+    transition: opacity 0.24s ease-out, border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .speech-bubble.is-hidden {
     opacity: 0 !important;
     pointer-events: none;
+    transition: opacity 0.22s ease-in, border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .speech-speaker {
     flex: 0 0 auto;
@@ -864,6 +866,31 @@ inline std::string GetStudioUiHtml() {
     background: var(--live); color: #ffffff;
     font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  }
+  .badge-builtin {
+    position: absolute; top: 8px; right: 8px;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(18, 136, 246, 0.86); color: #ffffff;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.30);
+    backdrop-filter: blur(6px);
+  }
+  .badge-builtin.plana {
+    background: rgba(214, 92, 168, 0.88);
+  }
+  .ctx-menu.ctx-shittim [data-lobby-only] { display: none; }
+  .shittim-drawer-box {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 4px 0;
+  }
+  .shittim-drawer-actions {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .shittim-drawer-hint {
+    margin: 2px 0 0;
+    color: var(--text-soft);
+    font-size: 12.5px;
+    line-height: 1.5;
   }
   .card-caption {
     position: absolute; left: 0; right: 0; bottom: 0;
@@ -1429,6 +1456,8 @@ inline std::string GetStudioUiHtml() {
   }
   html[data-theme="plana"] .tool-status-badge.is-missing { color: #fbbf24; }
   html[data-theme="plana"] .tool-status-badge.is-ok { color: #34d399; }
+  @keyframes updPulse { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+  .upd-prog-indet { width: 38% !important; transition: none !important; animation: updPulse 1.15s ease-in-out infinite; }
 </style>
 </head>
 )HTML";
@@ -1648,19 +1677,19 @@ inline std::string GetStudioUiHtml() {
   </div>
   <div class="ctx-item" id="ctxOpenStudio">
     <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10z"/></svg></span>
-    <span>Preview &amp; edit</span>
+    <span id="ctxOpenStudioLabel">Preview &amp; edit</span>
   </div>
-  <div class="ctx-sep"></div>
-  <div class="ctx-item" id="ctxOpenFolder">
+  <div class="ctx-sep" data-lobby-only="1"></div>
+  <div class="ctx-item" id="ctxOpenFolder" data-lobby-only="1">
     <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h3.172a1.5 1.5 0 0 1 1.06.44l.829.828A.5.5 0 0 0 7.914 3.4H13.5A1.5 1.5 0 0 1 15 4.9v7.6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5v-9z"/></svg></span>
     <span>Open folder</span>
   </div>
-  <div class="ctx-item" id="ctxExportWe">
+  <div class="ctx-item" id="ctxExportWe" data-lobby-only="1">
     <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M8.5 1.5a.5.5 0 0 0-1 0v6.793L5.354 6.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 8.293V1.5z"/><path d="M2 10.5a.5.5 0 0 1 .5.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2a.5.5 0 0 1 1 0v2a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-2a.5.5 0 0 1 .5-.5z"/></svg></span>
     <span>Export WE</span>
   </div>
-  <div class="ctx-sep"></div>
-  <div class="ctx-item" id="ctxResetProps">
+  <div class="ctx-sep" data-lobby-only="1"></div>
+  <div class="ctx-item" id="ctxResetProps" data-lobby-only="1">
     <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/></svg></span>
     <span>Reset settings</span>
   </div>
@@ -1675,8 +1704,8 @@ inline std::string GetStudioUiHtml() {
       <div class="ctx-item" data-ctx-dens="lg"><span class="ctx-check" data-chk="lg"></span>Large icons</div>
     </div>
   </div>
-  <div class="ctx-sep"></div>
-  <div class="ctx-item danger" id="ctxDeleteWp">
+  <div class="ctx-sep" data-lobby-only="1"></div>
+  <div class="ctx-item danger" id="ctxDeleteWp" data-lobby-only="1">
     <span class="ctx-ico"><svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/></svg></span>
     <span>Delete</span>
   </div>
@@ -1920,6 +1949,22 @@ inline std::string GetStudioUiHtml() {
           <option value="off">Disabled (static classroom)</option>
         </select>
       </div>
+      <div class="field">
+        <label for="setClassroomFps">Shittim Chest (Arona / Plana) FPS</label>
+        <select id="setClassroomFps" class="sel" style="width:100%;">
+          <option value="30">30 FPS</option>
+          <option value="60">60 FPS</option>
+          <option value="0">Unlimited</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="setDevtoolsFps">DevTools FPS</label>
+        <select id="setDevtoolsFps" class="sel" style="width:100%;">
+          <option value="30">30 FPS</option>
+          <option value="60">60 FPS</option>
+          <option value="0">Unlimited</option>
+        </select>
+      </div>
       <div class="prop-row-inline">
         <span class="prop-label">Open Shittim Chest in fullscreen (F11 to toggle)</span>
         <label class="we-check"><input id="setStartFullscreen" type="checkbox" checked></label>
@@ -1932,11 +1977,11 @@ inline std::string GetStudioUiHtml() {
         <span class="prop-label">Show Arona / Plana subtitles</span>
         <label class="we-check"><input id="setShowSubtitles" type="checkbox" checked></label>
       </div>
-      <div class="prop-row-inline" id="setSubtitleStyleRow">
-        <span class="prop-label">Subtitle bubble style</span>
-        <select id="setSubtitleStyle" class="sel" style="width:auto;min-width:195px;">
-          <option value="comic">Blue Archive Comic (White)</option>
-          <option value="pill">Studio Glass Pill</option>
+      <div class="prop-row-inline" id="setWallpaperSubModeRow">
+        <span class="prop-label">Arona / Plana &amp; default subtitles</span>
+        <select id="setWallpaperSubMode" class="sel" style="width:auto;min-width:195px;">
+          <option value="bubble">Speech Bubble (Near Character)</option>
+          <option value="memorial">Memorial Lobby Style (Bottom)</option>
         </select>
       </div>
       <div class="prop-row-inline">
@@ -2050,6 +2095,11 @@ inline std::string GetStudioUiHtml() {
         </div>
       </div>
       <div id="setUpdateStatus" style="font-size:11.5px;color:var(--text-muted);line-height:1.4;margin-top:-2px;"></div>
+      <div id="setUpdateProgWrap" style="display:none;flex-direction:column;gap:4px;margin-top:2px;">
+        <div style="width:100%;height:6px;border-radius:999px;background:rgba(128,128,128,0.22);overflow:hidden;">
+          <div id="setUpdateProgFill" style="height:100%;width:0%;background:var(--accent, #128afa);border-radius:999px;transition:width 0.2s ease;"></div>
+        </div>
+      </div>
 
       <div class="prop-section">Shittim Chest Audio</div>
       <div class="field">
@@ -2111,7 +2161,6 @@ inline std::string GetStudioUiHtml() {
         <div class="dt-slider"><div class="dt-slider-head"><span>Offset X</span><span class="dt-val" id="dtStageOffXVal">0</span></div><input id="dtStageOffX" class="prop-range" type="range" min="-400" max="400" step="5"></div>
         <div class="dt-slider"><div class="dt-slider-head"><span>Offset Y</span><span class="dt-val" id="dtStageOffYVal">0</span></div><input id="dtStageOffY" class="prop-range" type="range" min="-300" max="300" step="5"></div>
       </div>
-      <div class="dt-slider"><div class="dt-slider-head"><span>Target FPS</span><span class="dt-val" id="dtTargetFpsVal">30</span></div><input id="dtTargetFps" class="prop-range" type="range" min="15" max="60" step="1"></div>
       <div class="dt-grid2">
         <div class="dt-slider"><div class="dt-slider-head"><span>Hologram ms</span><span class="dt-val" id="dtHoloDurVal">1000</span></div><input id="dtHoloDur" class="prop-range" type="range" min="400" max="2400" step="50"></div>
         <div class="dt-slider"><div class="dt-slider-head"><span>Hologram glow</span><span class="dt-val" id="dtHoloGlowVal">1.00</span></div><input id="dtHoloGlow" class="prop-range" type="range" min="0" max="2.0" step="0.05"></div>
@@ -2287,6 +2336,7 @@ inline std::string GetStudioUiHtml() {
     "shittim_clean_ui",
     "shittim_show_subtitles",
     "shittim_subtitle_style",
+    "shittim_wallpaper_sub_mode",
     "shittim_click_fx",
   ];
   const UI_PREF_KEY_SET = new Set(UI_PREF_KEYS);
@@ -3240,9 +3290,22 @@ inline std::string GetStudioUiHtml() {
       b.dataset.speaker = resolvedSpeaker.toLowerCase() === "plana" ? "plana" : "arona";
       if (voiceFile) b.dataset.voiceFile = voiceFile;
       else delete b.dataset.voiceFile;
-      b.classList.toggle("is-hidden", !text);
     }
-    applyBubbleConfig();
+    if (!text) {
+      applyBubbleConfig();
+      if (b) b.classList.add("is-hidden");
+      return;
+    }
+    if (b) {
+      b.style.transition = "none";
+      b.classList.add("is-hidden");
+      applyBubbleConfig();
+      void b.offsetWidth;
+      b.style.transition = "";
+      b.classList.remove("is-hidden");
+    } else {
+      applyBubbleConfig();
+    }
   }
 
   function setClassroomVoiceSpeech(voiceFile) {
@@ -3710,15 +3773,20 @@ inline std::string GetStudioUiHtml() {
       return state.liveEnabled && ready && !document.hidden && focusOk && !studioPaused && !!gl;
     }
 
+    function getClassroomFps() {
+      const v = Number(state.classroomFps);
+      return (v === 0 || v === 30 || v === 60) ? v : 60;
+    }
+
     function syncLoop() {
-      const fps = getDevCfg().stage.targetFps || 30;
+      const fps = getClassroomFps();
       if (shouldRun()) {
         if (!rafId) {
           lastStep = performance.now();
           lastDraw = 0;
           rafId = requestAnimationFrame(tick);
         }
-        updateLiveStatus(`${fps} FPS`);
+        updateLiveStatus(fps === 0 ? "Unlimited FPS" : `${fps} FPS`);
       } else {
         stopLoop();
         if (state.liveEnabled && ready) {
@@ -3729,7 +3797,9 @@ inline std::string GetStudioUiHtml() {
 
     let cachedStageCenterNorm = 0.22;
     let stageCenterDirty = true;
-    const invalidateStageCenter = () => { stageCenterDirty = true; };
+)HTML";
+
+  html += R"HTML(    const invalidateStageCenter = () => { stageCenterDirty = true; };
     window.addEventListener("resize", invalidateStageCenter);
     if (typeof ResizeObserver === "function" && stageInteract) {
       try { new ResizeObserver(invalidateStageCenter).observe(stageInteract); } catch (_) {}
@@ -4412,7 +4482,9 @@ void main() {
 
     function renderFrame(dt) {
       if (!gl || !skeleton || !animState) return;
-      const dim = resizeCanvas();
+)HTML";
+
+  html += R"HTML(      const dim = resizeCanvas();
       if (!dim) return;
       holoClock += dt;
       const animDt = dt * Math.max(0.1, Number(getDevCfg().stage.timeScale || 1.0));
@@ -4773,15 +4845,16 @@ void main() {
       rafId = 0;
       if (!shouldRun()) return;
       rafId = requestAnimationFrame(tick);
-      let frameMs = 1000 / Math.max(15, Math.min(60, getDevCfg().stage.targetFps || 30));
+      const cfgFps = getClassroomFps();
+      let frameMs = cfgFps === 0 ? 0 : (1000 / cfgFps);
       const inHoloTransition = closeMode === "react" || closeMode === "demat" || closeMode === "mat" || closeMode === "exiting";
       const inMotionBoost = inHoloTransition || Boolean(stageCenterAnim) || now < motionBoostUntil;
-      if (inMotionBoost) {
+      if (inMotionBoost && frameMs > (1000 / 60)) {
         frameMs = 1000 / 60;
-      } else if (now < scrollThrottleUntil) {
+      } else if (!inMotionBoost && now < scrollThrottleUntil) {
         frameMs = Math.min(Math.max(frameMs * 2, 66), 84);
       }
-      if (lastDraw && (now - lastDraw) < frameMs) return;
+      if (frameMs > 0 && lastDraw && (now - lastDraw) < frameMs) return;
 
       const dt = Math.min(Math.max((now - lastStep) / 1000, 0), 0.1);
       lastStep = now;
@@ -6065,17 +6138,33 @@ void main() {
     return `${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)}`;
   }
 
-  function evalCondition(cond, props) {
+  function evalCondition(cond, props, effSubMode) {
     if (!cond) return true;
-    const m = cond.match(/^\s*([A-Za-z0-9_]+)\.value\s*(==|!=)\s*(true|false|-?\d+(?:\.\d+)?)\s*$/);
-    if (!m) return true;
-    const key = m[1], op = m[2], rhs = m[3];
-    const p = props.find((x) => x.key === key);
-    if (!p) return true;
-    const eq = (rhs === "true" || rhs === "false")
-      ? Boolean(p.currentValue) === (rhs === "true")
-      : Math.abs(Number(p.currentValue) - Number(rhs)) < 1e-4;
-    return op === "==" ? eq : !eq;
+    for (const rawClause of String(cond).split("&&")) {
+      const clause = rawClause.trim();
+      if (!clause) continue;
+      const m = clause.match(/^([A-Za-z0-9_]+)\.value\s*(==|!=)\s*(true|false|'[^']*'|"[^"]*"|-?\d+(?:\.\d+)?)$/);
+      if (!m) continue;
+      const key = m[1], op = m[2], rhs = m[3];
+      let curVal;
+      if (key === "subtitle_display_mode") {
+        curVal = effSubMode || state.wallpaperSubMode || "bubble";
+      } else {
+        const p = props.find((x) => x.key === key);
+        if (!p) continue;
+        curVal = p.currentValue;
+      }
+      let eq;
+      if (rhs === "true" || rhs === "false") {
+        eq = Boolean(curVal) === (rhs === "true");
+      } else if ((rhs.startsWith("'") && rhs.endsWith("'")) || (rhs.startsWith("\"") && rhs.endsWith("\""))) {
+        eq = String(curVal ?? "") === rhs.slice(1, -1);
+      } else {
+        eq = Math.abs(Number(curVal) - Number(rhs)) < 1e-4;
+      }
+      if (!(op === "==" ? eq : !eq)) return false;
+    }
+    return true;
   }
 
   function isLiveChar(c) {
@@ -6096,14 +6185,21 @@ void main() {
         || (c.workshopId && c.workshopId.toLowerCase().includes(q));
     });
     list = list.slice();
+    const pinCmp = (a, b) => {
+      const pa = a.isBuiltInShittim ? 1 : 0;
+      const pb = b.isBuiltInShittim ? 1 : 0;
+      if (pa !== pb) return pb - pa;
+      if (pa && pb) return (a.shittimTheme === "plana" ? 1 : 0) - (b.shittimTheme === "plana" ? 1 : 0);
+      return 0;
+    };
     if (state.sort === "title-desc") {
-      list.sort((a, b) => b.title.localeCompare(a.title));
+      list.sort((a, b) => pinCmp(a, b) || b.title.localeCompare(a.title));
     } else if (state.sort === "workshop") {
-      list.sort((a, b) => (b.workshopId ? 1 : 0) - (a.workshopId ? 1 : 0) || a.title.localeCompare(b.title));
+      list.sort((a, b) => pinCmp(a, b) || (b.workshopId ? 1 : 0) - (a.workshopId ? 1 : 0) || a.title.localeCompare(b.title));
     } else if (state.sort === "sid") {
-      list.sort((a, b) => (a.sid || "ZZZ").localeCompare(b.sid || "ZZZ") || a.title.localeCompare(b.title));
+      list.sort((a, b) => pinCmp(a, b) || (a.sid || "ZZZ").localeCompare(b.sid || "ZZZ") || a.title.localeCompare(b.title));
     } else {
-      list.sort((a, b) => a.title.localeCompare(b.title));
+      list.sort((a, b) => pinCmp(a, b) || a.title.localeCompare(b.title));
     }
     return list;
   }
@@ -6129,7 +6225,11 @@ void main() {
   function showCtxMenu(x, y, charObj) {
     state.ctxIdx = charObj.index;
     const live = isLiveChar(charObj);
-    el("ctxToggleWpLabel").textContent = live ? "Stop wallpaper" : "Use as wallpaper";
+    const isShittim = Boolean(charObj.isBuiltInShittim);
+    ctxMenu.classList.toggle("ctx-shittim", isShittim);
+    el("ctxToggleWpLabel").textContent = live ? "Stop wallpaper" : (isShittim ? "Set as wallpaper" : "Use as wallpaper");
+    const openStudioLbl = el("ctxOpenStudioLabel");
+    if (openStudioLbl) openStudioLbl.textContent = isShittim ? "Customize in Shittim DevTools" : "Preview & edit";
     ctxMenu.style.left = "0px";
     ctxMenu.style.top = "0px";
     ctxMenu.classList.add("open");
@@ -6218,6 +6318,8 @@ void main() {
     let activeTheme = THEMES[activeThemeName];
     let trState = "idle", rafId = 0, phaseStartTime = 0, pendingResolve = null;
     let vw = 0, vh = 0, dpr = 1, meshTriangles = [], shards = [], sparks = [];
+    const meshCacheCanvas = document.createElement("canvas");
+    const meshCacheCtx = meshCacheCanvas.getContext("2d", { alpha: true });
     function createRng(seed) {
       let a = seed >>> 0;
       return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -6248,12 +6350,44 @@ void main() {
       if (sGlowFlood) sGlowFlood.setAttribute("flood-color", th.sGlow);
       if (slitGlow) slitGlow.style.background = th.slitBg;
     }
+)HTML";
+
+  html += R"HTML(    function rebuildMeshCache() {
+      if (!vw || !vh || !meshCacheCtx) return;
+      meshCacheCanvas.width = Math.max(1, Math.round(vw * dpr));
+      meshCacheCanvas.height = Math.max(1, Math.round(vh * dpr));
+      meshCacheCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      meshCacheCtx.clearRect(0, 0, vw, vh);
+      meshCacheCtx.lineJoin = "round";
+      meshCacheCtx.lineWidth = 1.15;
+      for (let i = 0; i < meshTriangles.length; i++) {
+        const tri = meshTriangles[i];
+        const fill = `rgb(${Math.min(255, Math.max(0, tri.r | 0))},${Math.min(255, Math.max(0, tri.g | 0))},${Math.min(255, Math.max(0, tri.b | 0))})`;
+        meshCacheCtx.beginPath();
+        meshCacheCtx.moveTo(tri.x0, tri.y0);
+        meshCacheCtx.lineTo(tri.x1, tri.y1);
+        meshCacheCtx.lineTo(tri.x2, tri.y2);
+        meshCacheCtx.closePath();
+        meshCacheCtx.fillStyle = fill;
+        meshCacheCtx.fill();
+        meshCacheCtx.strokeStyle = fill;
+        meshCacheCtx.stroke();
+      }
+      const rad = Math.max(vw, vh) * 0.48;
+      const glow = meshCacheCtx.createRadialGradient(vw * 0.5, vh * 0.5, 0, vw * 0.5, vh * 0.5, rad);
+      glow.addColorStop(0, activeTheme.centerGlowRgba0);
+      glow.addColorStop(0.55, activeTheme.centerGlowRgba1);
+      glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+      meshCacheCtx.fillStyle = glow;
+      meshCacheCtx.fillRect(0, 0, vw, vh);
+    }
     function recolorMesh() {
       const th = activeTheme;
       for (let i = 0; i < meshTriangles.length; i++) {
         const tri = meshTriangles[i], [br, bg, bb] = sampleThemeMeshColor(tri.nx, tri.ny, th), delta = tri.deltaSeed * th.facetSpread;
         tri.r = Math.max(0, Math.min(255, br + delta)); tri.g = Math.max(0, Math.min(255, bg + delta)); tri.b = Math.max(0, Math.min(255, bb + delta));
       }
+      rebuildMeshCache();
     }
     function buildMesh() {
       const rng = createRng(20261222), side = Math.max(185, Math.min(360, vh / 2.75)), rowH = side * 0.8660254;
@@ -6295,8 +6429,10 @@ void main() {
       ];
       shards = spec.map((it) => {
         const rad = it.r * unitH;
-        return { startX: it.sx * vw, startY: it.sy * vh, endX: it.ex * vw, endY: it.ey * vh, rotStart: it.rotS, rotEnd: it.rotE, surgeSpin: it.spin, delay: it.delay, maxAlpha: it.alpha, palKey: it.palKey, radius: rad, verts: [[Math.cos(-Math.PI / 2) * rad, Math.sin(-Math.PI / 2) * rad], [Math.cos(-Math.PI / 2 + (Math.PI * 2) / 3) * rad, Math.sin(-Math.PI / 2 + (Math.PI * 2) / 3) * rad], [Math.cos(-Math.PI / 2 + (Math.PI * 4) / 3) * rad, Math.sin(-Math.PI / 2 + (Math.PI * 4) / 3) * rad]] };
+        const verts = [[Math.cos(-Math.PI / 2) * rad, Math.sin(-Math.PI / 2) * rad], [Math.cos(-Math.PI / 2 + (Math.PI * 2) / 3) * rad, Math.sin(-Math.PI / 2 + (Math.PI * 2) / 3) * rad], [Math.cos(-Math.PI / 2 + (Math.PI * 4) / 3) * rad, Math.sin(-Math.PI / 2 + (Math.PI * 4) / 3) * rad]];
+        return { startX: it.sx * vw, startY: it.sy * vh, endX: it.ex * vw, endY: it.ey * vh, rotStart: it.rotS, rotEnd: it.rotE, surgeSpin: it.spin, delay: it.delay, maxAlpha: it.alpha, palKey: it.palKey, radius: rad, verts, path: buildRoundedTrianglePath(verts, SHARD_CORNER_RADIUS), grad: null };
       });
+      recolorShards();
       sparks = [
         { type: "tri", nx: 0.20, ny: 0.19, size: 0.021, alpha: 0.95, delay: 0.02 }, { type: "cross", nx: 0.40, ny: 0.19, size: 0.015, alpha: 0.92, delay: 0.02 },
         { type: "circle", nx: 0.60, ny: 0.19, size: 0.018, alpha: 0.88, delay: 0.03 }, { type: "cross", nx: 0.20, ny: 0.47, size: 0.015, alpha: 0.92, delay: 0.03 },
@@ -6306,10 +6442,12 @@ void main() {
       ];
     }
     function resizeCanvas() {
-      vw = window.innerWidth; vh = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nw = window.innerWidth, nh = window.innerHeight;
+      if (!nw || !nh) return;
+      vw = nw; vh = nh; dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(vw * dpr)); canvas.height = Math.max(1, Math.round(vh * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); buildMesh(); buildShards();
-      if (trState === "hold" || trState === "revealing") { ctx.clearRect(0, 0, vw, vh); renderMesh(1, performance.now()); }
+      if (trState === "hold" || trState === "revealing") { ctx.clearRect(0, 0, vw, vh); renderMesh(1); }
     }
     function renderCoverGhostLogo(progress) {
       const alpha = smoothstep(0.02, 0.14, progress) * (1 - smoothstep(0.30, 0.54, progress));
@@ -6321,29 +6459,20 @@ void main() {
       for (let p = 0; p < SCHALE_PIECES.length; p++) { const poly = SCHALE_PIECES[p]; ctx.beginPath(); ctx.moveTo(poly[0][0], poly[0][1]); for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]); ctx.closePath(); ctx.fill(); }
       ctx.restore();
     }
-    function renderMesh(alpha, now) {
-      if (alpha <= 0.001) return;
-      ctx.save(); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = alpha; ctx.lineJoin = "round"; ctx.lineWidth = 1.15;
-      const t = now * 0.0014;
-      for (let i = 0; i < meshTriangles.length; i++) {
-        const tri = meshTriangles[i], sh = Math.sin(t + tri.phase) * 1.8;
-        const fill = `rgb(${Math.min(255, Math.max(0, (tri.r + sh) | 0))},${Math.min(255, Math.max(0, (tri.g + sh) | 0))},${Math.min(255, Math.max(0, (tri.b + sh) | 0))})`;
-        ctx.beginPath(); ctx.moveTo(tri.x0, tri.y0); ctx.lineTo(tri.x1, tri.y1); ctx.lineTo(tri.x2, tri.y2); ctx.closePath();
-        ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = fill; ctx.stroke();
-      }
-      const rad = Math.max(vw, vh) * 0.48, glow = ctx.createRadialGradient(vw * 0.5, vh * 0.5, 0, vw * 0.5, vh * 0.5, rad);
-      glow.addColorStop(0, activeTheme.centerGlowRgba0); glow.addColorStop(0.55, activeTheme.centerGlowRgba1); glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-      ctx.fillStyle = glow; ctx.fillRect(0, 0, vw, vh); ctx.restore();
+    function renderMesh(alpha) {
+      if (alpha <= 0.001 || !meshCacheCanvas.width) return;
+      ctx.save(); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = alpha;
+      ctx.drawImage(meshCacheCanvas, 0, 0, vw, vh); ctx.restore();
     }
-    function traceRoundedTriangle(verts, cornerRatio) {
-      ctx.beginPath();
+    function buildRoundedTrianglePath(verts, cornerRatio) {
+      const path = new Path2D();
       const r = Math.max(0, Math.min(0.45, Number(cornerRatio) || 0));
       if (r <= 0.0001) {
-        ctx.moveTo(verts[0][0], verts[0][1]);
-        ctx.lineTo(verts[1][0], verts[1][1]);
-        ctx.lineTo(verts[2][0], verts[2][1]);
-        ctx.closePath();
-        return;
+        path.moveTo(verts[0][0], verts[0][1]);
+        path.lineTo(verts[1][0], verts[1][1]);
+        path.lineTo(verts[2][0], verts[2][1]);
+        path.closePath();
+        return path;
       }
       for (let k = 0; k < 3; k++) {
         const prev = verts[(k + 2) % 3], curr = verts[k], next = verts[(k + 1) % 3];
@@ -6352,27 +6481,37 @@ void main() {
         const d = Math.min(len1, len2) * r;
         const p1x = curr[0] + (dx1 / len1) * d, p1y = curr[1] + (dy1 / len1) * d;
         const p2x = curr[0] + (dx2 / len2) * d, p2y = curr[1] + (dy2 / len2) * d;
-        if (k === 0) ctx.moveTo(p1x, p1y); else ctx.lineTo(p1x, p1y);
-        ctx.quadraticCurveTo(curr[0], curr[1], p2x, p2y);
+        if (k === 0) path.moveTo(p1x, p1y); else path.lineTo(p1x, p1y);
+        path.quadraticCurveTo(curr[0], curr[1], p2x, p2y);
       }
-      ctx.closePath();
+      path.closePath();
+      return path;
+    }
+    function recolorShards() {
+      const palettes = activeTheme.shardPalettes;
+      for (let i = 0; i < shards.length; i++) {
+        const s = shards[i], pal = palettes[s.palKey];
+        const grad = ctx.createLinearGradient(-s.radius * 0.85, -s.radius * 0.85, s.radius * 0.85, s.radius * 0.85);
+        grad.addColorStop(0, `rgba(${pal.c0[0]},${pal.c0[1]},${pal.c0[2]},0.94)`);
+        grad.addColorStop(0.62, `rgba(${pal.c1[0]},${pal.c1[1]},${pal.c1[2]},0.88)`);
+        grad.addColorStop(1, "rgba(255,255,255,0.82)");
+        s.grad = grad;
+      }
     }
     function renderShards(progress) {
       const globalExit = 1 - smoothstep(0.82, 1.0, progress);
       if (globalExit <= 0.001) return;
-      const palettes = activeTheme.shardPalettes, cx = vw * 0.5, cy = vh * 0.5, surgeE = easeInCubic(clamp01((progress - 0.62) / 0.34));
+      const cx = vw * 0.5, cy = vh * 0.5, surgeE = easeInCubic(clamp01((progress - 0.62) / 0.34));
       ctx.save(); ctx.globalCompositeOperation = "lighter";
       for (let i = 0; i < shards.length; i++) {
         const s = shards[i], flyT = clamp01((progress - s.delay) / 0.8);
         if (flyT <= 0.001) continue;
         const flyE = easeOutQuart(flyT), alpha = s.maxAlpha * smoothstep(0.0, 0.16, flyT) * globalExit;
         if (alpha <= 0.004) continue;
-        const pal = palettes[s.palKey], sc = lerp(0.74, 1.0, easeOutCubic(flyT)) + surgeE * 3.85;
+        const sc = lerp(0.74, 1.0, easeOutCubic(flyT)) + surgeE * 3.85;
         ctx.save(); ctx.translate(lerp(lerp(s.startX, s.endX, flyE), cx, surgeE * 0.16), lerp(lerp(s.startY, s.endY, flyE), cy, surgeE * 0.16));
         ctx.rotate(lerp(s.rotStart, s.rotEnd, flyE) + surgeE * s.surgeSpin); ctx.scale(sc, sc); ctx.globalAlpha = alpha;
-        const grad = ctx.createLinearGradient(-s.radius * 0.85, -s.radius * 0.85, s.radius * 0.85, s.radius * 0.85);
-        grad.addColorStop(0, `rgba(${pal.c0[0]},${pal.c0[1]},${pal.c0[2]},0.94)`); grad.addColorStop(0.62, `rgba(${pal.c1[0]},${pal.c1[1]},${pal.c1[2]},0.88)`); grad.addColorStop(1, "rgba(255,255,255,0.82)");
-        traceRoundedTriangle(s.verts, SHARD_CORNER_RADIUS); ctx.fillStyle = grad; ctx.fill(); ctx.restore();
+        ctx.fillStyle = s.grad; ctx.fill(s.path); ctx.restore();
       }
       const bloomEnv = Math.sin(clamp01((progress - 0.68) / 0.30) * Math.PI);
       if (bloomEnv > 0.005) { const [br, bg, bb] = activeTheme.bloomRgb; ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = bloomEnv * 0.38; ctx.fillStyle = `rgb(${br},${bg},${bb})`; ctx.fillRect(0, 0, vw, vh); }
@@ -6401,35 +6540,38 @@ void main() {
     function resolvePending() { if (pendingResolve) { const fn = pendingResolve; pendingResolve = null; fn(); } }
     function resetStage() { stage.style.transform = "scale3d(1, 1, 1)"; stage.style.opacity = "1"; slitGlow.style.opacity = "0"; }
     function setLogoHoldAppearance() { logoWrap.style.opacity = "1"; logoWrap.style.transform = "scale3d(1, 1, 1)"; haloGroup.setAttribute("opacity", "1"); sGroup.setAttribute("opacity", "1"); }
-    function enterHold() { stopLoop(); trState = "hold"; root.classList.add("ba-active"); resetStage(); setLogoHoldAppearance(); ctx.clearRect(0, 0, vw, vh); renderMesh(1, performance.now()); if (!REDUCED_MOTION && !document.hidden) rafId = requestAnimationFrame(tick); }
+    function enterHold() { stopLoop(); trState = "hold"; root.classList.add("ba-active"); resetStage(); setLogoHoldAppearance(); ctx.clearRect(0, 0, vw, vh); renderMesh(1); if (!REDUCED_MOTION && !document.hidden) rafId = requestAnimationFrame(tick); }
     function finishReveal() { stopLoop(); ctx.clearRect(0, 0, vw, vh); resetStage(); logoWrap.style.opacity = "0"; logoWrap.style.transform = "scale3d(1, 1, 1)"; haloGroup.setAttribute("opacity", "0"); sGroup.setAttribute("opacity", "0"); root.classList.remove("ba-active"); trState = "idle"; }
     function tick(now) {
       if (trState === "idle" || document.hidden) { rafId = 0; return; }
       if (trState === "covering") {
+        if (!phaseStartTime) phaseStartTime = now;
         const p = clamp01((now - phaseStartTime) / COVER_DURATION);
         ctx.clearRect(0, 0, vw, vh); renderCoverGhostLogo(p);
-        const meshAlpha = smoothstep(0.72, 0.91, p); if (meshAlpha > 0) renderMesh(meshAlpha, now);
+        const meshAlpha = smoothstep(0.72, 0.91, p); if (meshAlpha > 0) renderMesh(meshAlpha);
         renderShards(p); renderSparks(p);
         const holdLogoAlpha = smoothstep(0.76, 0.96, p);
         if (holdLogoAlpha > 0.002) { const ls = lerp(1.06, 1.0, easeOutCubic(holdLogoAlpha)); logoWrap.style.opacity = holdLogoAlpha.toFixed(4); logoWrap.style.transform = `scale3d(${ls.toFixed(4)}, ${ls.toFixed(4)}, 1)`; sGroup.setAttribute("opacity", "1"); haloGroup.setAttribute("opacity", "1"); }
         else logoWrap.style.opacity = "0";
         if (p >= 1) { enterHold(); resolvePending(); return; }
       } else if (trState === "hold") {
-        ctx.clearRect(0, 0, vw, vh); renderMesh(1, now);
         const br = 1 + Math.sin(now * 0.002) * 0.003; logoWrap.style.opacity = "1"; logoWrap.style.transform = `scale3d(${br.toFixed(4)}, ${br.toFixed(4)}, 1)`;
       } else if (trState === "revealing") {
+        if (!phaseStartTime) phaseStartTime = now;
         const elapsed = now - phaseStartTime, p = clamp01(elapsed / REVEAL_DURATION);
         const squashU = clamp01(elapsed / 155), squashTail = clamp01((elapsed - 155) / 185);
         const localLogoScaleY = lerp(1.0, 0.50, easeInCubic(squashU)) * lerp(1.0, 0.54, easeOutQuad(squashTail));
         const localLogoScaleX = lerp(1.0, 1.14, easeOutQuad(squashU));
-        const stageV = clamp01((elapsed - 155) / 415); let stageScaleY = 1, stageOpacity = 1;
+        const stageV = clamp01((elapsed - 155) / 415);
+        let stageScaleY = 1;
         if (stageV > 0) { stageScaleY = stageV < 0.62 ? lerp(1.0, 0.12, easeInOutCubic(stageV / 0.62)) : lerp(0.12, 0.004, easeInQuad((stageV - 0.62) / 0.38)); }
-        if (elapsed > 570) { const tail = clamp01((elapsed - 570) / 50); stageScaleY = lerp(0.004, 0.0005, easeInQuad(tail)); stageOpacity = 1 - smoothstep(0.30, 1.0, tail); }
-        logoWrap.style.opacity = (1 - smoothstep(0.38, 0.56, stageV)).toFixed(4);
+        if (elapsed > 570) { const tail = clamp01((elapsed - 570) / 50); stageScaleY = lerp(0.004, 0.0005, easeInQuad(tail)); }
+        const tailFade = 1 - smoothstep(REVEAL_DURATION - 180, REVEAL_DURATION, elapsed);
+        logoWrap.style.opacity = (1 - smoothstep(0.36, 0.58, stageV)).toFixed(4);
         logoWrap.style.transform = `scale3d(${localLogoScaleX.toFixed(4)}, ${localLogoScaleY.toFixed(4)}, 1)`;
-        slitGlow.style.opacity = (smoothstep(0.30, 0.74, stageV) * 0.92).toFixed(4);
+        slitGlow.style.opacity = (smoothstep(0.28, 0.72, stageV) * 0.92 * tailFade).toFixed(4);
         stage.style.transform = `scale3d(1, ${stageScaleY.toFixed(5)}, 1)`;
-        stage.style.opacity = Math.max(0, stageOpacity).toFixed(4);
+        stage.style.opacity = Math.max(0, tailFade).toFixed(4);
         if (p >= 1) { finishReveal(); resolvePending(); return; }
       }
       rafId = requestAnimationFrame(tick);
@@ -6437,14 +6579,14 @@ void main() {
     window.baTransition = {
       setTheme(next) {
         const key = next === "plana" ? "plana" : "arona";
-        activeThemeName = key; activeTheme = THEMES[key]; applyThemeVisuals(); recolorMesh();
-        if (trState === "hold" || trState === "revealing") { ctx.clearRect(0, 0, vw, vh); renderMesh(1, performance.now()); }
+        activeThemeName = key; activeTheme = THEMES[key]; applyThemeVisuals(); recolorMesh(); recolorShards();
+        if (trState === "hold" || trState === "revealing") { ctx.clearRect(0, 0, vw, vh); renderMesh(1); }
       },
       cover() {
         stopLoop(); resolvePending(); if (!vw || !vh) resizeCanvas();
         root.classList.add("ba-active"); resetStage(); logoWrap.style.opacity = "0"; logoWrap.style.transform = "scale3d(1.06, 1.06, 1)";
         haloGroup.setAttribute("opacity", "0"); sGroup.setAttribute("opacity", "0");
-        ctx.clearRect(0, 0, vw, vh); phaseStartTime = performance.now(); trState = "covering";
+        ctx.clearRect(0, 0, vw, vh); phaseStartTime = 0; trState = "covering";
         return new Promise((r) => { pendingResolve = r; rafId = requestAnimationFrame(tick); });
       },
       hold() { resolvePending(); if (!vw || !vh) resizeCanvas(); enterHold(); return Promise.resolve(); },
@@ -6453,8 +6595,8 @@ void main() {
         if (trState === "idle") return Promise.resolve();
         if (REDUCED_MOTION) { resolvePending(); finishReveal(); return Promise.resolve(); }
         stopLoop(); resolvePending(); if (!vw || !vh) resizeCanvas();
-        root.classList.add("ba-active"); resetStage(); ctx.clearRect(0, 0, vw, vh); renderMesh(1, performance.now()); setLogoHoldAppearance();
-        phaseStartTime = performance.now(); trState = "revealing";
+        root.classList.add("ba-active"); resetStage(); ctx.clearRect(0, 0, vw, vh); renderMesh(1); setLogoHoldAppearance();
+        phaseStartTime = 0; trState = "revealing";
         return new Promise((r) => { pendingResolve = r; rafId = requestAnimationFrame(tick); });
       }
     };
@@ -6485,8 +6627,19 @@ void main() {
     window.baTransition.reveal();
   }
 
+  function openShittimDevToolsForTheme(themeName) {
+    const target = themeName === "plana" ? "plana" : "arona";
+    if (state.theme !== target) applyTheme(target, true);
+    openSettingsModal("devtools");
+  }
+
   function launchStudioFor(idx) {
     if (idx < 0) return;
+    const c = state.chars.find((x) => x.index === idx);
+    if (c && c.isBuiltInShittim) {
+      openShittimDevToolsForTheme(c.shittimTheme);
+      return;
+    }
     ShittimSpine.pauseForStudio();
     baTransitionCover(() => {
       post({ type: "openStudio", index: idx });
@@ -6599,6 +6752,7 @@ void main() {
         <div class="thumb-fallback"${c.hasPreview ? ' style="display:none"' : ""}>${NO_IMG_SVG}</div>
         ${c.hasPreview ? `<img src="${thumbUrl}" loading="lazy" decoding="async" alt="" onerror="this.previousElementSibling.style.display='flex';this.remove()">` : ""}
         ${live ? `<span class="badge-live">Live</span>` : ""}
+        ${c.isBuiltInShittim ? `<span class="badge-builtin${c.shittimTheme === "plana" ? " plana" : ""}">Built-in &middot; ${c.shittimTheme === "plana" ? "Plana" : "Arona"}</span>` : ""}
         <div class="card-caption">${esc(c.title)}</div>
       `;
       if (isGif) {
@@ -6688,8 +6842,16 @@ void main() {
 
     const wpBtn = el("btnWallpaper");
     const live = isLiveChar(c);
+    const isShittim = Boolean(c.isBuiltInShittim);
     wpBtn.classList.toggle("live-stop", live);
-    wpBtn.querySelector("span").textContent = live ? "Stop wallpaper" : "Use as wallpaper";
+    wpBtn.querySelector("span").textContent = live ? "Stop wallpaper" : (isShittim ? "Set as wallpaper" : "Use as wallpaper");
+    const studioBtn = el("btnStudio");
+    if (studioBtn) {
+      studioBtn.textContent = isShittim ? "Customize in Shittim DevTools" : "Preview & edit";
+    }
+    if (isShittim) {
+      renderProperties();
+    }
   }
 
   const KEEP_ACRONYMS = new Set(["FPS", "BGM", "URP", "WE", "BA", "SID", "GPU", "RGB", "HDR", "UI"]);
@@ -6705,15 +6867,178 @@ void main() {
     }).join(" ");
   }
 
+)HTML";
+
+  html += R"HTML(  const STUDIO_BUBBLE_OVERRIDE_KEYS = new Set([
+    "subtitle_display_mode", "bubble_tail", "bubble_offset_x", "bubble_offset_y"
+  ]);
+  const MEMORIAL_ONLY_SUB_KEYS = new Set([
+    "subtitle_size", "subtitle_color", "subtitle_pos_x", "subtitle_pos_y"
+  ]);
+
+  function getPropValue(key, fallback) {
+    const p = (state.props || []).find((x) => x.key === key);
+    return p && p.currentValue !== undefined ? p.currentValue : fallback;
+  }
+
+  function setLocalPropValue(key, val, markOverridden = false) {
+    if (!Array.isArray(state.props)) return;
+    const p = state.props.find((x) => x.key === key);
+    if (p) {
+      p.currentValue = val;
+      if (markOverridden) p.overridden = true;
+    } else {
+      state.props.push({
+        key,
+        type: typeof val === "number" ? "slider" : "combo",
+        currentValue: val,
+        defaultValue: val,
+        overridden: Boolean(markOverridden)
+      });
+    }
+  }
+
+  function appendSubtitleStyleControls(list, effSubMode) {
+    const styleRow = document.createElement("div");
+    styleRow.className = "prop-row";
+    styleRow.innerHTML = `
+      <span class="prop-label">Subtitle Style</span>
+      <select class="sel" id="propSubtitleDisplayMode" style="width:100%;">
+        <option value="bubble"${effSubMode === "bubble" ? " selected" : ""}>Speech Bubble</option>
+        <option value="memorial"${effSubMode === "memorial" ? " selected" : ""}>Memorial Lobby (Bottom)</option>
+      </select>
+    `;
+    const styleSel = styleRow.querySelector("select");
+    styleSel.addEventListener("change", () => {
+      const next = styleSel.value === "memorial" ? "memorial" : "bubble";
+      setLocalPropValue("subtitle_display_mode", next, true);
+      post({ type: "setProp", index: state.selectedIndex, key: "subtitle_display_mode", value: next });
+      renderProperties();
+    });
+    list.appendChild(styleRow);
+    if (effSubMode === "bubble") {
+      appendSpeechBubbleGroup(list);
+    }
+  }
+
+  function appendSpeechBubbleGroup(list) {
+    const tailVal = (() => {
+      const t = String(getPropValue("bubble_tail", "auto"));
+      return (t === "left" || t === "right" || t === "none") ? t : "auto";
+    })();
+    const offX = Math.max(-600, Math.min(600, Math.round(Number(getPropValue("bubble_offset_x", 0)) || 0)));
+    const offY = Math.max(-400, Math.min(400, Math.round(Number(getPropValue("bubble_offset_y", 0)) || 0)));
+
+    const hdr = document.createElement("div");
+    hdr.className = "prop-section";
+    hdr.style.display = "flex";
+    hdr.style.alignItems = "center";
+    hdr.style.justifyContent = "space-between";
+    hdr.innerHTML = `<span>Speech Bubble</span><button type="button" class="reset-link" id="btnResetBubbleProps" style="padding:0 4px;font-size:11.5px;text-transform:none;letter-spacing:0;">Reset</button>`;
+    list.appendChild(hdr);
+
+    const tailRow = document.createElement("div");
+    tailRow.className = "prop-row";
+    tailRow.innerHTML = `
+      <span class="prop-label">Bubble side / tail</span>
+      <select class="sel" id="propBubbleTail" style="width:100%;">
+        <option value="auto"${tailVal === "auto" ? " selected" : ""}>Auto</option>
+        <option value="left"${tailVal === "left" ? " selected" : ""}>Right of character (Left tail)</option>
+        <option value="right"${tailVal === "right" ? " selected" : ""}>Left of character (Right tail)</option>
+        <option value="none"${tailVal === "none" ? " selected" : ""}>No tail</option>
+      </select>
+    `;
+    const tailSel = tailRow.querySelector("select");
+    tailSel.addEventListener("change", () => {
+      setLocalPropValue("bubble_tail", tailSel.value);
+      post({ type: "setProp", index: state.selectedIndex, key: "bubble_tail", value: tailSel.value });
+    });
+    list.appendChild(tailRow);
+
+    const makeOffsetRow = (key, label, min, max, cur) => {
+      const row = document.createElement("div");
+      row.className = "prop-row";
+      row.innerHTML = `
+        <span class="prop-label">${label}</span>
+        <div class="slider-row">
+          <input class="prop-range" type="range" min="${min}" max="${max}" step="1" value="${cur}">
+          <span class="prop-val">${cur}px</span>
+        </div>
+      `;
+      const range = row.querySelector("input");
+      const valLbl = row.querySelector(".prop-val");
+      range.addEventListener("input", () => {
+        const num = Math.max(min, Math.min(max, Math.round(Number(range.value) || 0)));
+        valLbl.textContent = `${num}px`;
+        setLocalPropValue(key, num);
+        post({ type: "setProp", index: state.selectedIndex, key, value: num });
+      });
+      list.appendChild(row);
+    };
+    makeOffsetRow("bubble_offset_x", "Bubble offset X", -600, 600, offX);
+    makeOffsetRow("bubble_offset_y", "Bubble offset Y", -400, 400, offY);
+
+    hdr.querySelector("#btnResetBubbleProps")?.addEventListener("click", () => {
+      setLocalPropValue("bubble_tail", "auto");
+      setLocalPropValue("bubble_offset_x", 0);
+      setLocalPropValue("bubble_offset_y", 0);
+      post({
+        type: "setProp",
+        index: state.selectedIndex,
+        props: { bubble_tail: "auto", bubble_offset_x: 0, bubble_offset_y: 0 }
+      });
+      renderProperties();
+    });
+  }
+
   function renderProperties() {
     const list = el("propList");
     list.innerHTML = "";
+    const selChar = state.chars.find((x) => x.index === state.selectedIndex);
+    const resetBtn = el("btnResetProps");
+    if (selChar && selChar.isBuiltInShittim) {
+      if (resetBtn) resetBtn.style.display = "none";
+      const live = isLiveChar(selChar);
+      const box = document.createElement("div");
+      box.className = "shittim-drawer-box";
+      box.innerHTML = `
+        <div class="shittim-drawer-actions">
+          <button type="button" id="drawerShittimWpBtn" class="btn-ba${live ? " live-stop" : ""}"><span>${live ? "Stop wallpaper" : "Set as wallpaper"}</span></button>
+          <button type="button" id="drawerShittimDtBtn" class="btn">Customize in Shittim DevTools</button>
+        </div>
+        <p class="shittim-drawer-hint">Interactive classroom &amp; close-up wallpaper &mdash; customize framing, hitboxes, and voices in Shittim DevTools.</p>
+      `;
+      list.appendChild(box);
+      box.querySelector("#drawerShittimWpBtn")?.addEventListener("click", () => {
+        if (isLiveChar(selChar)) {
+          post({ type: "stopWallpaper" });
+          setDefaultSpeech();
+        } else {
+          applyWallpaperWithReaction(selChar.index);
+        }
+      });
+      box.querySelector("#drawerShittimDtBtn")?.addEventListener("click", () => {
+        openShittimDevToolsForTheme(selChar.shittimTheme);
+      });
+      return;
+    }
+    if (resetBtn) resetBtn.style.display = "";
     if (!state.props || !state.props.length) {
       list.innerHTML = `<div style="color:var(--muted);font-size:13px;">No configurable properties in project.json.</div>`;
       return;
     }
+    const subShowProp = state.props.find((x) => x.key === "subtitle_show");
+    const subEnabled = subShowProp ? Boolean(subShowProp.currentValue) : true;
+    const subModeProp = state.props.find((x) => x.key === "subtitle_display_mode");
+    const effSubMode = (subModeProp && subModeProp.overridden)
+      ? (subModeProp.currentValue === "memorial" ? "memorial" : "bubble")
+      : (state.wallpaperSubMode || "bubble");
+    const allowSubControls = Boolean(selChar && !selChar.isBuiltInShittim && subEnabled);
+    let subStyleInserted = false;
     for (const p of state.props) {
-      if (!evalCondition(p.condition, state.props)) continue;
+      if (STUDIO_BUBBLE_OVERRIDE_KEYS.has(p.key)) continue;
+      if (MEMORIAL_ONLY_SUB_KEYS.has(p.key) && (!subEnabled || effSubMode !== "memorial")) continue;
+      if (!evalCondition(p.condition, state.props, effSubMode)) continue;
 
       if (p.type === "text") {
         const clean = cleanSectionLabel(p.text || p.key);
@@ -6738,6 +7063,10 @@ void main() {
           renderProperties();
         });
         list.appendChild(row);
+        if (p.key === "subtitle_show" && allowSubControls && !subStyleInserted) {
+          appendSubtitleStyleControls(list, effSubMode);
+          subStyleInserted = true;
+        }
         continue;
       }
       if (p.type === "slider") {
@@ -6786,12 +7115,16 @@ void main() {
         list.appendChild(row);
       }
     }
+    if (allowSubControls && !subStyleInserted) {
+      appendSubtitleStyleControls(list, effSubMode);
+    }
   }
 )HTML";
 
   html += R"HTML(  function openExportModalFor(idx) {
     const c = state.chars.find((x) => x.index === idx);
     if (!c) { showToast("Select a lobby first.", "error"); return; }
+    if (c.isBuiltInShittim) { showToast("Built-in Shittim Chest wallpapers cannot be exported.", "error"); return; }
     state.exportIdx = c.index;
     el("expFolder").value = c.folderName;
     el("expTitle").value = c.title;
@@ -7229,7 +7562,6 @@ void main() {
     bindVal("dtTimeScale", "dtTimeScaleVal", cfg.stage.timeScale, (v) => Number(v).toFixed(2));
     bindVal("dtStageOffX", "dtStageOffXVal", cfg.stage.offsetX, (v) => String(Math.round(v)));
     bindVal("dtStageOffY", "dtStageOffYVal", cfg.stage.offsetY, (v) => String(Math.round(v)));
-    bindVal("dtTargetFps", "dtTargetFpsVal", cfg.stage.targetFps, (v) => String(Math.round(v)));
     bindVal("dtHoloDur", "dtHoloDurVal", cfg.stage.holoDurationMs, (v) => String(Math.round(v)));
     bindVal("dtHoloGlow", "dtHoloGlowVal", cfg.stage.holoGlow, (v) => Number(v).toFixed(2));
     el("dtStageBubSide").value = cfg.stage.bubbleSide || "auto";
@@ -7303,10 +7635,6 @@ void main() {
   wireSlider("dtTimeScale", "dtTimeScaleVal", (v) => v.toFixed(2), (v) => { getDevCfg().stage.timeScale = v; });
   wireSlider("dtStageOffX", "dtStageOffXVal", (v) => String(Math.round(v)), (v) => { getDevCfg().stage.offsetX = v; });
   wireSlider("dtStageOffY", "dtStageOffYVal", (v) => String(Math.round(v)), (v) => { getDevCfg().stage.offsetY = v; });
-  wireSlider("dtTargetFps", "dtTargetFpsVal", (v) => String(Math.round(v)), (v) => {
-    getDevCfg().stage.targetFps = Math.round(v);
-    ShittimSpine.syncLoop();
-  });
   wireSlider("dtHoloDur", "dtHoloDurVal", (v) => String(Math.round(v)), (v) => { getDevCfg().stage.holoDurationMs = Math.round(v); });
   wireSlider("dtHoloGlow", "dtHoloGlowVal", (v) => v.toFixed(2), (v) => { getDevCfg().stage.holoGlow = v; });
   el("dtReplayHolo").addEventListener("click", () => ShittimSpine.replayTransition());
@@ -7434,19 +7762,30 @@ void main() {
     if (cb) cb.checked = on;
     const styleRow = el("setSubtitleStyleRow");
     if (styleRow) styleRow.style.display = on ? "" : "none";
+    const wpSubRow = el("setWallpaperSubModeRow");
+    if (wpSubRow) wpSubRow.style.display = on ? "" : "none";
     if (persist) {
       persistUiPref("shittim_show_subtitles", on ? "1" : "0");
     }
   }
-  function setSubtitleStyle(style, persist = true) {
-    const next = (style === "pill") ? "pill" : "comic";
-    state.subtitleStyle = next;
-    document.documentElement.dataset.subtitleStyle = next;
-    const sel = el("setSubtitleStyle");
-    if (sel) sel.value = next;
+  function setSubtitleStyle(_style, persist = false) {
+    state.subtitleStyle = "comic";
+    document.documentElement.dataset.subtitleStyle = "comic";
     applyBubbleConfig();
     if (persist) {
-      persistUiPref("shittim_subtitle_style", next);
+      persistUiPref("shittim_subtitle_style", "comic");
+    }
+  }
+  function setWallpaperSubMode(mode, persist = true) {
+    const next = (mode === "memorial") ? "memorial" : "bubble";
+    state.wallpaperSubMode = next;
+    const sel = el("setWallpaperSubMode");
+    if (sel) sel.value = next;
+    if (persist) {
+      persistUiPref("shittim_wallpaper_sub_mode", next);
+    }
+    if (state.selectedIndex >= 0 && el("propList")) {
+      renderProperties();
     }
   }
   function setClickFx(enabled, persist = true) {
@@ -7465,6 +7804,7 @@ void main() {
     const savedSub = localStorage.getItem("shittim_show_subtitles");
     setShowSubtitles(savedSub === null ? true : savedSub !== "0", false);
     setSubtitleStyle(localStorage.getItem("shittim_subtitle_style") || "comic", false);
+    setWallpaperSubMode(localStorage.getItem("shittim_wallpaper_sub_mode") || "bubble", false);
     const savedClickFx = localStorage.getItem("shittim_click_fx");
     setClickFx(savedClickFx === null ? true : savedClickFx !== "0", false);
   } catch (_) {}
@@ -7496,11 +7836,15 @@ void main() {
   function openSettingsModal(initialTab = "general") {
     el("setGpu").value = state.gpuPreference === "dgpu" ? "dgpu" : "igpu";
     el("setLiveMode").value = state.liveMode || "off";
+    if (el("setClassroomFps")) el("setClassroomFps").value = String((state.classroomFps === 0 || state.classroomFps === 30 || state.classroomFps === 60) ? state.classroomFps : 60);
+    if (el("setDevtoolsFps")) el("setDevtoolsFps").value = String((state.devtoolsFps === 0 || state.devtoolsFps === 30 || state.devtoolsFps === 60) ? state.devtoolsFps : 0);
     el("setStartFullscreen").checked = state.startFullscreen !== false;
     el("setCleanUiMode").checked = Boolean(state.cleanUiMode);
     el("setShowSubtitles").checked = state.showSubtitles !== false;
     if (el("setSubtitleStyle")) el("setSubtitleStyle").value = state.subtitleStyle || "comic";
     if (el("setSubtitleStyleRow")) el("setSubtitleStyleRow").style.display = (state.showSubtitles !== false) ? "" : "none";
+    if (el("setWallpaperSubMode")) el("setWallpaperSubMode").value = state.wallpaperSubMode || "bubble";
+    if (el("setWallpaperSubModeRow")) el("setWallpaperSubModeRow").style.display = (state.showSubtitles !== false) ? "" : "none";
     if (el("setClickFx")) el("setClickFx").checked = state.clickFxEnabled !== false;
     el("setLaunchOnStartup").checked = Boolean(state.launchOnStartup);
     el("setStartupAction").value = state.startupAction || "both";
@@ -7525,7 +7869,13 @@ void main() {
   el("setCleanUiMode").addEventListener("change", (e) => setCleanUiMode(e.target.checked, true));
   el("setShowSubtitles").addEventListener("change", (e) => setShowSubtitles(e.target.checked, true));
   if (el("setSubtitleStyle")) el("setSubtitleStyle").addEventListener("change", (e) => setSubtitleStyle(e.target.value, true));
+  if (el("setWallpaperSubMode")) el("setWallpaperSubMode").addEventListener("change", (e) => setWallpaperSubMode(e.target.value, true));
   if (el("setClickFx")) el("setClickFx").addEventListener("change", (e) => setClickFx(e.target.checked, true));
+  if (el("setClassroomFps")) el("setClassroomFps").addEventListener("change", (e) => {
+    const v = Number(e.target.value);
+    state.classroomFps = (v === 0 || v === 30 || v === 60) ? v : 60;
+    ShittimSpine.syncLoop();
+  });
   el("setLaunchOnStartup").addEventListener("change", () => syncStartupActionVisibility());
   el("btnSettings").addEventListener("click", () => {
     if (workspacePanel.classList.contains("settings-active")) closeSettingsView();
@@ -7576,6 +7926,10 @@ void main() {
   });
   el("setSave").addEventListener("click", () => {
     const nextGpu = el("setGpu").value === "dgpu" ? "dgpu" : "igpu";
+    const rawClsFps = el("setClassroomFps") ? Number(el("setClassroomFps").value) : 60;
+    const nextClassroomFps = (rawClsFps === 0 || rawClsFps === 30 || rawClsFps === 60) ? rawClsFps : 60;
+    const rawDtFps = el("setDevtoolsFps") ? Number(el("setDevtoolsFps").value) : 0;
+    const nextDevtoolsFps = (rawDtFps === 0 || rawDtFps === 30 || rawDtFps === 60) ? rawDtFps : 0;
     const nextProj = el("setProjectsDir").value.trim();
     const nextWork = el("setWorkshopDir").value.trim();
     const nextFs = Boolean(el("setStartFullscreen").checked);
@@ -7587,8 +7941,13 @@ void main() {
     const nextPbPlayingAudio = el("setPbPlayingAudio").value || "keep_running";
     const nextPbDisplayAsleep = el("setPbDisplayAsleep").value || "stop";
     const nextPbOnBattery = el("setPbOnBattery").value || "keep_running";
-    const nextAutoCheck = el("setAutoCheckUpdates") ? Boolean(el("setAutoCheckUpdates").checked) : true;
+)HTML";
+
+  html += R"HTML(    const nextAutoCheck = el("setAutoCheckUpdates") ? Boolean(el("setAutoCheckUpdates").checked) : true;
     state.gpuPreference = nextGpu;
+    state.classroomFps = nextClassroomFps;
+    state.devtoolsFps = nextDevtoolsFps;
+    ShittimSpine.syncLoop();
     state.weMyProjectsDir = nextProj;
     state.weWorkshopDir = nextWork;
     state.startFullscreen = nextFs;
@@ -7606,6 +7965,8 @@ void main() {
     post({
       type: "saveStudioSettings",
       gpuPreference: nextGpu,
+      classroomFps: nextClassroomFps,
+      devtoolsFps: nextDevtoolsFps,
       weMyProjectsDir: nextProj,
       weWorkshopDir: nextWork,
       startFullscreen: nextFs,
@@ -7642,7 +8003,7 @@ void main() {
           setTimeout(() => {
             document.body.classList.remove("is-booting");
             closingToTray = false;
-          }, 1200);
+          }, 400);
         };
         if (window.baTransition && !REDUCED_MOTION) {
           window.baTransition.reveal().then(done);
@@ -7824,6 +8185,13 @@ void main() {
       el("setInstallAppUpdate").disabled = updaterBusy;
       if (updaterBusy && label === "Updating...") el("setInstallAppUpdate").textContent = "Downloading & installing...";
     }
+    if (!updaterBusy && el("setUpdateProgWrap")) {
+      el("setUpdateProgWrap").style.display = "none";
+      if (el("setUpdateProgFill")) {
+        el("setUpdateProgFill").classList.remove("upd-prog-indet");
+        el("setUpdateProgFill").style.width = "0%";
+      }
+    }
   }
   function triggerSyncPresets(fromImportModal) {
     if (updaterBusy || importBusy) return;
@@ -7856,7 +8224,12 @@ void main() {
   if (el("setInstallAppUpdate")) {
     el("setInstallAppUpdate").addEventListener("click", () => {
       if (updaterBusy || importBusy || !pendingAppUpdate || !pendingAppUpdate.assetUrl) return;
-      if (el("setUpdateStatus")) el("setUpdateStatus").textContent = "Downloading update package... Studio will restart automatically.";
+      if (el("setUpdateStatus")) el("setUpdateStatus").textContent = "Downloading release package...";
+      if (el("setUpdateProgWrap")) el("setUpdateProgWrap").style.display = "flex";
+      if (el("setUpdateProgFill")) {
+        el("setUpdateProgFill").style.width = "0%";
+        el("setUpdateProgFill").classList.add("upd-prog-indet");
+      }
       setUpdaterBusy(true, "Updating...");
       post({
         type: "installAppUpdate",
@@ -7866,7 +8239,9 @@ void main() {
       });
     });
   }
-  el("impCharId").addEventListener("input", () => {
+)HTML";
+
+  html += R"HTML(  el("impCharId").addEventListener("input", () => {
     const id = el("impCharId").value.trim();
     const lower = id.toLowerCase();
     if (!el("impFolder").value || el("impFolder").value === impAutoSyncedFolder) {
@@ -8036,6 +8411,15 @@ void main() {
           const sGpu = el("setGpu");
           if (sGpu) sGpu.value = msg.gpuPreference;
         }
+        if (typeof msg.devtoolsFps === "number" && (msg.devtoolsFps === 0 || msg.devtoolsFps === 30 || msg.devtoolsFps === 60)) {
+          state.devtoolsFps = msg.devtoolsFps;
+          if (el("setDevtoolsFps")) el("setDevtoolsFps").value = String(msg.devtoolsFps);
+        }
+        if (typeof msg.classroomFps === "number" && (msg.classroomFps === 0 || msg.classroomFps === 30 || msg.classroomFps === 60)) {
+          state.classroomFps = msg.classroomFps;
+          if (el("setClassroomFps")) el("setClassroomFps").value = String(msg.classroomFps);
+          ShittimSpine.syncLoop();
+        }
         if (typeof msg.weMyProjectsDir === "string") state.weMyProjectsDir = msg.weMyProjectsDir;
         if (typeof msg.weWorkshopDir === "string") state.weWorkshopDir = msg.weWorkshopDir;
         if (typeof msg.startFullscreen === "boolean") state.startFullscreen = msg.startFullscreen;
@@ -8127,6 +8511,10 @@ void main() {
             if (typeof srvPrefs.shittim_subtitle_style === "string") {
               const st = srvPrefs.shittim_subtitle_style === "pill" ? "pill" : "comic";
               if (st !== state.subtitleStyle) setSubtitleStyle(st, false);
+            }
+            if (typeof srvPrefs.shittim_wallpaper_sub_mode === "string") {
+              const wm = srvPrefs.shittim_wallpaper_sub_mode === "memorial" ? "memorial" : "bubble";
+              if (wm !== state.wallpaperSubMode) setWallpaperSubMode(wm, false);
             }
             if (typeof srvPrefs.shittim_click_fx === "string") {
               const on = srvPrefs.shittim_click_fx !== "0";
@@ -8280,6 +8668,31 @@ void main() {
         }
         const summary = `Batch presets ${msg.cancelled ? "stopped" : "complete"}: ${msg.imported || 0} imported, ${msg.skipped || 0} skipped, ${msg.failed || 0} failed.`;
         showToast(summary, (msg.failed || 0) > 0 ? "info" : "success");
+      } else if (msg.type === "updateProgress") {
+        const wrap = el("setUpdateProgWrap");
+        const fill = el("setUpdateProgFill");
+        const st = el("setUpdateStatus");
+        if (wrap) wrap.style.display = "flex";
+        const phase = String(msg.phase || "download");
+        if (phase === "download") {
+          const pct = Number(msg.percent);
+          const dl = Number(msg.downloadedMb || 0).toFixed(1);
+          const tot = Number(msg.totalMb || 0).toFixed(1);
+          if (Number.isFinite(pct) && pct >= 0) {
+            const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+            if (fill) { fill.classList.remove("upd-prog-indet"); fill.style.width = `${clamped}%`; }
+            if (st) st.textContent = `Downloading release package... ${clamped}% (${dl} / ${tot} MB)`;
+          } else {
+            if (fill) fill.classList.add("upd-prog-indet");
+            if (st) st.textContent = `Downloading release package... ${dl} MB`;
+          }
+        } else if (phase === "verify") {
+          if (fill) fill.classList.add("upd-prog-indet");
+          if (st) st.textContent = "Verifying SHA-256 checksum...";
+        } else if (phase === "extract") {
+          if (fill) fill.classList.add("upd-prog-indet");
+          if (st) st.textContent = "Extracting package... Studio will restart automatically.";
+        }
       } else if (msg.type === "updaterLog") {
         if (msg.line) {
           const box = el("impLog");
@@ -8291,7 +8704,9 @@ void main() {
           const st = el("setUpdateStatus");
           if (st) st.textContent = msg.line;
         }
-      } else if (msg.type === "presetsSyncDone") {
+)HTML";
+
+  html += R"HTML(      } else if (msg.type === "presetsSyncDone") {
         setUpdaterBusy(false);
         setImportBusy(false);
         const st = el("setUpdateStatus");

@@ -2148,6 +2148,186 @@ void SpineCharacter::screenToWorld(float sx, float sy, float& outWX, float& outW
     outWY = m_student->bottom + ny * m_student->orthoHeight;
 }
 
+SpineCharacter::MemorialBubbleAnchor SpineCharacter::computeSpeechBubbleAnchor(
+    float dpiScale,
+    const std::string& tailOverride,
+    float offsetX1080,
+    float offsetY1080) const {
+    MemorialBubbleAnchor out;
+    if (!m_student || !m_student->skeleton || m_viewportW < 1.0f || m_viewportH < 1.0f) {
+        return out;
+    }
+    const float vpW = m_viewportW;
+    const float vpH = m_viewportH;
+    const float sc = std::clamp(dpiScale, 0.75f, 2.5f);
+    const float refScale = vpH / 1080.0f;
+
+    bool hasFace = false;
+    float faceX = vpW * 0.5f;
+    float faceY = vpH * 0.45f;
+    float faceHalfW = vpW * 0.11f;
+
+    auto isOnScreen = [&](float sx, float sy) {
+        return std::isfinite(sx) && std::isfinite(sy) &&
+               sx >= vpW * 0.04f && sx <= vpW * 0.96f &&
+               sy >= vpH * 0.04f && sy <= vpH * 0.92f;
+    };
+
+    // Static projection using base camera offset only (no live bone wobble or parallax jitter)
+    auto staticWorldToScreen = [&](float wx, float wy, float& outSX, float& outSY) {
+        outSX = vpW * 0.5f + m_cameraCfg.l2dOffsetX + (wx - m_student->localCenterX) * m_student->cssScale;
+        outSY = vpH * 0.5f + m_cameraCfg.l2dOffsetY - (wy - m_student->localCenterY) * m_student->cssScale;
+    };
+
+    // Tier 1: Resolved interactive face/head bones from touchBoneMap (static rest pose)
+    static constexpr const char* kPriorityKeys[] = {"look", "cheek", "chin", "pat1", "pat", "pat2", "talk"};
+    for (const char* key : kPriorityKeys) {
+        auto it = m_touchBoneMap.find(key);
+        if (it == m_touchBoneMap.end()) continue;
+        float sx = it->second.screenX;
+        float sy = it->second.screenY;
+        staticWorldToScreen(it->second.initialWorldX, it->second.initialWorldY, sx, sy);
+        if (isOnScreen(sx, sy)) {
+            hasFace = true;
+            faceX = sx;
+            faceY = sy;
+            if (std::strcmp(key, "pat1") == 0 || std::strcmp(key, "pat") == 0 || std::strcmp(key, "pat2") == 0) {
+                faceY += vpH * 0.06f; // pat bone sits on crown of head; nudge down toward cheek level
+            }
+            break;
+        }
+    }
+
+    // Tier 2: Bone-name-independent slot/attachment fallback (eye/mouth/face/head slots)
+    if (!hasFace) {
+        auto toLowerStr = [](const char* s) {
+            std::string r(s ? s : "");
+            for (char& c : r) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            return r;
+        };
+        auto scanSlots = [&](bool faceOnly) -> bool {
+            float minX = std::numeric_limits<float>::max();
+            float maxX = std::numeric_limits<float>::lowest();
+            float minY = std::numeric_limits<float>::max();
+            float maxY = std::numeric_limits<float>::lowest();
+            int count = 0;
+            spine::Vector<float> verts;
+            auto& slots = m_student->skeleton->getDrawOrder();
+            for (size_t i = 0; i < slots.size(); ++i) {
+                spine::Slot* slot = slots[i];
+                if (!slot || slot->getColor().a <= 0.01f) continue;
+                spine::Attachment* att = slot->getAttachment();
+                if (!att) continue;
+                const std::string sname = toLowerStr(slot->getData().getName().buffer());
+                const bool isFaceSlot = (sname.find("eye") != std::string::npos ||
+                                         sname.find("mouth") != std::string::npos ||
+                                         sname.find("face") != std::string::npos ||
+                                         sname.find("cheek") != std::string::npos ||
+                                         sname.find("brow") != std::string::npos);
+                const bool isHeadSlot = isFaceSlot || (sname.find("head") != std::string::npos);
+                if (faceOnly ? !isFaceSlot : !isHeadSlot) continue;
+
+                size_t numFloats = 0;
+                if (att->getRTTI().isExactly(spine::RegionAttachment::rtti)) {
+                    auto* reg = static_cast<spine::RegionAttachment*>(att);
+                    verts.setSize(8, 0.0f);
+                    reg->computeWorldVertices(*slot, verts, 0, 2);
+                    numFloats = 8;
+                } else if (att->getRTTI().isExactly(spine::MeshAttachment::rtti)) {
+                    auto* mesh = static_cast<spine::MeshAttachment*>(att);
+                    const size_t n = mesh->getWorldVerticesLength();
+                    if (n >= 4) {
+                        verts.setSize(n, 0.0f);
+                        mesh->computeWorldVertices(*slot, 0, n, verts, 0, 2);
+                        numFloats = n;
+                    }
+                }
+                for (size_t v = 0; v + 1 < numFloats; v += 2) {
+                    float sx = 0.0f, sy = 0.0f;
+                    worldToScreen(verts[v], verts[v + 1], sx, sy);
+                    if (std::isfinite(sx) && std::isfinite(sy)) {
+                        minX = std::min(minX, sx);
+                        maxX = std::max(maxX, sx);
+                        minY = std::min(minY, sy);
+                        maxY = std::max(maxY, sy);
+                        ++count;
+                    }
+                }
+            }
+            if (count > 0) {
+                const float cx = (minX + maxX) * 0.5f;
+                const float cy = (minY + maxY) * 0.5f;
+                if (isOnScreen(cx, cy)) {
+                    faceX = cx;
+                    faceY = cy;
+                    faceHalfW = std::max(faceHalfW, (maxX - minX) * 0.5f);
+                    return true;
+                }
+            }
+            return false;
+        };
+        hasFace = scanSlots(true) || scanSlots(false);
+    }
+
+    // Tier 3 / Safe placement: apply tail override or choose open side of face
+    out.valid = true;
+    const float halfClear = std::clamp(faceHalfW * 1.15f,
+                                       std::max(110.0f * sc, vpW * 0.09f),
+                                       vpW * 0.20f);
+    const float baseFaceY = std::clamp(faceY - vpH * 0.02f, vpH * 0.14f, vpH * 0.78f);
+
+    float baseX = vpW * 0.5f;
+    float baseY = vpH * 0.80f;
+    int chosenTail = -1;
+
+    if (tailOverride == "left") {
+        chosenTail = 0; // bubble on right, tail points left
+        baseX = hasFace ? (faceX + halfClear) : (vpW * 0.5f);
+        baseY = hasFace ? baseFaceY : (vpH * 0.80f);
+    } else if (tailOverride == "right") {
+        chosenTail = 1; // bubble on left, tail points right
+        baseX = hasFace ? (faceX - halfClear) : (vpW * 0.5f);
+        baseY = hasFace ? baseFaceY : (vpH * 0.80f);
+    } else if (tailOverride == "none") {
+        chosenTail = -1;
+        baseX = hasFace ? faceX : (vpW * 0.5f);
+        baseY = hasFace ? baseFaceY : (vpH * 0.80f);
+    } else if (hasFace) {
+        const float minRoom = 220.0f * sc;
+        const float rightAnchorX = faceX + halfClear;
+        const float leftAnchorX = faceX - halfClear;
+        const bool rightFits = (vpW - rightAnchorX) >= minRoom;
+        const bool leftFits = leftAnchorX >= minRoom;
+        const bool preferRight = (faceX < vpW * 0.48f);
+
+        float bx = vpW * 0.5f;
+        if (preferRight && rightFits) {
+            chosenTail = 0;
+            bx = rightAnchorX;
+        } else if (!preferRight && leftFits) {
+            chosenTail = 1;
+            bx = leftAnchorX;
+        } else if (rightFits) {
+            chosenTail = 0;
+            bx = rightAnchorX;
+        } else if (leftFits) {
+            chosenTail = 1;
+            bx = leftAnchorX;
+        }
+
+        if (chosenTail >= 0) {
+            baseX = std::clamp(bx, 24.0f * sc, vpW - 24.0f * sc);
+            baseY = baseFaceY;
+        }
+    }
+
+    const float pad = 16.0f * sc;
+    out.tailSide = chosenTail;
+    out.x = std::clamp(baseX + offsetX1080 * refScale, pad, std::max(pad, vpW - pad));
+    out.y = std::clamp(baseY + offsetY1080 * refScale, pad, std::max(pad, vpH - pad));
+    return out;
+}
+
 float SpineCharacter::effectiveCamX() const {
     return m_student ? (m_student->left + m_student->orthoWidth * 0.5f) : 0.0f;
 }

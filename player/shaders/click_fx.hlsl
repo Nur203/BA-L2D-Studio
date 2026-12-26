@@ -133,16 +133,17 @@ PixelInput SpriteVertex(VertexInput input) {
 
 float4 CrossPixel(PixelInput input) : SV_Target0 {
     const float4 sampleValue = MaterialTexture.Sample(MaterialSampler, input.uv);
-    // m_texCircle is R8G8B8A8_UNORM_SRGB (already linear); avoid squaring by shape so the
-    // center disk retains bright electric sky-cyan energy matching WebGL ClickFX.
-    const float shape = sampleValue.r;
-    const float perceptualShape = sqrt(saturate(shape));
+    // Keep CenterDisk airy & translucent (~32% peak alpha) like Spine Player WebGL2,
+    // and keep emission below Bloom threshold (1.0) so bloom.a never turns the disk solid.
+    const float shape = saturate(sampleValue.r);
     const float globalOpacity = saturate(input.globalOpacity);
     const float3 emission = sampleValue.rgb
         * input.color.rgb
+        * shape
         * input.intensity
+        * 0.72
         * globalOpacity;
-    const float coverage = saturate(perceptualShape * input.color.a) * globalOpacity;
+    const float coverage = saturate(shape * input.color.a * 0.32) * globalOpacity;
     return float4(emission, coverage);
 }
 
@@ -182,7 +183,7 @@ float4 TrailPixel(PixelInput input) : SV_Target0 {
     const float4 sampleValue = MaterialTexture.Sample(MaterialSampler, input.uv);
     const float particleOpacity = saturate(input.color.a);
     const float edgeDistance = min(input.uv.y, 1.0 - input.uv.y);
-    const float footprint = max(fwidth(input.uv.y) * 0.5, 0.000001);
+    const float footprint = max(fwidth(input.uv.y) * 1.15, 0.08);
     const float geometryCoverage = smoothstep(0.0, footprint, edgeDistance);
     const float materialCoverage = saturate(
         sampleValue.a
@@ -195,6 +196,7 @@ float4 TrailPixel(PixelInput input) : SV_Target0 {
         * input.color.rgb
         * input.intensity
         * particleOpacity
+        * geometryCoverage
         * globalOpacity;
     return float4(emission, coverage);
 }
@@ -265,9 +267,9 @@ float3 ToneMapClickFxLinear(float3 hdrLinear) {
     const float3 c = max(hdrLinear, 0.0);
     const float maxC = max(c.r, max(c.g, c.b));
     if (maxC <= 1.0) return c;
-    // Soft chromatic shoulder: keeps white flash at (1,1,1), gives luminous neon BA cyan
-    // on 5.99x rings/shards and 23.97x trail without clipping trail to flat white.
-    const float scaledPeak = 1.0 + 0.42 * log(1.0 + (maxC - 1.0));
+    // Preserve vivid electric BA cyan saturation on HDR rings/shards/trail while keeping
+    // neutral white flashes pure white.
+    const float scaledPeak = 1.0 + 0.22 * log(1.0 + (maxC - 1.0));
     return c * (scaledPeak / maxC);
 }
 
@@ -280,14 +282,13 @@ float4 FinalPremulCompositePixel(FullscreenOutput input) : SV_Target0 {
     }
 
     const float gain = max(ExposureGain, 0.0);
-    const float3 directLinear = max(direct.rgb, 0.0) * 1.22;
-    const float3 bloomLinear = bloom.rgb * gain;
+    const float3 directLinear = max(direct.rgb, 0.0) * 1.25;
+    const float3 bloomLinear = bloom.rgb * gain * 1.20;
     const float3 combinedSrgb = LinearToSrgb(ToneMapClickFxLinear(directLinear + bloomLinear));
 
     const float sceneCoverage = saturate(direct.a);
-    // sRGB gamma-encoded bloom transport alpha matches ba-click-fx.js WebGL2 1:1
-    // so soft outer bloom halos stay wide and luminous instead of crushed linearly.
-    const float bloomAlpha = saturate(LinearToSrgbChannel(bloom.a * gain) * 1.10);
+    // Match Studio WebGL2 airy translucent cyan bloom transport alpha.
+    const float bloomAlpha = saturate(LinearToSrgbChannel(bloom.a * gain) * 0.80);
     const float alpha = saturate(sceneCoverage + bloomAlpha * (1.0 - sceneCoverage));
     if (alpha <= 0.00001) return float4(0.0, 0.0, 0.0, 0.0);
 

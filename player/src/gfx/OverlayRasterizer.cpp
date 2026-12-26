@@ -365,6 +365,8 @@ void boxBlurAlpha3Pass(std::vector<uint8_t>& buf, uint32_t w, uint32_t h, int ra
 struct OverlayRasterizer::Impl {
     FontFace primary;
     FontFace cjk;
+    FontFace bubbleRegular;
+    FontFace bubbleBold;
 
     struct ResolvedGlyph {
         const FontFace* face = nullptr;
@@ -372,13 +374,20 @@ struct OverlayRasterizer::Impl {
         float scale = 0.0f;
     };
 
-    const FontFace* defaultFace() const {
+    const FontFace* defaultFace(const FontFace* pref = nullptr) const {
+        if (pref && pref->loaded) return pref;
         if (primary.loaded) return &primary;
         if (cjk.loaded) return &cjk;
         return nullptr;
     }
 
-    ResolvedGlyph resolveGlyph(uint32_t cp, float fontSize) const {
+    ResolvedGlyph resolveGlyph(uint32_t cp, float fontSize, const FontFace* pref = nullptr) const {
+        if (pref && pref->loaded) {
+            const int g = stbtt_FindGlyphIndex(&pref->info, static_cast<int>(cp));
+            if (g != 0) {
+                return {pref, g, stbtt_ScaleForMappingEmToPixels(&pref->info, fontSize)};
+            }
+        }
         if (primary.loaded) {
             const int g = stbtt_FindGlyphIndex(&primary.info, static_cast<int>(cp));
             if (g != 0) {
@@ -391,14 +400,14 @@ struct OverlayRasterizer::Impl {
                 return {&cjk, g, stbtt_ScaleForMappingEmToPixels(&cjk.info, fontSize)};
             }
         }
-        if (const FontFace* df = defaultFace()) {
+        if (const FontFace* df = defaultFace(pref)) {
             return {df, 0, stbtt_ScaleForMappingEmToPixels(&df->info, fontSize)};
         }
         return {};
     }
 
-    void fontMetrics(float fontSize, float& ascentPx, float& descentPx) const {
-        const FontFace* df = defaultFace();
+    void fontMetrics(float fontSize, float& ascentPx, float& descentPx, const FontFace* pref = nullptr) const {
+        const FontFace* df = defaultFace(pref);
         if (!df) {
             ascentPx = fontSize * 0.8f;
             descentPx = fontSize * 0.2f;
@@ -411,13 +420,13 @@ struct OverlayRasterizer::Impl {
         descentPx = static_cast<float>(-desc) * scale;
     }
 
-    float measureCodepoints(const std::vector<uint32_t>& cps, float fontSize) const {
-        if (!defaultFace() || cps.empty()) return 0.0f;
+    float measureCodepoints(const std::vector<uint32_t>& cps, float fontSize, const FontFace* pref = nullptr) const {
+        if (!defaultFace(pref) || cps.empty()) return 0.0f;
         float x = 0.0f;
         const FontFace* prevFace = nullptr;
         int prevGlyph = 0;
         for (uint32_t cp : cps) {
-            const ResolvedGlyph rg = resolveGlyph(cp, fontSize);
+            const ResolvedGlyph rg = resolveGlyph(cp, fontSize, pref);
             if (!rg.face) continue;
             if (prevFace == rg.face && prevGlyph != 0 && rg.glyph != 0) {
                 x += static_cast<float>(stbtt_GetGlyphKernAdvance(&rg.face->info, prevGlyph, rg.glyph)) * rg.scale;
@@ -433,10 +442,11 @@ struct OverlayRasterizer::Impl {
 
     std::vector<std::vector<uint32_t>> wrapCodepoints(const std::vector<uint32_t>& cps,
                                                       float fontSize,
-                                                      float maxWidth) const {
+                                                      float maxWidth,
+                                                      const FontFace* pref = nullptr) const {
         std::vector<std::vector<uint32_t>> lines;
         if (cps.empty()) return lines;
-        if (!defaultFace() || maxWidth <= 1.0f) {
+        if (!defaultFace(pref) || maxWidth <= 1.0f) {
             lines.push_back(cps);
             return lines;
         }
@@ -472,7 +482,7 @@ struct OverlayRasterizer::Impl {
 
             std::vector<uint32_t> tok(cps.begin() + static_cast<ptrdiff_t>(tokStart),
                                       cps.begin() + static_cast<ptrdiff_t>(i));
-            const float tokW = measureCodepoints(tok, fontSize);
+            const float tokW = measureCodepoints(tok, fontSize, pref);
 
             if (!cur.empty() && curW + tokW > maxWidth) {
                 while (!cur.empty() && (cur.back() == ' ' || cur.back() == '\t')) cur.pop_back();
@@ -484,7 +494,7 @@ struct OverlayRasterizer::Impl {
 
             if (cur.empty() && tokW > maxWidth && tok.size() > 1) {
                 for (uint32_t cp : tok) {
-                    const float cw = measureCodepoints({cp}, fontSize);
+                    const float cw = measureCodepoints({cp}, fontSize, pref);
                     if (!cur.empty() && curW + cw > maxWidth) {
                         lines.push_back(std::move(cur));
                         cur.clear();
@@ -507,15 +517,16 @@ struct OverlayRasterizer::Impl {
                       float fontSize,
                       float startX,
                       float baselineY,
-                      PlotFn&& plot) const {
-        if (!defaultFace() || cps.empty()) return;
+                      PlotFn&& plot,
+                      const FontFace* pref = nullptr) const {
+        if (!defaultFace(pref) || cps.empty()) return;
         float x = startX;
         const FontFace* prevFace = nullptr;
         int prevGlyph = 0;
         std::vector<uint8_t> glyphBuf;
 
         for (uint32_t cp : cps) {
-            const ResolvedGlyph rg = resolveGlyph(cp, fontSize);
+            const ResolvedGlyph rg = resolveGlyph(cp, fontSize, pref);
             if (!rg.face) continue;
             if (prevFace == rg.face && prevGlyph != 0 && rg.glyph != 0) {
                 x += static_cast<float>(stbtt_GetGlyphKernAdvance(&rg.face->info, prevGlyph, rg.glyph)) * rg.scale;
@@ -557,14 +568,15 @@ struct OverlayRasterizer::Impl {
                       float fontSize,
                       float x,
                       float baselineY,
-                      const ColorF& c) const {
+                      const ColorF& c,
+                      const FontFace* pref = nullptr) const {
         const int wi = static_cast<int>(img.width);
         const int hi = static_cast<int>(img.height);
         rasterizeRun(cps, fontSize, x, baselineY, [&](int px, int py, uint8_t covByte) {
             if (px < 0 || py < 0 || px >= wi || py >= hi) return;
             uint8_t* dst = img.rgba.data() + (static_cast<size_t>(py) * img.width + static_cast<size_t>(px)) * 4u;
             blendPixelPremul(dst, c, static_cast<float>(covByte) * (1.0f / 255.0f));
-        });
+        }, pref);
     }
 
     void drawTextCentered(RasterImage& img,
@@ -593,6 +605,8 @@ bool OverlayRasterizer::init() {
     if (!m_impl) m_impl = std::make_unique<Impl>();
     m_impl->primary = {};
     m_impl->cjk = {};
+    m_impl->bubbleRegular = {};
+    m_impl->bubbleBold = {};
 
     const std::filesystem::path exeDir = getExecutableDir();
     if (!exeDir.empty()) {
@@ -646,6 +660,12 @@ bool OverlayRasterizer::init() {
     for (const char* p : kCjkPaths) {
         if (loadFontFile(p, m_impl->cjk)) break;
     }
+#ifdef _WIN32
+    if (!loadFontFile("C:\\Windows\\Fonts\\segoeui.ttf", m_impl->bubbleRegular)) {
+        loadFontFile("C:\\Windows\\Fonts\\malgun.ttf", m_impl->bubbleRegular);
+    }
+    loadFontFile("C:\\Windows\\Fonts\\segoeuib.ttf", m_impl->bubbleBold);
+#endif
     return m_impl->primary.loaded || m_impl->cjk.loaded;
 }
 
@@ -653,6 +673,8 @@ void OverlayRasterizer::shutdown() {
     if (m_impl) {
         m_impl->primary = {};
         m_impl->cjk = {};
+        m_impl->bubbleRegular = {};
+        m_impl->bubbleBold = {};
     }
 }
 
@@ -945,6 +967,348 @@ bool OverlayRasterizer::rasterizeDebugHitboxes(float vpW,
                 "EDIT MODE: Drag box/corners/knob | Drag subtitle | Auto-saves info.json",
                 13.0f, pillX + 8.0f, pillY, pillW - 16.0f, pillH, textFg);
         }
+    }
+
+    return true;
+}
+
+bool OverlayRasterizer::rasterizeSpeechBubble(const std::string& text,
+                                              const SpeechBubbleStyle& style,
+                                              RasterImage& outImg,
+                                              float& outTipOffsetX,
+                                              float& outTipOffsetY) const {
+    if (!m_impl || !m_impl->defaultFace() || text.empty()) return false;
+
+    const float sc = std::clamp(style.dpiScale, 0.75f, 2.0f);
+    const bool isClean = (style.style == "clean" || style.style == "pill");
+    const FontFace* regularFace = m_impl->bubbleRegular.loaded ? &m_impl->bubbleRegular : nullptr;
+    const FontFace* boldFace = m_impl->bubbleBold.loaded ? &m_impl->bubbleBold : nullptr;
+
+    auto wrapParagraphs = [&](float fontSize, float maxW, const FontFace* face) {
+        std::vector<std::vector<uint32_t>> out;
+        size_t pos = 0;
+        while (pos <= text.size()) {
+            const size_t nl = text.find('\n', pos);
+            std::string seg = (nl == std::string::npos) ? text.substr(pos) : text.substr(pos, nl - pos);
+            if (!seg.empty() && seg.back() == '\r') seg.pop_back();
+            const auto cps = decodeUtf8(seg);
+            if (!cps.empty()) {
+                auto sub = m_impl->wrapCodepoints(cps, fontSize, maxW, face);
+                for (auto& l : sub) out.push_back(std::move(l));
+            }
+            if (nl == std::string::npos) break;
+            pos = nl + 1;
+        }
+        return out;
+    };
+
+    if (isClean) {
+        // 1:1 StudioUiHtml.h:L430-L490 Floating Shittim Glass Pill (inline speaker badge + text, no tail)
+        const float padTop = std::round(9.0f * sc);
+        const float padBot = std::round(9.0f * sc);
+        const float padLeft = std::round(11.0f * sc);
+        const float padRight = std::round(16.0f * sc);
+        const float gap = std::round(10.0f * sc);
+        const float badgePadY = std::round(3.0f * sc);
+        const float badgePadX = std::round(10.0f * sc);
+        const float badgeFontSize = 12.5f * sc;
+        const float textFontSize = 13.5f * sc;
+        const float lineH = textFontSize * 1.38f;
+        const float maxBubbleW = std::min(460.0f * sc, std::max(220.0f * sc, style.viewportW * 0.92f));
+        const float shadowPad = std::round(18.0f * sc);
+
+        const std::string spkText = style.speaker.empty() ? (style.isPlana ? "Plana" : "Arona") : style.speaker;
+        const std::vector<uint32_t> spkCps = decodeUtf8(spkText);
+        const float spkTextW = m_impl->measureCodepoints(spkCps, badgeFontSize, boldFace);
+        const float badgeW = std::ceil(spkTextW + badgePadX * 2.0f);
+        const float badgeH = std::ceil(badgeFontSize * 1.25f + badgePadY * 2.0f);
+
+        const float maxTextW = std::max(80.0f * sc, maxBubbleW - padLeft - padRight - badgeW - gap);
+        const auto wrappedLines = wrapParagraphs(textFontSize, maxTextW, regularFace);
+        if (wrappedLines.empty()) return false;
+
+        float textW = 0.0f;
+        for (const auto& l : wrappedLines) {
+            textW = std::max(textW, m_impl->measureCodepoints(l, textFontSize, regularFace));
+        }
+        const float textBlockH = static_cast<float>(wrappedLines.size()) * lineH;
+        const float boxW = std::ceil(std::min(maxBubbleW, padLeft + badgeW + gap + textW + padRight));
+        const float boxH = std::ceil(std::max(badgeH, textBlockH) + padTop + padBot);
+        const float cornerR = boxH * 0.5f;
+
+        const float boxX = shadowPad;
+        const float boxY = shadowPad;
+        const uint32_t texW = static_cast<uint32_t>(std::ceil(boxW + shadowPad * 2.0f));
+        const uint32_t texH = static_cast<uint32_t>(std::ceil(boxH + shadowPad * 2.0f));
+
+        if (style.isCloseUp || style.tailSide == 2) {
+            outTipOffsetX = boxX + boxW * 0.5f;
+            outTipOffsetY = boxY;
+        } else if (style.tailSide < 0) {
+            outTipOffsetX = boxX + boxW * 0.5f;
+            outTipOffsetY = boxY + boxH * 0.5f;
+        } else if (style.tailSide == 1) {
+            outTipOffsetX = boxX + boxW;
+            outTipOffsetY = boxY + boxH * 0.5f;
+        } else {
+            outTipOffsetX = boxX;
+            outTipOffsetY = boxY + boxH * 0.5f;
+        }
+
+        const float bCx = boxX + boxW * 0.5f;
+        const float bCy = boxY + boxH * 0.5f;
+        const float bHx = boxW * 0.5f;
+        const float bHy = boxH * 0.5f;
+
+        std::vector<uint8_t> shadowMask(static_cast<size_t>(texW) * texH, 0);
+        const float shOffY = 5.0f * sc;
+        for (uint32_t py = 0; py < texH; ++py) {
+            const float y = static_cast<float>(py) + 0.5f - shOffY;
+            for (uint32_t px = 0; px < texW; ++px) {
+                const float x = static_cast<float>(px) + 0.5f;
+                const float cov = std::clamp(0.5f - sdRoundedBox(x - bCx, y - bCy, bHx, bHy, cornerR), 0.0f, 1.0f);
+                if (cov > 0.0f) shadowMask[static_cast<size_t>(py) * texW + px] = floatToByte(cov);
+            }
+        }
+        boxBlurAlpha3Pass(shadowMask, texW, texH, std::max(2, static_cast<int>(std::lround(6.0f * sc))));
+
+        outImg.width = texW;
+        outImg.height = texH;
+        outImg.rgba.assign(static_cast<size_t>(texW) * texH * 4u, 0);
+
+        const bool darkTheme = style.themeIsPlana;
+        const ColorF fillCol = darkTheme ? ColorF{0.09f, 0.075f, 0.16f, 0.88f}
+                                         : ColorF{0.965f, 0.985f, 1.0f, 0.90f};
+        const ColorF textCol = darkTheme ? ColorF{0.945f, 0.965f, 1.0f, 1.0f}
+                                         : ColorF{0.10f, 0.145f, 0.22f, 1.0f};
+        ColorF borderCol{};
+        ColorF badgeBg{};
+        ColorF badgeFg{};
+        if (style.isPlana) {
+            if (darkTheme) {
+                borderCol = {1.0f, 114.0f / 255.0f, 198.0f / 255.0f, 0.48f};
+                badgeBg = {1.0f, 114.0f / 255.0f, 198.0f / 255.0f, 0.18f};
+                badgeFg = {1.0f, 128.0f / 255.0f, 200.0f / 255.0f, 1.0f};
+            } else {
+                borderCol = {236.0f / 255.0f, 72.0f / 255.0f, 153.0f / 255.0f, 0.38f};
+                badgeBg = {236.0f / 255.0f, 72.0f / 255.0f, 153.0f / 255.0f, 0.15f};
+                badgeFg = {219.0f / 255.0f, 39.0f / 255.0f, 119.0f / 255.0f, 1.0f};
+            }
+        } else {
+            if (darkTheme) {
+                borderCol = {56.0f / 255.0f, 189.0f / 255.0f, 248.0f / 255.0f, 0.48f};
+                badgeBg = {56.0f / 255.0f, 189.0f / 255.0f, 248.0f / 255.0f, 0.18f};
+                badgeFg = {86.0f / 255.0f, 194.0f / 255.0f, 1.0f, 1.0f};
+            } else {
+                borderCol = {18.0f / 255.0f, 136.0f / 255.0f, 246.0f / 255.0f, 0.34f};
+                badgeBg = {18.0f / 255.0f, 136.0f / 255.0f, 246.0f / 255.0f, 0.14f};
+                badgeFg = {18.0f / 255.0f, 136.0f / 255.0f, 246.0f / 255.0f, 1.0f};
+            }
+        }
+        const ColorF shadowCol = darkTheme ? ColorF{0.0f, 0.0f, 0.0f, 0.34f}
+                                           : ColorF{15.0f / 255.0f, 23.0f / 255.0f, 42.0f / 255.0f, 0.16f};
+
+        for (uint32_t py = 0; py < texH; ++py) {
+            uint8_t* row = outImg.rgba.data() + static_cast<size_t>(py) * texW * 4u;
+            for (uint32_t px = 0; px < texW; ++px) {
+                const uint8_t sh = shadowMask[static_cast<size_t>(py) * texW + px];
+                if (sh > 0) {
+                    blendPixelPremul(row + static_cast<size_t>(px) * 4u, shadowCol, static_cast<float>(sh) * (1.0f / 255.0f));
+                }
+            }
+        }
+        fillRoundedRect(outImg, boxX, boxY, boxW, boxH, cornerR, fillCol);
+        strokeRoundedRect(outImg, boxX, boxY, boxW, boxH, cornerR, std::max(1.0f, 1.0f * sc), borderCol);
+
+        const float badgeX = boxX + padLeft;
+        const float badgeY = boxY + (boxH - badgeH) * 0.5f;
+        fillRoundedRect(outImg, badgeX, badgeY, badgeW, badgeH, badgeH * 0.5f, badgeBg);
+        float bAsc = 0.0f, bDesc = 0.0f;
+        m_impl->fontMetrics(badgeFontSize, bAsc, bDesc, boldFace);
+        m_impl->drawTextRgba(outImg, spkCps, badgeFontSize,
+                             badgeX + (badgeW - spkTextW) * 0.5f,
+                             badgeY + (badgeH + bAsc - bDesc) * 0.5f,
+                             badgeFg, boldFace);
+
+        float tAsc = 0.0f, tDesc = 0.0f;
+        m_impl->fontMetrics(textFontSize, tAsc, tDesc, regularFace);
+        const float textX = badgeX + badgeW + gap;
+        float curY = boxY + (boxH - textBlockH) * 0.5f;
+        for (const auto& lineCps : wrappedLines) {
+            m_impl->drawTextRgba(outImg, lineCps, textFontSize,
+                                 textX, curY + (lineH + tAsc - tDesc) * 0.5f,
+                                 textCol, regularFace);
+            curY += lineH;
+        }
+        return true;
+    }
+
+    // Mode "comic": 1:1 Authentic Blue Archive White Pill Bubble (StudioUiHtml.h:L497-L574)
+    // Speaker name hidden; solid #ffffff @ 0.92 alpha; no border; centered #3a3f47 text.
+    const bool isCloseUp = style.isCloseUp;
+    const float padX = std::round((isCloseUp ? 38.0f : 24.0f) * sc);
+    const float padY = std::round((isCloseUp ? 15.0f : 11.0f) * sc);
+    const float minW = std::round((isCloseUp ? 320.0f : 72.0f) * sc);
+    const float maxW = isCloseUp
+                           ? std::max(minW, std::min(480.0f * sc, style.viewportW * 0.46f))
+                           : std::round(260.0f * sc);
+    const float fontSize = (isCloseUp ? 20.0f : 15.5f) * sc;
+    const float lineH = fontSize * (isCloseUp ? 1.38f : 1.35f);
+    const float maxTextW = std::max(40.0f * sc, maxW - padX * 2.0f);
+
+    const auto wrappedLines = wrapParagraphs(fontSize, maxTextW, regularFace);
+    if (wrappedLines.empty()) return false;
+
+    float maxLineW = 0.0f;
+    for (const auto& l : wrappedLines) {
+        maxLineW = std::max(maxLineW, m_impl->measureCodepoints(l, fontSize, regularFace));
+    }
+    const float textBlockH = static_cast<float>(wrappedLines.size()) * lineH;
+    const float boxW = std::ceil(std::clamp(maxLineW + padX * 2.0f, minW, maxW));
+    const float boxH = std::ceil(textBlockH + padY * 2.0f);
+    const float cornerR = boxH * 0.5f;
+
+    const float shadowBlurPx = 18.0f * sc;
+    const float shadowOffY = 6.0f * sc;
+    const float shadowPadX = std::ceil(shadowBlurPx + 4.0f * sc);
+    const float shadowPadTop = std::ceil(shadowBlurPx);
+    const float shadowPadBot = std::ceil(shadowBlurPx + shadowOffY + 4.0f * sc);
+
+    // Tail geometry matching exact CSS ::after
+    const float sideTailLen = std::round(13.0f * sc);
+    const float sideTailHalfH = std::round(7.0f * sc);
+    const float sideOverlap = std::round(4.0f * sc);
+    const float topTailW = std::round(20.0f * sc);
+    const float topTailH = std::round(16.0f * sc);
+    const float topOverlap = std::round(2.0f * sc);
+
+    const bool hasTail = isCloseUp || (style.tailSide >= 0);
+    const float extraLeft = (!isCloseUp && style.tailSide == 0) ? (sideTailLen - sideOverlap) : 0.0f;
+    const float extraRight = (!isCloseUp && style.tailSide == 1) ? (sideTailLen - sideOverlap) : 0.0f;
+    const float extraTop = isCloseUp ? (topTailH - topOverlap) : 0.0f;
+
+    const float boxX = shadowPadX + extraLeft;
+    const float boxY = shadowPadTop + extraTop;
+    const uint32_t texW = static_cast<uint32_t>(std::ceil(boxX + boxW + extraRight + shadowPadX));
+    const uint32_t texH = static_cast<uint32_t>(std::ceil(boxY + boxH + shadowPadBot));
+
+    float tx0 = 0.0f, ty0 = 0.0f, tx1 = 0.0f, ty1 = 0.0f, tx2 = 0.0f, ty2 = 0.0f;
+    if (isCloseUp) {
+        // polygon(86% 0%, 100% 100%, 0% 100%) at left: 11%, bottom: calc(100% - 2px)
+        const float tailLeft = boxX + boxW * 0.11f;
+        const float yBase = boxY + topOverlap;
+        const float yTip = yBase - topTailH;
+        tx0 = tailLeft + topTailW * 0.86f; ty0 = yTip;
+        tx1 = tailLeft + topTailW;         ty1 = yBase;
+        tx2 = tailLeft;                    ty2 = yBase;
+        // Match CSS translate(-50%, 0): pill top-center sits at (anchor.x, anchor.y)
+        outTipOffsetX = boxX + boxW * 0.5f;
+        outTipOffsetY = boxY;
+    } else if (style.tailSide < 0) {
+        outTipOffsetX = boxX + boxW * 0.5f;
+        outTipOffsetY = boxY + boxH * 0.5f;
+    } else if (style.tailSide == 1) {
+        const float midY = boxY + boxH * 0.5f;
+        const float xBase = boxX + boxW - sideOverlap;
+        tx0 = xBase + sideTailLen; ty0 = midY;
+        tx1 = xBase;               ty1 = midY + sideTailHalfH;
+        tx2 = xBase;               ty2 = midY - sideTailHalfH;
+        // Match CSS translate(-100%, -50%): pill right-middle sits at (anchor.x, anchor.y)
+        outTipOffsetX = boxX + boxW;
+        outTipOffsetY = midY;
+    } else {
+        const float midY = boxY + boxH * 0.5f;
+        const float xBase = boxX + sideOverlap;
+        tx0 = xBase - sideTailLen; ty0 = midY;
+        tx1 = xBase;               ty1 = midY - sideTailHalfH;
+        tx2 = xBase;               ty2 = midY + sideTailHalfH;
+        // Match CSS translate(0, -50%): pill left-middle sits at (anchor.x, anchor.y)
+        outTipOffsetX = boxX;
+        outTipOffsetY = midY;
+    }
+
+    auto sdTriangle = [](float px, float py, float ax, float ay, float bx, float by, float cx, float cy) -> float {
+        const float e0x = bx - ax, e0y = by - ay, v0x = px - ax, v0y = py - ay;
+        const float e1x = cx - bx, e1y = cy - by, v1x = px - bx, v1y = py - by;
+        const float e2x = ax - cx, e2y = ay - cy, v2x = px - cx, v2y = py - cy;
+        auto segDistSq = [](float vx, float vy, float ex, float ey) {
+            const float denom = std::max(1e-6f, ex * ex + ey * ey);
+            const float t = std::clamp((vx * ex + vy * ey) / denom, 0.0f, 1.0f);
+            const float dx = vx - ex * t, dy = vy - ey * t;
+            return dx * dx + dy * dy;
+        };
+        const float d2 = std::min({segDistSq(v0x, v0y, e0x, e0y),
+                                   segDistSq(v1x, v1y, e1x, e1y),
+                                   segDistSq(v2x, v2y, e2x, e2y)});
+        // Winding-independent same-side cross-product test (works for both CW and CCW triangles)
+        const float c0 = v0x * e0y - v0y * e0x;
+        const float c1 = v1x * e1y - v1y * e1x;
+        const float c2 = v2x * e2y - v2y * e2x;
+        const bool inside = (c0 >= 0.0f && c1 >= 0.0f && c2 >= 0.0f) ||
+                            (c0 <= 0.0f && c1 <= 0.0f && c2 <= 0.0f);
+        return inside ? -std::sqrt(d2) : std::sqrt(d2);
+    };
+
+    const float bCx = boxX + boxW * 0.5f;
+    const float bCy = boxY + boxH * 0.5f;
+    const float bHx = boxW * 0.5f;
+    const float bHy = boxH * 0.5f;
+
+    // 1. Drop shadow: filter: drop-shadow(0 6px 18px rgba(15, 23, 42, 0.14))
+    std::vector<uint8_t> shadowMask(static_cast<size_t>(texW) * texH, 0);
+    for (uint32_t py = 0; py < texH; ++py) {
+        const float y = static_cast<float>(py) + 0.5f - shadowOffY;
+        for (uint32_t px = 0; px < texW; ++px) {
+            const float x = static_cast<float>(px) + 0.5f;
+            const float dBox = sdRoundedBox(x - bCx, y - bCy, bHx, bHy, cornerR);
+            const float dShape = hasTail ? std::min(dBox, sdTriangle(x, y, tx0, ty0, tx1, ty1, tx2, ty2)) : dBox;
+            const float cov = std::clamp(0.5f - dShape, 0.0f, 1.0f);
+            if (cov > 0.0f) {
+                shadowMask[static_cast<size_t>(py) * texW + px] = floatToByte(cov);
+            }
+        }
+    }
+    boxBlurAlpha3Pass(shadowMask, texW, texH, std::max(2, static_cast<int>(std::lround(7.5f * sc))));
+
+    outImg.width = texW;
+    outImg.height = texH;
+    outImg.rgba.assign(static_cast<size_t>(texW) * texH * 4u, 0);
+
+    // Solid #ffffff @ 0.92 opacity (matches .speech-bubble:not(.is-hidden) { opacity: 0.92 }), no border
+    const ColorF fillCol{1.0f, 1.0f, 1.0f, 0.92f};
+    const ColorF textCol{58.0f / 255.0f, 63.0f / 255.0f, 71.0f / 255.0f, 0.92f};
+    const ColorF shadowCol{15.0f / 255.0f, 23.0f / 255.0f, 42.0f / 255.0f, 0.14f};
+
+    // 2. Unified silhouette fill over soft drop shadow (zero seam between tail and pill)
+    for (uint32_t py = 0; py < texH; ++py) {
+        const float y = static_cast<float>(py) + 0.5f;
+        uint8_t* row = outImg.rgba.data() + static_cast<size_t>(py) * texW * 4u;
+        for (uint32_t px = 0; px < texW; ++px) {
+            uint8_t* dst = row + static_cast<size_t>(px) * 4u;
+            const uint8_t sh = shadowMask[static_cast<size_t>(py) * texW + px];
+            if (sh > 0) {
+                blendPixelPremul(dst, shadowCol, static_cast<float>(sh) * (1.0f / 255.0f));
+            }
+            const float x = static_cast<float>(px) + 0.5f;
+            const float dBox = sdRoundedBox(x - bCx, y - bCy, bHx, bHy, cornerR);
+            const float dShape = hasTail ? std::min(dBox, sdTriangle(x, y, tx0, ty0, tx1, ty1, tx2, ty2)) : dBox;
+            const float fillCov = std::clamp(0.5f - dShape, 0.0f, 1.0f);
+            if (fillCov > 0.0f) {
+                blendPixelPremul(dst, fillCol, fillCov);
+            }
+        }
+    }
+
+    // 3. Centered regular-weight text (#3a3f47)
+    float txtAsc = 0.0f, txtDesc = 0.0f;
+    m_impl->fontMetrics(fontSize, txtAsc, txtDesc, regularFace);
+    float curY = boxY + (boxH - textBlockH) * 0.5f;
+    for (const auto& lineCps : wrappedLines) {
+        const float lw = m_impl->measureCodepoints(lineCps, fontSize, regularFace);
+        const float startX = boxX + (boxW - lw) * 0.5f;
+        m_impl->drawTextRgba(outImg, lineCps, fontSize, startX,
+                             curY + (lineH + txtAsc - txtDesc) * 0.5f, textCol, regularFace);
+        curY += lineH;
     }
 
     return true;

@@ -138,6 +138,7 @@ bool IsAllowedUiPrefKey(const std::string& key) {
       "shittim_clean_ui",
       "shittim_show_subtitles",
       "shittim_subtitle_style",
+      "shittim_wallpaper_sub_mode",
       "shittim_click_fx",
   };
   for (const char* k : kAllowed) {
@@ -202,6 +203,14 @@ StudioConfig LoadConfig(const std::wstring& pathOverride, const std::wstring& ex
     if (j.contains("wallpaperFps") && j["wallpaperFps"].is_number_integer()) {
       cfg.wallpaperFps = j["wallpaperFps"].get<int>();
     }
+    auto readCappedFps = [&](const char* key, int& dst) {
+      if (j.contains(key) && j[key].is_number_integer()) {
+        const int v = j[key].get<int>();
+        if (v == 0 || v == 30 || v == 60) dst = v;
+      }
+    };
+    readCappedFps("devtoolsFps", cfg.devtoolsFps);
+    readCappedFps("classroomFps", cfg.classroomFps);
     if (j.contains("wallpaperMuted") && j["wallpaperMuted"].is_boolean()) {
       cfg.wallpaperMuted = j["wallpaperMuted"].get<bool>();
     }
@@ -337,6 +346,8 @@ bool SaveConfig(const StudioConfig& cfg, const std::wstring& pathOverride) {
       {"lastCharacterDir", WideToUtf8(cfg.lastCharacterDir)},
       {"lastWallpaperDir", WideToUtf8(cfg.lastWallpaperDir)},
       {"wallpaperFps", cfg.wallpaperFps},
+      {"devtoolsFps", cfg.devtoolsFps},
+      {"classroomFps", cfg.classroomFps},
       {"wallpaperMuted", cfg.wallpaperMuted},
       {"startFullscreen", cfg.startFullscreen},
       {"startupAction", cfg.startupAction},

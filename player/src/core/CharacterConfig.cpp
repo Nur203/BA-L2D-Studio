@@ -466,6 +466,26 @@ void loadPostProcessFiles(const fs::path& folderPath, const std::vector<std::str
 void parseProjectDefaults(const fs::path& folderPath, CharacterConfig& cfg) {
     json root;
     if (!loadJsonFile(folderPath / "project.json", root) || !root.is_object()) return;
+    if (root.contains("title") && root["title"].is_string()) {
+        std::string title = root["title"].get<std::string>();
+        auto trimStr = [](std::string& s) {
+            while (!s.empty() && static_cast<unsigned char>(s.front()) <= ' ') s.erase(s.begin());
+            while (!s.empty() && static_cast<unsigned char>(s.back()) <= ' ') s.pop_back();
+        };
+        trimStr(title);
+        std::string lower = title;
+        std::transform(lower.begin(), lower.end(), lower.begin(),
+                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        for (const char* suffix : {" - memorial lobby", " (memorial lobby)", " memorial lobby"}) {
+            const std::string suf(suffix);
+            if (lower.size() > suf.size() && lower.compare(lower.size() - suf.size(), suf.size(), suf) == 0) {
+                title.resize(title.size() - suf.size());
+                trimStr(title);
+                break;
+            }
+        }
+        if (!title.empty()) cfg.displayName = title;
+    }
     if (!root.contains("general") || !root["general"].is_object()) return;
     const auto& gen = root["general"];
     if (!gen.contains("properties") || !gen["properties"].is_object()) return;

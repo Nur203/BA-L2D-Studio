@@ -204,6 +204,9 @@ bool IsSafeFolderName(const std::wstring& name) {
 
 ExportResult exportToWallpaperEngine(const ExportOptions& opts) {
   std::error_code ec;
+  if (IsShittimWallpaperPath(opts.sourceCharDir.wstring())) {
+    return {false, {}, "Built-in Shittim Chest wallpapers cannot be exported"};
+  }
   if (opts.sourceCharDir.empty() || !fs::is_directory(opts.sourceCharDir, ec)) {
     return {false, {}, "Source character directory does not exist"};
   }
@@ -252,7 +255,9 @@ ExportResult exportToWallpaperEngine(const ExportOptions& opts) {
 
   if (!opts.templateDir.empty()) {
     json tplProj;
-    if (ReadJsonObject(opts.templateDir / L"project.json", tplProj) &&
+    const bool loadedTpl = ReadJsonObject(opts.templateDir / L"project.json", tplProj) ||
+                           ReadJsonObject(opts.templateDir.parent_path() / L"project.template.json", tplProj);
+    if (loadedTpl &&
         tplProj.contains("general") && tplProj["general"].is_object() &&
         tplProj["general"].contains("properties") && tplProj["general"]["properties"].is_object()) {
       if (!proj.contains("general") || !proj["general"].is_object()) proj["general"] = json::object();
@@ -264,6 +269,35 @@ ExportResult exportToWallpaperEngine(const ExportOptions& opts) {
       for (auto it = tplProps.begin(); it != tplProps.end(); ++it) {
         if (!dstProps.contains(it.key())) dstProps[it.key()] = it.value();
       }
+      if (dstProps.contains("subtitle_display_mode")) {
+        for (const char* k : {"subtitle_size", "subtitle_color"}) {
+          if (dstProps.contains(k) && dstProps[k].is_object() &&
+              tplProps.contains(k) && tplProps[k].is_object() && tplProps[k].contains("condition")) {
+            dstProps[k]["condition"] = tplProps[k]["condition"];
+          }
+        }
+      }
+    }
+  }
+
+  if (proj.contains("general") && proj["general"].is_object() &&
+      proj["general"].contains("properties") && proj["general"]["properties"].is_object()) {
+    auto& dstProps = proj["general"]["properties"];
+    if (opts.subtitleDisplayMode && dstProps.contains("subtitle_display_mode") &&
+        dstProps["subtitle_display_mode"].is_object()) {
+      dstProps["subtitle_display_mode"]["value"] =
+          (*opts.subtitleDisplayMode == "memorial") ? "memorial" : "bubble";
+    }
+    if (opts.bubbleTail && dstProps.contains("bubble_tail") && dstProps["bubble_tail"].is_object()) {
+      const std::string& t = *opts.bubbleTail;
+      dstProps["bubble_tail"]["value"] =
+          (t == "left" || t == "right" || t == "none") ? t : "auto";
+    }
+    if (opts.bubbleOffsetX && dstProps.contains("bubble_offset_x") && dstProps["bubble_offset_x"].is_object()) {
+      dstProps["bubble_offset_x"]["value"] = std::clamp(*opts.bubbleOffsetX, -600, 600);
+    }
+    if (opts.bubbleOffsetY && dstProps.contains("bubble_offset_y") && dstProps["bubble_offset_y"].is_object()) {
+      dstProps["bubble_offset_y"]["value"] = std::clamp(*opts.bubbleOffsetY, -400, 400);
     }
   }
 
@@ -289,6 +323,7 @@ BatchUpdateResult batchUpdateEngines(const std::vector<CharacterEntry>& entries,
   }
 
   for (const auto& entry : entries) {
+    if (entry.isBuiltInShittim) continue;
     const fs::path dir(entry.fullPath);
     if (!fs::is_regular_file(dir / L"index.html", ec) ||
         !fs::is_regular_file(dir / L"project.json", ec)) {
@@ -1509,9 +1544,54 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $Headers = @{ 'User-Agent' = 'Shittim-Chest-Studio/0.1' }
+Write-Output "UPDATE_PHASE:download"
 Write-Output "[Update] Downloading release package..."
-Invoke-WebRequest -UseBasicParsing -Uri $Url -Headers $Headers -OutFile $ZipPath
+$req = [System.Net.HttpWebRequest]::Create($Url)
+$req.UserAgent = 'Shittim-Chest-Studio/0.1'
+$req.AllowAutoRedirect = $true
+$resp = $req.GetResponse()
+try {
+  $totalBytes = $resp.ContentLength
+  $inStream = $resp.GetResponseStream()
+  $outStream = [System.IO.File]::Create($ZipPath)
+  try {
+    $buf = New-Object byte[] 81920
+    $readBytes = [int64]0
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $lastEmit = [int64]-250
+    $inv = [System.Globalization.CultureInfo]::InvariantCulture
+    while (($n = $inStream.Read($buf, 0, $buf.Length)) -gt 0) {
+      $outStream.Write($buf, 0, $n)
+      $readBytes += $n
+      $ms = $sw.ElapsedMilliseconds
+      if (($ms - $lastEmit) -ge 250) {
+        $lastEmit = $ms
+        $dlMb = ($readBytes / 1048576.0).ToString('0.0', $inv)
+        if ($totalBytes -gt 0) {
+          $pct = [int][Math]::Min(100, [Math]::Floor(($readBytes * 100.0) / $totalBytes))
+          $totMb = ($totalBytes / 1048576.0).ToString('0.0', $inv)
+          Write-Output "UPDATE_PROGRESS:${pct}:${dlMb}:${totMb}"
+        } else {
+          Write-Output "UPDATE_PROGRESS:-1:${dlMb}:0"
+        }
+      }
+    }
+    $dlMb = ($readBytes / 1048576.0).ToString('0.0', $inv)
+    if ($totalBytes -gt 0) {
+      $totMb = ($totalBytes / 1048576.0).ToString('0.0', $inv)
+      Write-Output "UPDATE_PROGRESS:100:${dlMb}:${totMb}"
+    } else {
+      Write-Output "UPDATE_PROGRESS:100:${dlMb}:${dlMb}"
+    }
+  } finally {
+    $outStream.Dispose()
+    $inStream.Dispose()
+  }
+} finally {
+  $resp.Dispose()
+}
 if ($Sha256Url) {
+  Write-Output "UPDATE_PHASE:verify"
   Write-Output "[Update] Verifying SHA-256 checksum..."
   $shaResp = Invoke-WebRequest -UseBasicParsing -Uri $Sha256Url -Headers $Headers
   $shaContent = [string]$shaResp.Content
@@ -1528,6 +1608,7 @@ if ($Sha256Url) {
     exit 1
   }
 }
+Write-Output "UPDATE_PHASE:extract"
 Write-Output "[Update] Extracting package..."
 Expand-Archive -Path $ZipPath -DestinationPath $StagingDir -Force
 $exe = Get-ChildItem -Path $StagingDir -Recurse -File -Filter 'Shittim-Chest-Studio.exe' | Select-Object -First 1

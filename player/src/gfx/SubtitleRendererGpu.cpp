@@ -54,18 +54,28 @@ void SubtitleRendererGpu::shutdown() {
     if (m_device) {
         if (m_outTex) SDL_ReleaseGPUTexture(m_device, m_outTex);
         if (m_hudTex) SDL_ReleaseGPUTexture(m_device, m_hudTex);
+        if (m_bubbleTex) SDL_ReleaseGPUTexture(m_device, m_bubbleTex);
         if (m_transferBuffer) SDL_ReleaseGPUTransferBuffer(m_device, m_transferBuffer);
         if (m_sampler) SDL_ReleaseGPUSampler(m_device, m_sampler);
         if (m_pipeline) SDL_ReleaseGPUGraphicsPipeline(m_device, m_pipeline);
     }
     m_outTex = nullptr;
     m_hudTex = nullptr;
+    m_bubbleTex = nullptr;
     m_transferBuffer = nullptr;
     m_transferCapacityBytes = 0;
     m_sampler = nullptr;
     m_pipeline = nullptr;
     m_hudW = m_hudH = 0;
     m_cachedHudText.clear();
+    m_bubbleW = m_bubbleH = 0;
+    m_bubbleTipX = m_bubbleTipY = 0.0f;
+    m_cachedBubbleText.clear();
+    m_cachedBubbleSpeaker.clear();
+    m_cachedBubbleStyle.clear();
+    m_cachedBubbleTail = -99;
+    m_cachedBubbleDpiBucket = 0;
+    m_cachedBubbleVpWBucket = 0;
     m_device = nullptr;
     m_initialized = false;
     m_texW = m_texH = 0;
@@ -310,6 +320,67 @@ void SubtitleRendererGpu::drawCornerHud(SDL_GPUCommandBuffer* cmd,
     const float top = 14.0f;
     drawQuad(cmd, target, vpW, vpH, m_hudTex,
              left, top, static_cast<float>(m_hudW), static_cast<float>(m_hudH), 1.0f);
+}
+
+void SubtitleRendererGpu::drawSpeechBubble(SDL_GPUCommandBuffer* cmd,
+                                           SDL_GPUTexture* target,
+                                           float vpW,
+                                           float vpH,
+                                           const std::string& text,
+                                           float anchorX,
+                                           float anchorY,
+                                           float alpha,
+                                           const SpeechBubbleStyle& style) {
+    if (!m_initialized || !cmd || !target || text.empty() ||
+        !std::isfinite(vpW) || !std::isfinite(vpH) || !std::isfinite(alpha) ||
+        alpha <= 0.001f || vpW < 1.0f || vpH < 1.0f) {
+        return;
+    }
+
+    const int dpiBucket = static_cast<int>(std::lround(std::clamp(style.dpiScale, 0.75f, 2.0f) * 20.0f));
+    const int vpWBucket = static_cast<int>(std::lround(vpW / 16.0f));
+    const bool dirty = !m_bubbleTex ||
+                       (m_cachedBubbleText != text) ||
+                       (m_cachedBubbleSpeaker != style.speaker) ||
+                       (m_cachedBubbleStyle != style.style) ||
+                       (m_cachedBubbleTail != style.tailSide) ||
+                       (m_cachedBubblePlana != style.isPlana) ||
+                       (m_cachedBubbleThemePlana != style.themeIsPlana) ||
+                       (m_cachedBubbleCloseUp != style.isCloseUp) ||
+                       (m_cachedBubbleDpiBucket != dpiBucket) ||
+                       (style.isCloseUp && m_cachedBubbleVpWBucket != vpWBucket);
+    if (dirty) {
+        SpeechBubbleStyle effStyle = style;
+        effStyle.viewportW = vpW;
+        RasterImage img;
+        float tipX = 0.0f, tipY = 0.0f;
+        if (!m_rasterizer.rasterizeSpeechBubble(text, effStyle, img, tipX, tipY) ||
+            !uploadImage(cmd, img, m_bubbleTex, m_bubbleW, m_bubbleH)) {
+            m_cachedBubbleText.clear();
+            return;
+        }
+        m_bubbleTipX = tipX;
+        m_bubbleTipY = tipY;
+        m_cachedBubbleText = text;
+        m_cachedBubbleSpeaker = style.speaker;
+        m_cachedBubbleStyle = style.style;
+        m_cachedBubbleTail = style.tailSide;
+        m_cachedBubblePlana = style.isPlana;
+        m_cachedBubbleThemePlana = style.themeIsPlana;
+        m_cachedBubbleCloseUp = style.isCloseUp;
+        m_cachedBubbleDpiBucket = dpiBucket;
+        m_cachedBubbleVpWBucket = vpWBucket;
+        ++m_rasterizeCount;
+    }
+    if (!m_bubbleTex || m_bubbleW == 0 || m_bubbleH == 0) return;
+
+    const float drawW = static_cast<float>(m_bubbleW);
+    const float drawH = static_cast<float>(m_bubbleH);
+    float left = anchorX - m_bubbleTipX;
+    float top = anchorY - m_bubbleTipY;
+    left = std::clamp(left, 8.0f, std::max(8.0f, vpW - drawW - 8.0f));
+    top = std::clamp(top, 8.0f, std::max(8.0f, vpH - drawH - 8.0f));
+    drawQuad(cmd, target, vpW, vpH, m_bubbleTex, left, top, drawW, drawH, alpha);
 }
 
 void SubtitleRendererGpu::releaseDebugHitboxResources() {

@@ -203,9 +203,20 @@ public:
     const std::unordered_map<std::string, TouchBoneAnchor>& touchBoneMap() const { return m_touchBoneMap; }
     const SpineParityStats& parityStats() const { return m_parityStats; }
 
+    struct MemorialBubbleAnchor {
+        bool valid = false;
+        float x = 0.0f;
+        float y = 0.0f;
+        int tailSide = 0; // -1=None (centered pill), 0=Left, 1=Right
+    };
+
     bool getFadeOverlay(float outRgba[4]) const;
     void worldToScreen(float wx, float wy, float& outSX, float& outSY) const;
     void screenToWorld(float sx, float sy, float& outWX, float& outWY) const;
+    MemorialBubbleAnchor computeSpeechBubbleAnchor(float dpiScale,
+                                                   const std::string& tailOverride = "auto",
+                                                   float offsetX1080 = 0.0f,
+                                                   float offsetY1080 = 0.0f) const;
     float effectiveCamX() const;
     float effectiveCamY() const;
     float effectiveCamZoom() const;

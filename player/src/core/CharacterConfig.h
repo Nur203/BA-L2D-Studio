@@ -259,6 +259,7 @@ struct PostProcessParams {
 struct CharacterConfig {
     std::filesystem::path rootDir;
     std::string sid;
+    std::string displayName;
     std::string resourceId;
     std::string bgmFile;
     std::string voiceRedirect;

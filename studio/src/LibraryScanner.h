@@ -11,7 +11,25 @@ struct CharacterEntry {
   std::wstring preview;
   std::wstring workshopId;
   std::wstring sid;
+  bool isBuiltInShittim = false;
+  std::string shittimTheme;
 };
+
+inline std::string ShittimThemeFromPath(const std::wstring& p) {
+  std::string lower;
+  lower.reserve(p.size());
+  for (wchar_t ch : p) {
+    if (ch > 0x7F) return {};
+    lower.push_back((ch >= L'A' && ch <= L'Z') ? static_cast<char>(ch - L'A' + L'a') : static_cast<char>(ch));
+  }
+  if (lower == "shittim://arona") return "arona";
+  if (lower == "shittim://plana") return "plana";
+  return {};
+}
+
+inline bool IsShittimWallpaperPath(const std::wstring& p) {
+  return !ShittimThemeFromPath(p).empty();
+}
 
 struct StudioConfig {
   std::wstring engineDistDir;
@@ -25,6 +43,8 @@ struct StudioConfig {
   std::wstring lastCharacterDir;
   std::wstring lastWallpaperDir;
   int wallpaperFps = 30;
+  int devtoolsFps = 0;   // 0 = Unlimited, 30, 60
+  int classroomFps = 60; // 0 = Unlimited, 30, 60
   bool wallpaperMuted = false;
   bool startFullscreen = true;
   std::string startupAction = "both";  // "wallpaper", "shittim", "both"

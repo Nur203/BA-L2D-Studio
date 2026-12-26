@@ -839,18 +839,36 @@ bool WallpaperHost::StartNative(const fs::path& playerExe,
   m_nativePipeName = L"\\\\.\\pipe\\BA_L2D_Player_" + std::to_wstring(GetCurrentProcessId()) +
                      L"_" + std::to_wstring(gen);
 
+  const std::string shittimTheme = ShittimThemeFromPath(characterDir.wstring());
+  const bool wantShittim = !shittimTheme.empty();
+
   std::wstring cmdLine = QuoteWin32Arg(playerExe.wstring());
-  cmdLine += L" --renderer gpu";
-  cmdLine += L" --wallpaper " + QuoteWin32Arg(characterDir.wstring());
+  if (wantShittim) {
+    cmdLine += L" --shittim-theme " + Utf8ToWide(shittimTheme);
+    if (!m_shittimDir.empty()) {
+      cmdLine += L" --shittim-dir " + QuoteWin32Arg(m_shittimDir.wstring());
+    }
+    if (!m_devtoolsJsonPath.empty()) {
+      cmdLine += L" --devtools-json " + QuoteWin32Arg(m_devtoolsJsonPath.wstring());
+    }
+    cmdLine += L" --bgm-enabled " + std::wstring(m_shittimBgmEnabled ? L"1" : L"0");
+    cmdLine += L" --bgm-track " + QuoteWin32Arg(Utf8ToWide(m_shittimBgmTrack));
+    cmdLine += L" --bgm-volume " + Utf8ToWide(nlohmann::json(m_shittimBgmVolume).dump());
+    cmdLine += L" --wallpaper";
+  } else {
+    cmdLine += L" --renderer gpu";
+    cmdLine += L" --wallpaper " + QuoteWin32Arg(characterDir.wstring());
+  }
   cmdLine += L" --fps " + std::to_wstring(fps);
   cmdLine += L" --muted " + std::wstring(muted ? L"1" : L"0");
   cmdLine += L" --ipc " + QuoteWin32Arg(m_nativePipeName);
-  if (!templateDir.empty()) {
+  if (!wantShittim && !templateDir.empty()) {
     cmdLine += L" --template-dir " + QuoteWin32Arg(templateDir.wstring());
   }
   if (studioHwnd) {
     cmdLine += L" --studio-hwnd " + std::to_wstring(reinterpret_cast<uintptr_t>(studioHwnd));
   }
+  cmdLine += L" --subtitle-mode " + Utf8ToWide(m_shittimSubtitleDisplayMode);
   cmdLine += L" --external-policy";
   if (preferDiscreteGpu) {
     cmdLine += L" --gpu dgpu";
@@ -892,6 +910,8 @@ bool WallpaperHost::StartNative(const fs::path& playerExe,
   m_nativePid = pi.dwProcessId;
   m_nativeExe = playerExe.wstring();
   m_nativeMode = true;
+  m_nativeShittimMode = wantShittim;
+  m_nativeShittimTheme = shittimTheme;
   m_autoStopped = false;
   m_running = true;
   m_templateDir = templateDir;
@@ -913,6 +933,26 @@ bool WallpaperHost::StartNative(const fs::path& playerExe,
     m_ipcActiveProc = pi.hProcess;
     m_ipcActivePipeName = m_nativePipeName;
   }
+  if (wantShittim) {
+    const nlohmann::json propsMsg = {
+        {"cmd", "setProps"},
+        {"props",
+         {{"showSubtitles", m_shittimShowSubtitles},
+          {"clickFx", m_shittimClickFx},
+          {"subtitleDisplayMode", m_shittimSubtitleDisplayMode},
+          {"subtitleStyle", m_shittimSubtitleStyle},
+          {"bgmTrack", m_shittimBgmTrack},
+          {"bgmVolume", m_shittimBgmVolume},
+          {"bgmEnabled", m_shittimBgmEnabled}}},
+    };
+    EnqueueNativeCmd("setProps", propsMsg.dump() + "\n", 2500);
+  } else {
+    const nlohmann::json propsMsg = {
+        {"cmd", "setProps"},
+        {"props", {{"subtitleStyle", m_shittimSubtitleStyle}}},
+    };
+    EnqueueNativeCmd("setProps", propsMsg.dump() + "\n", 2500);
+  }
   return true;
 }
 
@@ -926,6 +966,8 @@ void WallpaperHost::StopNative(bool waitForExit) {
   m_nativePid = 0;
   m_nativePipeName.clear();
   m_nativeMode = false;
+  m_nativeShittimMode = false;
+  m_nativeShittimTheme.clear();
 
   if (proc || job || !pipeName.empty()) {
     EnsureIpcWorker();
@@ -971,10 +1013,19 @@ bool WallpaperHost::Start(HINSTANCE hInstance,
                           bool muted,
                           bool preferDiscreteGpu,
                           HWND studioHwnd) {
+  const std::string shittimTheme = ShittimThemeFromPath(characterDir.wstring());
+  const bool wantShittim = !shittimTheme.empty();
+
   if (m_running && m_nativeMode && !m_autoStopped && !IsNativeProcessAlive()) {
     Stop();
   }
   if (m_running && (m_preferDiscreteGpu != preferDiscreteGpu || m_autoStopped)) {
+    Stop();
+  }
+  if (m_running && m_nativeMode && (m_nativeShittimMode != wantShittim)) {
+    Stop();
+  }
+  if (m_running && !m_nativeMode && wantShittim) {
     Stop();
   }
   if (m_running) {
@@ -984,8 +1035,19 @@ bool WallpaperHost::Start(HINSTANCE hInstance,
     if (m_nativeMode) {
       if (m_fps != fps) SetFps(fps);
       if (m_muted != muted) SetMuted(muted);
-      if (SwitchCharacter(characterDir) && IsNativeProcessAlive()) return true;
-      Stop();
+      if (m_nativeShittimMode && wantShittim) {
+        if (m_nativeShittimTheme != shittimTheme) {
+          m_nativeShittimTheme = shittimTheme;
+          m_charDir = characterDir;
+          const nlohmann::json msg = {{"cmd", "setShittimTheme"}, {"theme", shittimTheme}};
+          EnqueueNativeCmd("setShittimTheme", msg.dump() + "\n", 2500);
+        }
+        if (IsNativeProcessAlive()) return true;
+        Stop();
+      } else {
+        if (SwitchCharacter(characterDir) && IsNativeProcessAlive()) return true;
+        Stop();
+      }
     } else {
       m_fps = fps;
       m_muted = muted;
@@ -999,6 +1061,9 @@ bool WallpaperHost::Start(HINSTANCE hInstance,
   if (!nativeExe.empty()) {
     m_engineProdDir = engineProdDir;
     return StartNative(nativeExe, templateDir, characterDir, fps, muted, preferDiscreteGpu, studioHwnd);
+  }
+  if (wantShittim) {
+    return false;
   }
   m_nativeMode = false;
 
@@ -1245,8 +1310,12 @@ void WallpaperHost::EvaluatePlaybackPolicy(bool displayAsleep, bool sessionLocke
   if (m_nativeMode) {
     if (bestRank >= 3) {
       if (!m_autoStopped) {
+        const bool wasShittim = m_nativeShittimMode;
+        const std::string wasTheme = m_nativeShittimTheme;
         StopNative();
         m_nativeMode = true;
+        m_nativeShittimMode = wasShittim;
+        m_nativeShittimTheme = wasTheme;
         m_autoStopped = true;
       }
       return;
@@ -1312,6 +1381,61 @@ void WallpaperHost::SetFps(int fps) {
     const std::wstring js = L"window.__baHostSetFps && window.__baHostSetFps(" +
                             std::to_wstring(m_fps) + L");";
     m_webview->ExecuteScript(js.c_str(), nullptr);
+  }
+}
+
+void WallpaperHost::SetShittimPaths(const fs::path& shittimDir, const fs::path& devtoolsJsonPath) {
+  m_shittimDir = shittimDir;
+  m_devtoolsJsonPath = devtoolsJsonPath;
+}
+
+void WallpaperHost::ReloadShittimDevtools(const fs::path& devtoolsJsonPath) {
+  if (!devtoolsJsonPath.empty()) {
+    m_devtoolsJsonPath = devtoolsJsonPath;
+  }
+  if (m_running && m_nativeMode && m_nativeShittimMode && !m_autoStopped) {
+    nlohmann::json msg = {{"cmd", "reloadDevtools"}};
+    if (!m_devtoolsJsonPath.empty()) {
+      msg["path"] = WideToUtf8(m_devtoolsJsonPath.wstring());
+    }
+    EnqueueNativeCmd("reloadDevtools", msg.dump() + "\n", 2000);
+  }
+}
+
+void WallpaperHost::SetShittimProps(bool showSubtitles,
+                                    bool clickFx,
+                                    const std::string& subtitleDisplayMode,
+                                    const std::string& subtitleStyle,
+                                    const std::string& bgmTrack,
+                                    float bgmVolume,
+                                    bool bgmEnabled) {
+  (void)subtitleStyle;
+  m_shittimShowSubtitles = showSubtitles;
+  m_shittimClickFx = clickFx;
+  m_shittimSubtitleDisplayMode = (subtitleDisplayMode == "memorial") ? "memorial" : "bubble";
+  m_shittimSubtitleStyle = "comic";
+  m_shittimBgmTrack = bgmTrack.empty() ? "aoharu" : bgmTrack;
+  m_shittimBgmVolume = std::clamp(bgmVolume, 0.0f, 1.0f);
+  m_shittimBgmEnabled = bgmEnabled;
+  if (m_running && m_nativeMode && !m_autoStopped) {
+    nlohmann::json props = {
+        {"subtitleStyle", m_shittimSubtitleStyle},
+    };
+    if (m_nativeShittimMode) {
+      props["subtitleDisplayMode"] = m_shittimSubtitleDisplayMode;
+      props["showSubtitles"] = m_shittimShowSubtitles;
+      props["clickFx"] = m_shittimClickFx;
+      props["bgmTrack"] = m_shittimBgmTrack;
+      props["bgmVolume"] = m_shittimBgmVolume;
+      props["bgmEnabled"] = m_shittimBgmEnabled;
+    } else {
+      const auto charOverrides = LoadCharacterPropertyOverrides(MakeCharacterKey(m_charDir));
+      if (!charOverrides.contains("subtitle_display_mode")) {
+        props["subtitleDisplayMode"] = m_shittimSubtitleDisplayMode;
+      }
+    }
+    const nlohmann::json msg = {{"cmd", "setProps"}, {"props", std::move(props)}};
+    EnqueueNativeCmd("setProps", msg.dump() + "\n", 1500);
   }
 }
 

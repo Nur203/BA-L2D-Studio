@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <mutex>
 #include <string>
+#include <vector>
 
 struct ma_engine;
 struct ma_resource_manager;
@@ -33,7 +34,12 @@ public:
     void stopVoice();
     bool isVoicePlaying() const;
     float voiceDurationMs() const;
+    float voicePositionSec() const;
     void setVoiceVolume(float volume01);
+
+    // Decodes any miniaudio-supported file (Ogg Vorbis, Ogg Opus, WAV, MP3, FLAC)
+    // into a 30 Hz normalized RMS envelope [0..1] for lip-sync.
+    static std::vector<float> decodeRmsEnvelope30Hz(const std::filesystem::path& filePath);
 
     float volume() const;
     float voiceVolume() const;

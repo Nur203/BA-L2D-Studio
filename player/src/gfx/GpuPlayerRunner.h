@@ -31,8 +31,10 @@ struct GpuRunnerOptions {
     bool wallpaperMode = false;
     bool studioViewport = false;
     bool externalPolicy = false;
+    bool disableClickFx = false;
     bool smokeTest = false;
     std::string gpuDriver; // empty = platform default (Win32 wallpaper -> direct3d12, else vulkan)
+    std::string subtitleDisplayMode = "memorial"; // "bubble" or "memorial"
 
     bool hasScale = false;
     float scale = 0.8f;

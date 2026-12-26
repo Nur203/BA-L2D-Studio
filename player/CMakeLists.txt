@@ -365,6 +365,8 @@ if(WIN32)
         src/gfx/VfxLayersGpu.cpp
         src/gfx/ClickFxD3D11.cpp
         src/gfx/ClickFxGpu.cpp
+        src/gfx/ClassroomSceneD3D11.cpp
+        src/gfx/ShittimWallpaperRunner.cpp
         src/spine/CameraMaskLag.cpp
         src/spine/SpineCharacter.cpp
         src/spine/TouchPhysics.cpp
@@ -418,6 +420,7 @@ if(WIN32)
         dwmapi
         shell32
         ole32
+        winmm
     )
 
     # Copy D3D11 shaders next to executable

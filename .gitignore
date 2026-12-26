@@ -46,7 +46,12 @@ imgui.ini
 *.log
 *.bak
 Loading.html
+Microsoft/
 studio/Microsoft/
+graphify-out/
+.graphifyrc
+.graphifyignore
+.agents/
 
 # Local toolchains
 player/tools/dxc/

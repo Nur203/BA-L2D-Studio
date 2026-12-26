@@ -37,6 +37,18 @@ public:
                        float vpH,
                        const std::string& text);
 
+    void drawSpeechBubble(ID3D11DeviceContext* ctx,
+                          ID3D11RenderTargetView* backbufferRtv,
+                          float vpW,
+                          float vpH,
+                          const std::string& text,
+                          float anchorX,
+                          float anchorY,
+                          float alpha,
+                          const SpeechBubbleStyle& style,
+                          float animScale = 1.0f,
+                          float animOffsetY = 0.0f);
+
     static void computeSubtitlePreviewRect(float vpW,
                                            float vpH,
                                            const SubtitleStyleConfig& style,
@@ -92,6 +104,22 @@ private:
     uint32_t m_hudW = 0;
     uint32_t m_hudH = 0;
     std::string m_cachedHudText;
+
+    Microsoft::WRL::ComPtr<ID3D11Texture2D> m_bubbleTex;
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bubbleSrv;
+    uint32_t m_bubbleW = 0;
+    uint32_t m_bubbleH = 0;
+    float m_bubbleTipX = 0.0f;
+    float m_bubbleTipY = 0.0f;
+    std::string m_cachedBubbleText;
+    std::string m_cachedBubbleSpeaker;
+    std::string m_cachedBubbleStyle;
+    int m_cachedBubbleTail = -1;
+    bool m_cachedBubblePlana = false;
+    bool m_cachedBubbleThemePlana = false;
+    bool m_cachedBubbleCloseUp = false;
+    int m_cachedBubbleDpiBucket = 0;
+    int m_cachedBubbleVpWBucket = 0;
 
     Microsoft::WRL::ComPtr<ID3D11Texture2D> m_debugTex;
     Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_debugSrv;

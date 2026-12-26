@@ -816,6 +816,14 @@ struct GpuRuntimeState {
     bool showFps = false;
     bool skipIntro = false;
     int targetFps = 60;
+    std::string defaultSubtitleDisplayMode;
+    std::string subtitleDisplayMode = "memorial"; // "bubble" or "memorial"
+    std::string bubbleTailMode = "auto";
+    float bubbleOffsetX = 0.0f;
+    float bubbleOffsetY = 0.0f;
+    float bubblePreviewRemainingSec = 0.0f;
+    float bubblePreviewFade = 0.0f;
+    std::string lastBubbleText;
     bool diag = false;
     int diagFrame = 0;
     std::filesystem::path currentCharDir;
@@ -1698,7 +1706,7 @@ struct GpuRuntimeState {
         gpu.shutdown();
     }
 
-    void applyUserProperties(const nlohmann::json& propsJson) {
+    void applyUserProperties(const nlohmann::json& propsJson, bool allowBubblePreview = false) {
         if (!propsJson.is_object()) return;
 
         auto unwrap = [&](const char* key) -> const nlohmann::json* {
@@ -1719,7 +1727,7 @@ struct GpuRuntimeState {
         float fVal = 0.0f;
 
         if (const auto* v = unwrapFirst({"ba_click_fx", "enable_click_fx", "click_fx"})) {
-            if (tryReadPropBool(*v, bVal)) clickFx.setEnabled(bVal);
+            if (tryReadPropBool(*v, bVal)) clickFx.setEnabled(!opt.disableClickFx && bVal);
         }
         if (const auto* v = unwrapFirst({"ba_click_fx_click", "click_fx_click"})) {
             if (tryReadPropBool(*v, bVal)) clickFx.setClickEnabled(bVal);
@@ -1802,6 +1810,60 @@ struct GpuRuntimeState {
             if (v->is_string()) {
                 parseWeColorFloat3(v->get<std::string>(), subStyle.color);
             }
+        }
+        if (const auto* v = unwrap("subtitleDisplayMode")) {
+            if (v->is_string()) {
+                const std::string m = v->get<std::string>();
+                const std::string norm = (m == "bubble") ? "bubble" : "memorial";
+                defaultSubtitleDisplayMode = norm;
+                subtitleDisplayMode = norm;
+                if (subtitleDisplayMode != "bubble") {
+                    bubblePreviewRemainingSec = 0.0f;
+                    bubblePreviewFade = 0.0f;
+                }
+            }
+        }
+        if (const auto* v = unwrap("subtitle_display_mode")) {
+            if (v->is_string()) {
+                const std::string m = v->get<std::string>();
+                subtitleDisplayMode = (m == "memorial") ? "memorial" : "bubble";
+                if (subtitleDisplayMode != "bubble") {
+                    bubblePreviewRemainingSec = 0.0f;
+                    bubblePreviewFade = 0.0f;
+                }
+            }
+        }
+        bool bubbleCfgChanged = false;
+        if (const auto* v = unwrap("bubble_tail")) {
+            if (v->is_string()) {
+                std::string t = v->get<std::string>();
+                if (t != "left" && t != "right" && t != "none") t = "auto";
+                if (t != bubbleTailMode) {
+                    bubbleTailMode = std::move(t);
+                    bubbleCfgChanged = true;
+                }
+            }
+        }
+        if (const auto* v = unwrap("bubble_offset_x")) {
+            if (tryReadPropFloat(*v, fVal)) {
+                const float nx = std::clamp(fVal, -600.0f, 600.0f);
+                if (std::fabs(nx - bubbleOffsetX) > 1e-3f) {
+                    bubbleOffsetX = nx;
+                    bubbleCfgChanged = true;
+                }
+            }
+        }
+        if (const auto* v = unwrap("bubble_offset_y")) {
+            if (tryReadPropFloat(*v, fVal)) {
+                const float ny = std::clamp(fVal, -400.0f, 400.0f);
+                if (std::fabs(ny - bubbleOffsetY) > 1e-3f) {
+                    bubbleOffsetY = ny;
+                    bubbleCfgChanged = true;
+                }
+            }
+        }
+        if (allowBubblePreview && bubbleCfgChanged && loaded && subtitleDisplayMode == "bubble") {
+            bubblePreviewRemainingSec = 2.5f;
         }
         charCfg.defaultSubtitleStyle = subStyle;
 
@@ -2831,7 +2893,7 @@ struct GpuRuntimeState {
                 if (!cmdMsg.contains("props") || !cmdMsg["props"].is_object()) {
                     ipc->sendResponse({{"ok", false}, {"cmd", "setProps"}, {"error", "missing props object"}});
                 } else {
-                    applyUserProperties(cmdMsg["props"]);
+                    applyUserProperties(cmdMsg["props"], true);
                     needsRedraw = true;
                     ipc->sendResponse({{"ok", true}, {"cmd", "setProps"}});
                 }
@@ -2873,7 +2935,11 @@ struct GpuRuntimeState {
         }
 
         const auto savedProps = loadProjectProperties(dir, opt.templateDir);
-        const nlohmann::json propsPayload = buildWePropertiesPayload(savedProps);
+        nlohmann::json propsPayload = buildWePropertiesPayload(savedProps);
+        const auto charOverrides = loadCharacterPropertyOverrides(makeCharacterKey(dir));
+        if (!charOverrides.contains("subtitle_display_mode")) {
+            propsPayload.erase("subtitle_display_mode");
+        }
 
         bool effSkipIntro = opt.skipIntro;
         if (!opt.skipIntro && propsPayload.contains("skip_intro") &&
@@ -2937,7 +3003,7 @@ struct GpuRuntimeState {
         hitboxDrag.active = false;
         ++hitboxRev;
 
-        clickFx.setEnabled(charCfg.defaultClickFx);
+        clickFx.setEnabled(!opt.disableClickFx && charCfg.defaultClickFx);
         clickFx.setClickEnabled(charCfg.defaultClickFxClick);
         clickFx.setTrailEnabled(charCfg.defaultClickFxTrail);
         clickFx.setEcoMode(charCfg.postProcess.ecoMode);
@@ -2945,7 +3011,17 @@ struct GpuRuntimeState {
         audio.setVolume(charCfg.defaultBgmVolume);
         audio.setVoiceVolume(charCfg.defaultVoiceVolume);
         showFps = opt.showFps;
-        applyUserProperties(propsPayload);
+        if (defaultSubtitleDisplayMode.empty()) {
+            defaultSubtitleDisplayMode = (opt.subtitleDisplayMode == "bubble") ? "bubble" : "memorial";
+        }
+        subtitleDisplayMode = defaultSubtitleDisplayMode;
+        bubbleTailMode = "auto";
+        bubbleOffsetX = 0.0f;
+        bubbleOffsetY = 0.0f;
+        bubblePreviewRemainingSec = 0.0f;
+        bubblePreviewFade = 0.0f;
+        lastBubbleText.clear();
+        applyUserProperties(propsPayload, false);
 
         ViewportCameraConfig cam = character.cameraConfig();
         if (opt.hasScale) cam.l2dScale = opt.scale;
@@ -3026,6 +3102,20 @@ struct GpuRuntimeState {
                 [this]() { touchPhysics.clearAppliedTouchOffset(character); },
                 [this, safeDt]() { touchPhysics.stepSpring(safeDt, character); });
             touchPhysics.updateSubtitles(safeDt);
+            const auto& curSubs = touchPhysics.displayedSubtitles();
+            if (!curSubs.empty() && !curSubs.back().full.empty()) {
+                lastBubbleText = curSubs.back().full;
+                bubblePreviewRemainingSec = 0.0f;
+                bubblePreviewFade = 0.0f;
+            } else if (subtitleDisplayMode != "bubble") {
+                bubblePreviewRemainingSec = 0.0f;
+                bubblePreviewFade = 0.0f;
+            } else if (bubblePreviewRemainingSec > 0.0f) {
+                bubblePreviewRemainingSec = std::max(0.0f, bubblePreviewRemainingSec - safeDt);
+                bubblePreviewFade = std::min(1.0f, bubblePreviewFade + safeDt / 0.24f);
+            } else if (bubblePreviewFade > 0.0f) {
+                bubblePreviewFade = std::max(0.0f, bubblePreviewFade - safeDt / 0.22f);
+            }
         }
         audio.update(safeDt);
         postProcess.updateIntro(safeDt, paused, pp);
@@ -3504,12 +3594,52 @@ struct GpuRuntimeState {
             devOverlay.draw(cmd, swapTex, fsw, fsh);
         }
         if (loaded && !previewCropActive) {
-            const auto lines = touchPhysics.displayedSubtitleStrings();
-            if (!lines.empty()) {
-                subtitleRenderer.draw(cmd, swapTex, static_cast<float>(sw), static_cast<float>(sh),
-                                      lines, touchPhysics.subtitleAlpha(),
-                                      character.config().defaultSubtitleStyle);
-                logErrStep("subtitleRenderer.draw");
+            const float rawAlpha = std::clamp(touchPhysics.subtitleAlpha(), 0.0f, 1.0f);
+            const auto& fullSubLines = touchPhysics.displayedSubtitles();
+            const bool hasRealSub = !fullSubLines.empty() && rawAlpha > 0.001f;
+            const bool hasPreviewBubble = !hasRealSub && subtitleDisplayMode == "bubble" &&
+                                          character.config().defaultSubtitleStyle.show &&
+                                          bubblePreviewFade > 0.001f;
+            if (hasRealSub || hasPreviewBubble) {
+                const float fsw = static_cast<float>(sw);
+                const float fsh = static_cast<float>(sh);
+                if (subtitleDisplayMode == "bubble" && character.config().defaultSubtitleStyle.show) {
+                    const std::string bubbleText = hasRealSub
+                                                       ? fullSubLines.back().full
+                                                       : (lastBubbleText.empty() ? std::string("Bubble position preview") : lastBubbleText);
+                    const float alphaSrc = hasRealSub ? rawAlpha : bubblePreviewFade;
+                    if (!bubbleText.empty() && alphaSrc > 0.001f) {
+                        const float easedAlpha = alphaSrc * alphaSrc * (3.0f - 2.0f * alphaSrc);
+                        const float dpiScale = std::clamp(fsh / 1080.0f, 0.75f, 2.0f);
+                        const auto anchor = character.computeSpeechBubbleAnchor(
+                            dpiScale, bubbleTailMode, bubbleOffsetX, bubbleOffsetY);
+                        if (anchor.valid) {
+                            SpeechBubbleStyle bStyle;
+                            bStyle.speaker = !character.config().displayName.empty()
+                                                 ? character.config().displayName
+                                                 : character.config().sid;
+                            bStyle.style = "comic";
+                            bStyle.tailSide = anchor.tailSide;
+                            bStyle.isPlana = false;
+                            bStyle.themeIsPlana = false;
+                            bStyle.isCloseUp = false;
+                            bStyle.dpiScale = dpiScale;
+                            bStyle.viewportW = fsw;
+                            subtitleRenderer.drawSpeechBubble(cmd, swapTex, fsw, fsh,
+                                                              bubbleText, anchor.x, anchor.y,
+                                                              easedAlpha, bStyle);
+                            logErrStep("subtitleRenderer.drawSpeechBubble");
+                        }
+                    }
+                } else if (hasRealSub) {
+                    const auto lines = touchPhysics.displayedSubtitleStrings();
+                    if (!lines.empty()) {
+                        subtitleRenderer.draw(cmd, swapTex, fsw, fsh,
+                                              lines, rawAlpha,
+                                              character.config().defaultSubtitleStyle);
+                        logErrStep("subtitleRenderer.draw");
+                    }
+                }
             }
         }
         if (showFps && !hudText.empty() && !previewCropActive) {

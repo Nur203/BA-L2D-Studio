@@ -7,6 +7,7 @@
 #include "gfx/D3D11TextureLoader.h"
 #include "gfx/GpuPlayerRunner.h"
 #include "gfx/PostProcessD3D11.h"
+#include "gfx/ShittimWallpaperRunner.h"
 #include "gfx/SpineRendererD3D11.h"
 #include "gfx/SubtitleRendererD3D11.h"
 #include "gfx/VfxLayersD3D11.h"
@@ -257,9 +258,17 @@ struct AppOptions {
     uint64_t studioHwnd = 0;
     uint64_t parentHwnd = 0;
     bool externalPolicy = false;
+    bool disableClickFx = false;
     std::string renderer = "d3d11";
     std::string gpuDriver;
     bool smokeTestFlag = false;
+    std::string shittimTheme;
+    std::filesystem::path shittimDir;
+    std::filesystem::path devtoolsJsonPath;
+    std::string subtitleDisplayMode = "memorial";
+    bool shittimBgmEnabled = true;
+    float shittimBgmVolume = 0.35f;
+    std::string shittimBgmTrack = "aoharu";
 };
 
 AppOptions parseArgs(const std::vector<std::string>& args) {
@@ -296,6 +305,8 @@ AppOptions parseArgs(const std::vector<std::string>& args) {
             opt.parentHwnd = std::strtoull(args[++i].c_str(), nullptr, 10);
         } else if (arg == "--external-policy") {
             opt.externalPolicy = true;
+        } else if (arg == "--no-click-fx") {
+            opt.disableClickFx = true;
         } else if (arg == "--show-fps") {
             opt.hasShowFps = true;
             opt.showFps = true;
@@ -353,6 +364,27 @@ AppOptions parseArgs(const std::vector<std::string>& args) {
             opt.phase4Test = true;
         } else if (arg == "--inspect-skel" && i + 1 < args.size()) {
             opt.inspectSkelPath = std::filesystem::path(reinterpret_cast<const char8_t*>(args[++i].c_str()));
+        } else if (arg == "--shittim-theme" && i + 1 < args.size()) {
+            opt.shittimTheme = args[++i];
+        } else if (arg == "--shittim-dir" && i + 1 < args.size()) {
+            opt.shittimDir = std::filesystem::path(reinterpret_cast<const char8_t*>(args[++i].c_str()));
+        } else if (arg == "--devtools-json" && i + 1 < args.size()) {
+            opt.devtoolsJsonPath = std::filesystem::path(reinterpret_cast<const char8_t*>(args[++i].c_str()));
+        } else if (arg == "--subtitle-mode" && i + 1 < args.size()) {
+            const std::string m = args[++i];
+            opt.subtitleDisplayMode = (m == "bubble") ? "bubble" : "memorial";
+        } else if (arg == "--bgm-enabled" && i + 1 < args.size()) {
+            const std::string& val = args[++i];
+            opt.shittimBgmEnabled = (val != "0" && val != "false" && val != "off");
+        } else if (arg == "--bgm-volume" && i + 1 < args.size()) {
+            char* endPtr = nullptr;
+            const float v = std::strtof(args[++i].c_str(), &endPtr);
+            if (endPtr && *endPtr == '\0' && std::isfinite(v)) {
+                opt.shittimBgmVolume = std::clamp(v, 0.0f, 1.0f);
+            }
+        } else if (arg == "--bgm-track" && i + 1 < args.size()) {
+            const std::string& t = args[++i];
+            if (!t.empty()) opt.shittimBgmTrack = t;
         } else if (arg == "--stress-interact") {
             opt.stressInteract = true;
         } else if (!arg.empty() && arg[0] != '-') {
@@ -386,6 +418,27 @@ std::filesystem::path getExeDir() {
     DWORD len = GetModuleFileNameW(nullptr, buf, MAX_PATH);
     if (len == 0) return std::filesystem::current_path();
     return std::filesystem::path(buf).parent_path();
+}
+
+std::filesystem::path resolveShittimDir(const std::filesystem::path& explicitDir,
+                                        const std::filesystem::path& exeDir) {
+    if (!explicitDir.empty()) return explicitDir;
+    std::error_code ec;
+    const std::filesystem::path cwd = std::filesystem::current_path(ec);
+    const std::filesystem::path candidates[] = {
+        exeDir / "assets" / "shittim",
+        exeDir / ".." / "studio" / "assets" / "shittim",
+        exeDir / ".." / ".." / ".." / ".." / "studio" / "assets" / "shittim",
+        cwd / "assets" / "shittim",
+        cwd / "studio" / "assets" / "shittim",
+        cwd / ".." / "studio" / "assets" / "shittim",
+    };
+    for (const auto& c : candidates) {
+        if (std::filesystem::is_directory(c, ec) && !ec) {
+            return std::filesystem::weakly_canonical(c, ec);
+        }
+    }
+    return exeDir / "assets" / "shittim";
 }
 
 struct StageBlitD3D11 {
@@ -1522,7 +1575,33 @@ struct PlayerRuntime {
     WallpaperEditState editState;
     bool showHitboxes = false;
     bool enablePostProcess = false;
+    std::string defaultSubtitleDisplayMode = "memorial";
+    std::string subtitleDisplayMode = "memorial"; // "bubble" or "memorial"
+    std::string subtitleStyleMode = "comic";      // "comic" or "clean"
+    std::string bubbleTailMode = "auto";
+    float bubbleOffsetX = 0.0f;
+    float bubbleOffsetY = 0.0f;
+    float bubblePreviewRemainingSec = 0.0f;
+    float bubblePreviewFade = 0.0f;
+    std::string lastBubbleText;
+    HWND activeHwnd = nullptr;
+
+    static float queryDpiScale(HWND hwnd, float vpH) {
+        if (hwnd) {
+            using GetDpiForWindowFn = UINT(WINAPI*)(HWND);
+            static const auto pGetDpi = reinterpret_cast<GetDpiForWindowFn>(
+                GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetDpiForWindow"));
+            if (pGetDpi) {
+                const UINT dpi = pGetDpi(hwnd);
+                if (dpi >= 72 && dpi <= 480) {
+                    return std::clamp(static_cast<float>(dpi) / 96.0f, 0.75f, 2.5f);
+                }
+            }
+        }
+        return std::clamp(vpH / 1080.0f, 0.75f, 2.0f);
+    }
     bool muted = false;
+    bool disableClickFx = false;
     bool ecoOverrideSet = false;
     bool ecoOverride = false;
     int targetFps = 60;
@@ -1580,7 +1659,7 @@ struct PlayerRuntime {
         return false;
     }
 
-    void applyUserProperties(const nlohmann::json& propsJson) {
+    void applyUserProperties(const nlohmann::json& propsJson, bool allowBubblePreview = false) {
         if (!propsJson.is_object()) return;
 
         auto unwrap = [&](const char* key) -> const nlohmann::json* {
@@ -1601,7 +1680,7 @@ struct PlayerRuntime {
         float fVal = 0.0f;
 
         if (const auto* v = unwrapFirst({"ba_click_fx", "enable_click_fx"})) {
-            if (tryReadPropBool(*v, bVal)) clickFx.setEnabled(bVal);
+            if (tryReadPropBool(*v, bVal)) clickFx.setEnabled(!disableClickFx && bVal);
         }
         if (const auto* v = unwrap("ba_click_fx_click")) {
             if (tryReadPropBool(*v, bVal)) clickFx.setClickEnabled(bVal);
@@ -1689,6 +1768,66 @@ struct PlayerRuntime {
                 ba::parseWeColorFloat3(v->get<std::string>(), subStyle.color);
             }
         }
+        if (const auto* v = unwrap("subtitleDisplayMode")) {
+            if (v->is_string()) {
+                const std::string m = v->get<std::string>();
+                const std::string norm = (m == "bubble") ? "bubble" : "memorial";
+                defaultSubtitleDisplayMode = norm;
+                subtitleDisplayMode = norm;
+                if (subtitleDisplayMode != "bubble") {
+                    bubblePreviewRemainingSec = 0.0f;
+                    bubblePreviewFade = 0.0f;
+                }
+            }
+        }
+        if (const auto* v = unwrap("subtitle_display_mode")) {
+            if (v->is_string()) {
+                const std::string m = v->get<std::string>();
+                subtitleDisplayMode = (m == "memorial") ? "memorial" : "bubble";
+                if (subtitleDisplayMode != "bubble") {
+                    bubblePreviewRemainingSec = 0.0f;
+                    bubblePreviewFade = 0.0f;
+                }
+            }
+        }
+        if (const auto* v = unwrap("subtitleStyle")) {
+            if (v->is_string()) {
+                const std::string s = v->get<std::string>();
+                subtitleStyleMode = (s == "clean" || s == "pill") ? "clean" : "comic";
+            }
+        }
+        bool bubbleCfgChanged = false;
+        if (const auto* v = unwrap("bubble_tail")) {
+            if (v->is_string()) {
+                std::string t = v->get<std::string>();
+                if (t != "left" && t != "right" && t != "none") t = "auto";
+                if (t != bubbleTailMode) {
+                    bubbleTailMode = std::move(t);
+                    bubbleCfgChanged = true;
+                }
+            }
+        }
+        if (const auto* v = unwrap("bubble_offset_x")) {
+            if (tryReadPropFloat(*v, fVal)) {
+                const float nx = std::clamp(fVal, -600.0f, 600.0f);
+                if (std::fabs(nx - bubbleOffsetX) > 1e-3f) {
+                    bubbleOffsetX = nx;
+                    bubbleCfgChanged = true;
+                }
+            }
+        }
+        if (const auto* v = unwrap("bubble_offset_y")) {
+            if (tryReadPropFloat(*v, fVal)) {
+                const float ny = std::clamp(fVal, -400.0f, 400.0f);
+                if (std::fabs(ny - bubbleOffsetY) > 1e-3f) {
+                    bubbleOffsetY = ny;
+                    bubbleCfgChanged = true;
+                }
+            }
+        }
+        if (allowBubblePreview && bubbleCfgChanged && loaded && subtitleDisplayMode == "bubble") {
+            bubblePreviewRemainingSec = 2.5f;
+        }
 
         if (const auto* v = unwrap("bokeh_show")) {
             if (tryReadPropBool(*v, bVal)) vfxLayers.enableBokeh = bVal;
@@ -1740,10 +1879,14 @@ struct PlayerRuntime {
             return false;
         }
 
-        const auto props = ba::loadProjectProperties(
-            charDir, templateDir,
-            settingsPathOverride.empty() ? std::wstring{} : ba::utf8ToWide(settingsPathOverride));
-        const nlohmann::json propsPayload = ba::buildWePropertiesPayload(props);
+        const std::wstring settingsPathW =
+            settingsPathOverride.empty() ? std::wstring{} : ba::utf8ToWide(settingsPathOverride);
+        const auto props = ba::loadProjectProperties(charDir, templateDir, settingsPathW);
+        nlohmann::json propsPayload = ba::buildWePropertiesPayload(props);
+        const auto charOverrides = ba::loadCharacterPropertyOverrides(ba::makeCharacterKey(charDir), settingsPathW);
+        if (!charOverrides.contains("subtitle_display_mode")) {
+            propsPayload.erase("subtitle_display_mode");
+        }
 
         bool effSkipIntro = hasSkipIntroOverride ? skipIntro : false;
         if (!hasSkipIntroOverride && propsPayload.contains("skip_intro") &&
@@ -1788,14 +1931,21 @@ struct PlayerRuntime {
         vfxLayers.userGlitterOpacity = charCfg.defaultGlitterOpacity;
         vfxLayers.loadForCharacter(charCfg, static_cast<float>(vpW), static_cast<float>(vpH));
 
-        clickFx.setEnabled(charCfg.defaultClickFx);
+        clickFx.setEnabled(!disableClickFx && charCfg.defaultClickFx);
         clickFx.setClickEnabled(charCfg.defaultClickFxClick);
         clickFx.setTrailEnabled(charCfg.defaultClickFxTrail);
         clickFx.setEcoMode(charCfg.postProcess.ecoMode);
 
         audio.setVolume(charCfg.defaultBgmVolume);
         audio.setVoiceVolume(charCfg.defaultVoiceVolume);
-        applyUserProperties(propsPayload);
+        subtitleDisplayMode = defaultSubtitleDisplayMode;
+        bubbleTailMode = "auto";
+        bubbleOffsetX = 0.0f;
+        bubbleOffsetY = 0.0f;
+        bubblePreviewRemainingSec = 0.0f;
+        bubblePreviewFade = 0.0f;
+        lastBubbleText.clear();
+        applyUserProperties(propsPayload, false);
 
         // CLI overrides win over saved defaults when explicitly passed
         ba::ViewportCameraConfig cam = character.cameraConfig();
@@ -1840,6 +1990,20 @@ struct PlayerRuntime {
                              [&]() { touchPhysics.clearAppliedTouchOffset(character); },
                              [&]() { touchPhysics.stepSpring(dt, character); });
             touchPhysics.updateSubtitles(dt);
+            const auto& curSubs = touchPhysics.displayedSubtitles();
+            if (!curSubs.empty() && !curSubs.back().full.empty()) {
+                lastBubbleText = curSubs.back().full;
+                bubblePreviewRemainingSec = 0.0f;
+                bubblePreviewFade = 0.0f;
+            } else if (subtitleDisplayMode != "bubble") {
+                bubblePreviewRemainingSec = 0.0f;
+                bubblePreviewFade = 0.0f;
+            } else if (bubblePreviewRemainingSec > 0.0f) {
+                bubblePreviewRemainingSec = std::max(0.0f, bubblePreviewRemainingSec - dt);
+                bubblePreviewFade = std::min(1.0f, bubblePreviewFade + dt / 0.24f);
+            } else if (bubblePreviewFade > 0.0f) {
+                bubblePreviewFade = std::max(0.0f, bubblePreviewFade - dt / 0.22f);
+            }
         }
         audio.update(dt);
         if (loaded) {
@@ -1876,10 +2040,46 @@ struct PlayerRuntime {
             renderer.drawFullscreenOverlay(gfx.context(), fadeRgba);
         }
         if (loaded) {
-            subtitleRenderer.draw(gfx.context(), gfx.backbufferRtv(), vpW, vpH,
-                                  touchPhysics.displayedSubtitleStrings(),
-                                  touchPhysics.subtitleAlpha(),
-                                  character.config().defaultSubtitleStyle);
+            const float rawAlpha = std::clamp(touchPhysics.subtitleAlpha(), 0.0f, 1.0f);
+            const auto& fullSubLines = touchPhysics.displayedSubtitles();
+            const bool hasRealSub = !fullSubLines.empty() && rawAlpha > 0.001f;
+            const bool hasPreviewBubble = !hasRealSub && subtitleDisplayMode == "bubble" &&
+                                          character.config().defaultSubtitleStyle.show &&
+                                          bubblePreviewFade > 0.001f;
+            if (subtitleDisplayMode == "bubble" && character.config().defaultSubtitleStyle.show &&
+                (hasRealSub || hasPreviewBubble)) {
+                const std::string bubbleText = hasRealSub
+                                                   ? fullSubLines.back().full
+                                                   : (lastBubbleText.empty() ? std::string("Bubble position preview") : lastBubbleText);
+                const float alphaSrc = hasRealSub ? rawAlpha : bubblePreviewFade;
+                if (!bubbleText.empty() && alphaSrc > 0.001f) {
+                    const float easedAlpha = alphaSrc * alphaSrc * (3.0f - 2.0f * alphaSrc);
+                    const float dpiScale = queryDpiScale(activeHwnd, vpH);
+                    const auto anchor = character.computeSpeechBubbleAnchor(
+                        dpiScale, bubbleTailMode, bubbleOffsetX, bubbleOffsetY);
+                    if (anchor.valid) {
+                        ba::SpeechBubbleStyle bStyle;
+                        bStyle.speaker = !character.config().displayName.empty()
+                                             ? character.config().displayName
+                                             : character.config().sid;
+                        bStyle.style = "comic";
+                        bStyle.tailSide = anchor.tailSide;
+                        bStyle.isPlana = false;
+                        bStyle.themeIsPlana = false;
+                        bStyle.isCloseUp = false;
+                        bStyle.dpiScale = dpiScale;
+                        bStyle.viewportW = vpW;
+                        subtitleRenderer.drawSpeechBubble(gfx.context(), gfx.backbufferRtv(), vpW, vpH,
+                                                          bubbleText, anchor.x, anchor.y,
+                                                          easedAlpha, bStyle);
+                    }
+                }
+            } else if (hasRealSub) {
+                subtitleRenderer.draw(gfx.context(), gfx.backbufferRtv(), vpW, vpH,
+                                      touchPhysics.displayedSubtitleStrings(),
+                                      rawAlpha,
+                                      character.config().defaultSubtitleStyle);
+            }
             clickFx.draw(gfx.context(), gfx.backbufferRtv());
             if (showHitboxes || editMode) {
                 auto boxes = touchPhysics.getDebugHitboxes(character);
@@ -1952,7 +2152,7 @@ struct PlayerRuntime {
             if (!msg.contains("props") || !msg["props"].is_object()) {
                 return {{"ok", false}, {"cmd", "setProps"}, {"error", "missing props object"}};
             }
-            applyUserProperties(msg["props"]);
+            applyUserProperties(msg["props"], true);
             return {{"ok", true}, {"cmd", "setProps"}};
         }
         if (cmd == "setPaused") {
@@ -2038,6 +2238,7 @@ int runWallpaperMode(const AppOptions& opt) {
     rt.muted = opt.muted;
     rt.skipIntro = opt.skipIntro;
     rt.hasSkipIntroOverride = opt.skipIntro;
+    rt.disableClickFx = opt.disableClickFx;
     rt.showFps = opt.showFps;
     rt.hasShowFpsOverride = opt.hasShowFps;
     rt.ecoOverrideSet = opt.ecoMode;
@@ -2225,6 +2426,9 @@ int runWallpaperMode(const AppOptions& opt) {
         host.stop();
         return 1;
     }
+    rt.activeHwnd = host.hwnd();
+    rt.defaultSubtitleDisplayMode = (opt.subtitleDisplayMode == "bubble") ? "bubble" : "memorial";
+    rt.subtitleDisplayMode = rt.defaultSubtitleDisplayMode;
     if (!rt.initRenderers(gfx.device(), gfx.width(), gfx.height(), exeDir)) {
         rt.shutdownAll();
         gfx.shutdown();
@@ -2400,6 +2604,7 @@ int runPhase4Test(const AppOptions& opt) {
     rt.settingsPathOverride = ba::wideToUtf8(tmpSettings.wstring());
     rt.muted = true;
     rt.targetFps = 60;
+    rt.activeHwnd = host.hwnd();
     if (!rt.initRenderers(gfx.device(), gfx.width(), gfx.height(), exeDir)) {
         rt.shutdownAll();
         gfx.shutdown();
@@ -2635,6 +2840,28 @@ int main(int argc, char** argv) {
     if (opt.phase4Test) {
         return runPhase4Test(opt);
     }
+    if (!opt.shittimTheme.empty()) {
+        ba::ShittimRunnerOptions shittimOpts{};
+        shittimOpts.theme = opt.shittimTheme;
+        shittimOpts.shittimDir = resolveShittimDir(opt.shittimDir, getExeDir());
+        shittimOpts.devtoolsJsonPath = opt.devtoolsJsonPath;
+        shittimOpts.wallpaperMode = opt.wallpaperMode;
+        shittimOpts.width = opt.width;
+        shittimOpts.height = opt.height;
+        shittimOpts.targetFps = opt.hasTargetFps ? opt.targetFps : 30;
+        shittimOpts.vsync = opt.vsync;
+        shittimOpts.muted = opt.muted;
+        shittimOpts.gpuPref = opt.gpuPref;
+        shittimOpts.ipcPipeName = opt.ipcPipeName;
+        shittimOpts.studioHwnd = static_cast<uintptr_t>(opt.studioHwnd);
+        shittimOpts.externalPolicy = opt.externalPolicy;
+        shittimOpts.subtitleDisplayMode = opt.subtitleDisplayMode;
+        shittimOpts.subtitleStyle = "comic";
+        shittimOpts.bgmEnabled = opt.shittimBgmEnabled;
+        shittimOpts.bgmVolume = opt.shittimBgmVolume;
+        shittimOpts.bgmTrack = opt.shittimBgmTrack;
+        return ba::RunShittimWallpaper(shittimOpts);
+    }
     if (opt.renderer == "gpu" || opt.studioViewport) {
         ba::GpuRunnerOptions gopt{};
         gopt.charDir = opt.charDir;
@@ -2653,8 +2880,10 @@ int main(int argc, char** argv) {
         gopt.wallpaperMode = opt.studioViewport ? false : opt.wallpaperMode;
         gopt.studioViewport = opt.studioViewport;
         gopt.externalPolicy = opt.externalPolicy;
+        gopt.disableClickFx = opt.disableClickFx;
         gopt.smokeTest = opt.smokeTestFlag || (opt.smokeTestSec > 0.0f);
         gopt.gpuDriver = opt.gpuDriver;
+        gopt.subtitleDisplayMode = opt.subtitleDisplayMode;
         gopt.hasScale = opt.hasScale;
         gopt.scale = opt.scale;
         gopt.hasOffsetX = opt.hasOffsetX;

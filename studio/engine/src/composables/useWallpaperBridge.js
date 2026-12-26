@@ -32,7 +32,12 @@ export function useWallpaperBridge(deps) {
     setWpPaused,
     syncPauseState,
     setTargetFps,
+    triggerBubblePreview,
+    clearBubblePreview,
+    onTransformChanged,
   } = deps;
+
+  let hasAppliedPropsOnce = false;
 
   const wpListener = {
     applyUserProperties: function (properties) {
@@ -40,6 +45,7 @@ export function useWallpaperBridge(deps) {
       let ppChanged = false;
       let transformChanged = false;
       let audioChanged = false;
+      let bubbleCfgChanged = false;
       if (properties.ba_click_fx?.value !== undefined) {
         userConfig.baClickFx = Boolean(properties.ba_click_fx.value);
         baFxChanged = true;
@@ -102,6 +108,41 @@ export function useWallpaperBridge(deps) {
       if (properties.subtitle_show?.value !== undefined) {
         userConfig.subtitleShow = properties.subtitle_show.value;
       }
+      if (properties.subtitle_display_mode?.value !== undefined) {
+        const nextMode =
+          properties.subtitle_display_mode.value === "memorial" ? "memorial" : "bubble";
+        userConfig.subtitleDisplayMode = nextMode;
+        if (nextMode !== "bubble") clearBubblePreview?.();
+      }
+      if (properties.bubble_tail?.value !== undefined) {
+        const rawTail = String(properties.bubble_tail.value);
+        const nextTail =
+          rawTail === "left" || rawTail === "right" || rawTail === "none" ? rawTail : "auto";
+        if (userConfig.bubbleTail !== nextTail) {
+          userConfig.bubbleTail = nextTail;
+          bubbleCfgChanged = true;
+        }
+      }
+      if (properties.bubble_offset_x?.value !== undefined) {
+        const val = Number(properties.bubble_offset_x.value);
+        if (Number.isFinite(val)) {
+          const nx = clamp(Math.round(val), -600, 600);
+          if (userConfig.bubbleOffsetX !== nx) {
+            userConfig.bubbleOffsetX = nx;
+            bubbleCfgChanged = true;
+          }
+        }
+      }
+      if (properties.bubble_offset_y?.value !== undefined) {
+        const val = Number(properties.bubble_offset_y.value);
+        if (Number.isFinite(val)) {
+          const ny = clamp(Math.round(val), -400, 400);
+          if (userConfig.bubbleOffsetY !== ny) {
+            userConfig.bubbleOffsetY = ny;
+            bubbleCfgChanged = true;
+          }
+        }
+      }
       if (properties.subtitle_size?.value !== undefined) {
         userConfig.subtitleSize = properties.subtitle_size.value;
       }
@@ -158,11 +199,20 @@ export function useWallpaperBridge(deps) {
       if (activeCharacter) {
         if (transformChanged) {
           activeCharacter.updateTransformAndBounds({ preserveSubtitle: true });
+          onTransformChanged?.();
         }
         if (audioChanged) {
           activeCharacter.updateAudioVolumes();
         }
+        if (
+          hasAppliedPropsOnce &&
+          bubbleCfgChanged &&
+          userConfig.subtitleDisplayMode === "bubble"
+        ) {
+          triggerBubblePreview?.();
+        }
       }
+      hasAppliedPropsOnce = true;
     },
     applyGeneralProperties: function (properties) {
       if (!properties || !("fps" in properties)) return;

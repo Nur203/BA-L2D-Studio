@@ -119,21 +119,87 @@
         "type": "bool",
         "value": true
       },
-      "subtitle_size": {
+      "subtitle_display_mode": {
         "condition": "subtitle_show.value == true",
         "index": 13,
+        "options": [
+          {
+            "label": "Speech Bubble",
+            "value": "bubble"
+          },
+          {
+            "label": "Memorial Lobby Style (Bottom)",
+            "value": "memorial"
+          }
+        ],
+        "order": 402,
+        "text": "Subtitle Display Mode",
+        "type": "combo",
+        "value": "bubble"
+      },
+      "bubble_tail": {
+        "condition": "subtitle_show.value == true && subtitle_display_mode.value == 'bubble'",
+        "index": 14,
+        "options": [
+          {
+            "label": "Auto",
+            "value": "auto"
+          },
+          {
+            "label": "Right of character (Left tail)",
+            "value": "left"
+          },
+          {
+            "label": "Left of character (Right tail)",
+            "value": "right"
+          },
+          {
+            "label": "No tail",
+            "value": "none"
+          }
+        ],
+        "order": 403,
+        "text": "Bubble Side / Tail",
+        "type": "combo",
+        "value": "auto"
+      },
+      "bubble_offset_x": {
+        "condition": "subtitle_show.value == true && subtitle_display_mode.value == 'bubble'",
+        "index": 15,
+        "max": 600,
+        "min": -600,
+        "order": 404,
+        "step": 1,
+        "text": "Bubble Offset X",
+        "type": "slider",
+        "value": 0
+      },
+      "bubble_offset_y": {
+        "condition": "subtitle_show.value == true && subtitle_display_mode.value == 'bubble'",
+        "index": 16,
+        "max": 400,
+        "min": -400,
+        "order": 405,
+        "step": 1,
+        "text": "Bubble Offset Y",
+        "type": "slider",
+        "value": 0
+      },
+      "subtitle_size": {
+        "condition": "subtitle_show.value == true && subtitle_display_mode.value == 'memorial'",
+        "index": 17,
         "max": 48,
         "min": 12,
-        "order": 402,
+        "order": 406,
         "step": 1,
         "text": "Subtitle Font Size",
         "type": "slider",
         "value": 30
       },
       "subtitle_color": {
-        "condition": "subtitle_show.value == true",
-        "index": 14,
-        "order": 403,
+        "condition": "subtitle_show.value == true && subtitle_display_mode.value == 'memorial'",
+        "index": 18,
+        "order": 407,
         "text": "Subtitle Text Color",
         "type": "color",
         "value": "0.96 0.96 0.97"

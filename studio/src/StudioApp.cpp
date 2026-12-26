@@ -63,6 +63,7 @@ struct BatchProgressInfo {
 };
 constexpr UINT_PTR kTimerPlaybackPolicy = 501;
 constexpr UINT_PTR kTimerTrayRetry = 502;
+constexpr UINT_PTR kTimerTrayReveal = 503;
 constexpr int kTrayOpen = 301;
 constexpr int kTrayPause = 302;
 constexpr int kTrayMute = 303;
@@ -534,6 +535,7 @@ int StudioApp::Run(HINSTANCE hInstance, int nCmdShow, bool launchedOnStartup) {
 
   m_initialCmdShow = nCmdShow;
   SyncPlaybackPolicyToHost();
+  SyncShittimSettingsToHost();
   WTSRegisterSessionNotification(m_hwnd, NOTIFY_FOR_THIS_SESSION);
   m_powerNotify = RegisterPowerSettingNotification(m_hwnd, &GUID_CONSOLE_DISPLAY_STATE, DEVICE_NOTIFY_WINDOW_HANDLE);
   m_wmTaskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
@@ -550,7 +552,8 @@ int StudioApp::Run(HINSTANCE hInstance, int nCmdShow, bool launchedOnStartup) {
     const bool wantShittim = (m_config.startupAction == "shittim" || m_config.startupAction == "both");
     if (wantWallpaper && !m_config.lastWallpaperDir.empty()) {
       std::error_code ec;
-      if (fs::is_directory(fs::path(m_config.lastWallpaperDir), ec) && !ec) {
+      if (IsShittimWallpaperPath(m_config.lastWallpaperDir) ||
+          (fs::is_directory(fs::path(m_config.lastWallpaperDir), ec) && !ec)) {
         StartWallpaperForIndex(-1);
       }
     }
@@ -835,7 +838,37 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_APP_UPDATER_LOG: {
       std::unique_ptr<std::string> line(reinterpret_cast<std::string*>(lp));
       if (line && m_webview && m_viewMode == ViewMode::Library) {
-        PostJson(m_webview.Get(), {{"type", "updaterLog"}, {"line", *line}});
+        constexpr const char* kProg = "UPDATE_PROGRESS:";
+        constexpr const char* kPhase = "UPDATE_PHASE:";
+        if (line->rfind(kProg, 0) == 0) {
+          const std::string rest = line->substr(std::strlen(kProg));
+          const size_t c1 = rest.find(':');
+          const size_t c2 = (c1 != std::string::npos) ? rest.find(':', c1 + 1) : std::string::npos;
+          if (c1 != std::string::npos && c2 != std::string::npos) {
+            try {
+              const int pct = std::stoi(rest.substr(0, c1));
+              const double dlMb = std::stod(rest.substr(c1 + 1, c2 - c1 - 1));
+              const double totMb = std::stod(rest.substr(c2 + 1));
+              PostJson(m_webview.Get(), {
+                  {"type", "updateProgress"},
+                  {"phase", "download"},
+                  {"percent", pct},
+                  {"downloadedMb", dlMb},
+                  {"totalMb", totMb},
+              });
+            } catch (...) {}
+          }
+        } else if (line->rfind(kPhase, 0) == 0) {
+          PostJson(m_webview.Get(), {
+              {"type", "updateProgress"},
+              {"phase", line->substr(std::strlen(kPhase))},
+              {"percent", -1},
+              {"downloadedMb", 0.0},
+              {"totalMb", 0.0},
+          });
+        } else {
+          PostJson(m_webview.Get(), {{"type", "updaterLog"}, {"line", *line}});
+        }
       }
       return 0;
     }
@@ -916,18 +949,7 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     }
 
     case WM_APP_HIDE_TO_TRAY:
-      InitTrayIcon();
-      if (!m_trayAdded) SetTimer(m_hwnd, kTimerTrayRetry, 1500, nullptr);
-      m_clickFxOverlay.OnOwnerHidden();
-      StopStudioViewport();
-      m_viewMode = ViewMode::Library;
-      ShowWindow(m_hwnd, SW_HIDE);
-      m_clickFxOverlay.SetModeActive(true);
-      SyncFullscreenWallpaperPause();
-      SetWebViewMemoryTarget(m_webview.Get(), true);
-      SetWebViewMemoryTarget(m_devWebview.Get(), true);
-      DestroyStudioWebView();
-      SetProcessWorkingSetSize(GetCurrentProcess(), static_cast<SIZE_T>(-1), static_cast<SIZE_T>(-1));
+      FinalizeHideToTray();
       return 0;
 
     case WM_APP_LIBRARY_SCAN_DONE: {
@@ -941,6 +963,29 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       {
         std::lock_guard<std::mutex> lk(m_scanMutex);
         m_allChars = std::move(m_scannedChars);
+      }
+      {
+        std::error_code shEc;
+        const fs::path shDir = ResolveShittimDir();
+        if (!shDir.empty() && fs::is_directory(shDir, shEc) && !shEc) {
+          CharacterEntry aronaCard;
+          aronaCard.folderName = L"Shittim Chest (Arona)";
+          aronaCard.fullPath = L"shittim://arona";
+          aronaCard.title = L"Shittim Chest \u2014 Arona";
+          aronaCard.preview = L"shittim_day_bg.png";
+          aronaCard.isBuiltInShittim = true;
+          aronaCard.shittimTheme = "arona";
+
+          CharacterEntry planaCard;
+          planaCard.folderName = L"Shittim Chest (Plana)";
+          planaCard.fullPath = L"shittim://plana";
+          planaCard.title = L"Shittim Chest \u2014 Plana";
+          planaCard.preview = L"shittim_night_bg.png";
+          planaCard.isBuiltInShittim = true;
+          planaCard.shittimTheme = "plana";
+
+          m_allChars.insert(m_allChars.begin(), {std::move(aronaCard), std::move(planaCard)});
+        }
       }
       const bool wasReady = m_libraryReady;
       m_libraryReady = true;
@@ -1102,6 +1147,13 @@ LRESULT StudioApp::WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         InitDevWebView();
         return 0;
       }
+      if (wp == kTimerTrayReveal) {
+        KillTimer(m_hwnd, kTimerTrayReveal);
+        if (m_webview && m_viewMode == ViewMode::Library) {
+          PostJson(m_webview.Get(), {{"type", "baTransitionReveal"}, {"theme", m_uiTheme}});
+        }
+        return 0;
+      }
       break;
 
     case WM_WTSSESSION_CHANGE:
@@ -1259,8 +1311,50 @@ void StudioApp::SyncPlaybackPolicyToHost() {
   m_wallpaperHost.EvaluatePlaybackPolicy(m_displayAsleep, m_sessionLocked);
 }
 
+fs::path StudioApp::ResolveShittimDir() const {
+  return fs::path(m_config.shittimAssetsDir.empty()
+                      ? ResolveDefaultEnginePaths().shittimAssetsDir
+                      : m_config.shittimAssetsDir);
+}
+
+void StudioApp::SyncShittimSettingsToHost() {
+  const fs::path shDir = ResolveShittimDir();
+  const fs::path cfgPath = GetConfigPath();
+  const fs::path dtPath = cfgPath.empty() ? fs::path{} : (cfgPath.parent_path() / L"devtools.json");
+  m_wallpaperHost.SetShittimPaths(shDir, dtPath);
+  const auto subIt = m_config.uiPrefs.find("shittim_show_subtitles");
+  const auto fxIt = m_config.uiPrefs.find("shittim_click_fx");
+  const auto modeIt = m_config.uiPrefs.find("shittim_wallpaper_sub_mode");
+  const auto bgmTrackIt = m_config.uiPrefs.find("shittim_bgm_track");
+  const auto bgmVolIt = m_config.uiPrefs.find("shittim_bgm_vol");
+  const auto bgmEnIt = m_config.uiPrefs.find("shittim_bgm_enabled");
+  const bool showSubtitles = (subIt == m_config.uiPrefs.end() || subIt->second != "0");
+  const bool clickFx = (fxIt == m_config.uiPrefs.end() || fxIt->second != "0");
+  const std::string subMode =
+      (modeIt != m_config.uiPrefs.end() && modeIt->second == "memorial") ? "memorial" : "bubble";
+  const std::string subStyle = "comic";
+  const std::string bgmTrack =
+      (bgmTrackIt != m_config.uiPrefs.end() && !bgmTrackIt->second.empty()) ? bgmTrackIt->second : "aoharu";
+  float bgmVol = 0.35f;
+  if (bgmVolIt != m_config.uiPrefs.end() && !bgmVolIt->second.empty()) {
+    try {
+      bgmVol = std::clamp(std::stof(bgmVolIt->second), 0.0f, 1.0f);
+    } catch (...) {}
+  }
+  const bool bgmEnabled = (bgmEnIt == m_config.uiPrefs.end() || bgmEnIt->second != "off");
+  m_wallpaperHost.SetShittimProps(showSubtitles, clickFx, subMode, subStyle, bgmTrack, bgmVol, bgmEnabled);
+}
+
 fs::path StudioApp::FindCharacterPreviewFile(const CharacterEntry& ch) const {
   std::error_code ec;
+  if (ch.isBuiltInShittim) {
+    const fs::path shDir = ResolveShittimDir();
+    if (!shDir.empty() && !ch.preview.empty()) {
+      const fs::path p = shDir / ch.preview;
+      if (fs::is_regular_file(p, ec) && !ec) return p;
+    }
+    return {};
+  }
   const fs::path dir(ch.fullPath);
   const fs::path canonDir = fs::weakly_canonical(dir, ec);
   const fs::path normDir = ec ? dir.lexically_normal() : canonDir;
@@ -1440,7 +1534,8 @@ bool StudioApp::StartStudioViewport(const fs::path& charDir) {
                                 std::to_wstring(++m_viewport.seq);
   const uint64_t parentHwndVal = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(m_hwnd));
   std::wstring cmd = L"\"" + nativeExe.wstring() + L"\" --studio-viewport --parent-hwnd " +
-                     std::to_wstring(parentHwndVal) + L" --fps 60 --width " +
+                     std::to_wstring(parentHwndVal) + L" --fps " +
+                     std::to_wstring(m_config.devtoolsFps) + L" --width " +
                      std::to_wstring(vpW) + L" --height " + std::to_wstring(vpH) +
                      L" --char \"" + charDir.wstring() + L"\" --ipc \"" + pipeName + L"\"";
   auto readPropNum = [&](std::initializer_list<const char*> keys, double& outVal) -> bool {
@@ -1672,6 +1767,7 @@ void StudioApp::SwitchToLibrary() {
   }
   m_viewMode = ViewMode::Library;
   m_clickFxOverlay.SetModeActive(true);
+  SyncFullscreenWallpaperPause();
   m_devHoldReady = false;
   m_devHoldReadyTick = 0;
   ++m_devHoldToken;
@@ -1717,9 +1813,10 @@ void StudioApp::SwitchToLibrary() {
 
 void StudioApp::SwitchToStudio(int charIdx) {
   if (charIdx >= 0 && charIdx < static_cast<int>(m_allChars.size())) {
+    if (m_allChars[charIdx].isBuiltInShittim) return;
     SelectCharacter(charIdx);
   }
-  if (m_activeCharDir.empty()) return;
+  if (m_activeCharDir.empty() || IsShittimWallpaperPath(m_activeCharDir.wstring())) return;
 
   const bool alreadyStudio = (m_viewMode == ViewMode::Studio);
 
@@ -1737,6 +1834,7 @@ void StudioApp::SwitchToStudio(int charIdx) {
   if (m_devWebview) {
     m_viewMode = ViewMode::Studio;
     m_clickFxOverlay.SetModeActive(false);
+    SyncFullscreenWallpaperPause();
     if (m_devWebviewSuspended) {
       Microsoft::WRL::ComPtr<ICoreWebView2_3> dwv3;
       if (SUCCEEDED(m_devWebview.As(&dwv3)) && dwv3) dwv3->Resume();
@@ -1780,6 +1878,7 @@ void StudioApp::SwitchToStudio(int charIdx) {
   if (StartStudioViewport(m_activeCharDir)) {
     m_viewMode = ViewMode::Studio;
     m_clickFxOverlay.SetModeActive(false);
+    SyncFullscreenWallpaperPause();
     Layout();
     if (m_webview) {
       m_libWebViewNavigatedAway = true;
@@ -1791,6 +1890,7 @@ void StudioApp::SwitchToStudio(int charIdx) {
   // Fallback to bundled WebView2 dist-studio/ if native executable is unavailable.
   m_viewMode = ViewMode::Studio;
   m_clickFxOverlay.SetModeActive(false);
+  SyncFullscreenWallpaperPause();
   Layout();
   if (m_webview) {
     m_libWebViewNavigatedAway = true;
@@ -1836,6 +1936,9 @@ void StudioApp::PushLibraryData() {
         {"workshopId", WideToUtf8(ch.workshopId)},
         {"hasPreview", !previewFile.empty()},
         {"previewIsGif", previewIsGif},
+        {"isBuiltInShittim", ch.isBuiltInShittim},
+        {"shittimTheme", ch.shittimTheme},
+        {"sourceLabel", ch.isBuiltInShittim ? "Shittim Chest" : ""},
     });
   }
   const bool openExport = m_openExportOnLibraryReady;
@@ -1873,6 +1976,8 @@ void StudioApp::PushLibraryData() {
       {"uiTheme", m_uiTheme},
       {"uiPrefs", m_config.uiPrefs},
       {"gpuPreference", m_config.gpuPreference},
+      {"devtoolsFps", m_config.devtoolsFps},
+      {"classroomFps", m_config.classroomFps},
       {"weMyProjectsDir", WideToUtf8(m_config.weMyProjectsDir)},
       {"weWorkshopDir", WideToUtf8(m_config.weWorkshopDir)},
       {"startFullscreen", m_config.startFullscreen},
@@ -1921,11 +2026,18 @@ void StudioApp::PushWallpaperState() {
   std::wstring wpTitle = wpDir.filename().wstring();
   if (running) {
     const std::wstring key = ToLowerWide(wpDir.wstring());
+    bool matched = false;
     for (const auto& ch : m_allChars) {
       if (ToLowerWide(ch.fullPath) == key) {
         wpTitle = ch.title;
+        matched = true;
         break;
       }
+    }
+    if (!matched && IsShittimWallpaperPath(wpDir.wstring())) {
+      wpTitle = (ShittimThemeFromPath(wpDir.wstring()) == "plana")
+                    ? L"Shittim Chest \u2014 Plana"
+                    : L"Shittim Chest \u2014 Arona";
     }
   }
 
@@ -1952,9 +2064,20 @@ void StudioApp::PushCharProperties(int charIdx) {
   if (!m_webview || m_viewMode != ViewMode::Library) return;
   if (charIdx < 0 || charIdx >= static_cast<int>(m_allChars.size())) return;
 
+  if (m_allChars[charIdx].isBuiltInShittim) {
+    json msg = {
+        {"type", "charProperties"},
+        {"index", charIdx},
+        {"props", json::array()},
+    };
+    m_webview->PostWebMessageAsJson(Utf8ToWide(msg.dump()).c_str());
+    return;
+  }
+
   const fs::path charDir(m_allChars[charIdx].fullPath);
   const fs::path tplDir = m_config.templateDir.empty() ? ResolveDefaultEnginePaths().templateDir : m_config.templateDir;
   const auto props = LoadProjectProperties(charDir, tplDir);
+  const json charOverrides = LoadCharacterPropertyOverrides(MakeCharacterKey(charDir));
 
   json arr = json::array();
   for (const auto& p : props) {
@@ -1968,6 +2091,7 @@ void StudioApp::PushCharProperties(int charIdx) {
         {"step", p.step},
         {"defaultValue", p.defaultValue},
         {"currentValue", p.currentValue},
+        {"overridden", charOverrides.contains(p.key)},
     });
   }
 
@@ -1985,6 +2109,7 @@ void StudioApp::UpdateStudioOverlayState() {
 
   json chars = json::array();
   for (int i = 0; i < static_cast<int>(m_allChars.size()); ++i) {
+    if (m_allChars[i].isBuiltInShittim) continue;
     chars.push_back({
         {"index", i},
         {"title", WideToUtf8(m_allChars[i].title)},
@@ -2006,8 +2131,10 @@ void StudioApp::UpdateStudioOverlayState() {
 void StudioApp::OpenCharacterFolder(int charIdx) {
   std::wstring dir;
   if (charIdx >= 0 && charIdx < static_cast<int>(m_allChars.size())) {
+    if (m_allChars[charIdx].isBuiltInShittim) return;
     dir = m_allChars[charIdx].fullPath;
   } else if (!m_activeCharDir.empty()) {
+    if (IsShittimWallpaperPath(m_activeCharDir.wstring())) return;
     dir = m_activeCharDir.wstring();
   } else {
     dir = m_config.weMyProjectsDir;
@@ -2030,9 +2157,13 @@ void StudioApp::StartWallpaperForIndex(int charIdx) {
   }
 
   std::error_code ec;
-  if (charDir.empty() || !fs::is_directory(charDir, ec)) {
+  const bool isShittim = !charDir.empty() && IsShittimWallpaperPath(charDir.wstring());
+  if (charDir.empty() || (!isShittim && !fs::is_directory(charDir, ec))) {
     SendToast("Select a character first.", "error");
     return;
+  }
+  if (isShittim) {
+    SyncShittimSettingsToHost();
   }
 
   const DefaultEnginePaths defPaths = ResolveDefaultEnginePaths();
@@ -2049,9 +2180,10 @@ void StudioApp::StartWallpaperForIndex(int charIdx) {
   SaveConfig(m_config);
   SetTimer(m_hwnd, kTimerPlaybackPolicy, 500, nullptr);
   if (m_wallpaperHost.IsManualPaused()) {
-    const bool studioFullscreenVisible =
-        m_isFullscreen && m_hwnd && IsWindowVisible(m_hwnd) && !IsIconic(m_hwnd);
-    if (studioFullscreenVisible) {
+    const bool studioAutoPauseVisible =
+        m_hwnd && IsWindowVisible(m_hwnd) && !IsIconic(m_hwnd) &&
+        (m_isFullscreen || m_viewMode == ViewMode::Studio);
+    if (studioAutoPauseVisible) {
       m_fullscreenPauseApplied = true;
       m_pausedByFullscreen = true;
     } else {
@@ -2122,11 +2254,14 @@ void StudioApp::OnOpenSettings(const fs::path& charDirOverride) {
     }
   }
   if (charTitle.empty()) charTitle = target.filename().wstring();
+  const auto modeIt = m_config.uiPrefs.find("shittim_wallpaper_sub_mode");
+  const std::string defaultSubMode =
+      (modeIt != m_config.uiPrefs.end() && modeIt->second == "memorial") ? "memorial" : "bubble";
   ShowPropertiesDialog(m_hwnd, target, tplDir, charTitle,
                        [this, target](const std::string& payload) {
                          ApplyPropertiesToViews(target, payload);
                        },
-                       m_uiTheme, m_env.Get());
+                       m_uiTheme, m_env.Get(), defaultSubMode);
   if (m_selectedIndex >= 0 && m_viewMode == ViewMode::Library) {
     PushCharProperties(m_selectedIndex);
   }
@@ -2247,6 +2382,10 @@ void StudioApp::ShowStudioWindow() {
     SetTimer(m_hwnd, kTimerBootShowFallback, 3000, nullptr);
     return;
   }
+  const bool doReveal = (m_webview && m_viewMode == ViewMode::Library);
+  if (doReveal) {
+    PostJson(m_webview.Get(), {{"type", "baTransitionHold"}, {"theme", m_uiTheme}});
+  }
   ShowWindow(m_hwnd, SW_SHOW);
   if (IsIconic(m_hwnd)) ShowWindow(m_hwnd, SW_RESTORE);
   SetWebViewMemoryTarget(m_webview.Get(), false);
@@ -2254,6 +2393,9 @@ void StudioApp::ShowStudioWindow() {
   SetForegroundWindow(m_hwnd);
   m_clickFxOverlay.SyncToOwner();
   SyncFullscreenWallpaperPause();
+  if (doReveal) {
+    SetTimer(m_hwnd, kTimerTrayReveal, 60, nullptr);
+  }
 }
 
 void StudioApp::RefreshFullscreenDwm() {
@@ -2315,9 +2457,9 @@ void StudioApp::SyncFullscreenWallpaperPause() {
     m_pausedByFullscreen = false;
     return;
   }
-  const bool studioFullscreenVisible =
-      m_isFullscreen && m_hwnd && IsWindowVisible(m_hwnd) && !IsIconic(m_hwnd);
-  if (studioFullscreenVisible) {
+  const bool windowVisible = m_hwnd && IsWindowVisible(m_hwnd) && !IsIconic(m_hwnd);
+  const bool shouldAutoPause = windowVisible && (m_isFullscreen || m_viewMode == ViewMode::Studio);
+  if (shouldAutoPause) {
     if (!m_fullscreenPauseApplied) {
       m_fullscreenPauseApplied = true;
       if (!m_wallpaperHost.IsManualPaused()) {
@@ -2338,12 +2480,30 @@ void StudioApp::SyncFullscreenWallpaperPause() {
   }
 }
 
+void StudioApp::FinalizeHideToTray() {
+  InitTrayIcon();
+  if (!m_trayAdded) SetTimer(m_hwnd, kTimerTrayRetry, 1500, nullptr);
+  m_clickFxOverlay.OnOwnerHidden();
+  StopStudioViewport();
+  m_viewMode = ViewMode::Library;
+  if (m_hwnd && IsWindow(m_hwnd)) {
+    ShowWindow(m_hwnd, SW_HIDE);
+  }
+  m_clickFxOverlay.SetModeActive(true);
+  SyncFullscreenWallpaperPause();
+  SetWebViewMemoryTarget(m_webview.Get(), true);
+  SetWebViewMemoryTarget(m_devWebview.Get(), true);
+  DestroyStudioWebView();
+  SetProcessWorkingSetSize(GetCurrentProcess(), static_cast<SIZE_T>(-1), static_cast<SIZE_T>(-1));
+}
+
 void StudioApp::DestroyStudioWebView() {
   ++m_webviewGen;
   KillTimer(m_hwnd, kTimerViewportReveal);
   KillTimer(m_hwnd, kTimerViewportShow);
   KillTimer(m_hwnd, kTimerBootShowFallback);
   KillTimer(m_hwnd, kTimerDevPrewarm);
+  KillTimer(m_hwnd, kTimerTrayReveal);
   m_viewportRevealPending = false;
   m_devOverlayReady = false;
   m_webviewSuspended = false;
@@ -2370,6 +2530,7 @@ void StudioApp::DestroyStudioWebView() {
 void StudioApp::ExitApp() {
   if (m_exiting) return;
   m_exiting = true;
+  CloseActivePropertiesDialog();
   m_clickFxOverlay.Shutdown();
   StopStudioViewport();
   m_wallpaperHost.Stop(true);
@@ -2864,6 +3025,7 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
       ShellExecuteW(m_hwnd, L"explore", p.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
     }
   } else if (type == "exportActiveWE") {
+    if (IsShittimWallpaperPath(m_activeCharDir.wstring())) return;
     m_openExportOnLibraryReady = true;
     SwitchToLibrary();
   } else if (type == "browsePreview") {
@@ -3016,6 +3178,10 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
       PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "export"}, {"error", "Select a character first."}});
       return;
     }
+    if (m_allChars[idx].isBuiltInShittim) {
+      PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "export"}, {"error", "Built-in Shittim Chest wallpapers cannot be exported."}});
+      return;
+    }
     if (!IsSafeFolderName(folderName)) {
       PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "export"}, {"error", "Invalid folder name (no / \\ : * ? \" < > |)."}});
       return;
@@ -3035,6 +3201,32 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     const std::wstring prev = Utf8ToWide(msg.value("previewPath", ""));
     if (!prev.empty()) opts.optionalPreviewFile = prev;
     opts.preserveWorkshopId = msg.value("preserveWorkshopId", true);
+
+    const auto modeIt = m_config.uiPrefs.find("shittim_wallpaper_sub_mode");
+    const std::string globalSubMode =
+        (modeIt != m_config.uiPrefs.end() && modeIt->second == "memorial") ? "memorial" : "bubble";
+    const json charOverrides = LoadCharacterPropertyOverrides(MakeCharacterKey(opts.sourceCharDir));
+    if (charOverrides.contains("subtitle_display_mode") && charOverrides["subtitle_display_mode"].is_string()) {
+      opts.subtitleDisplayMode =
+          (charOverrides["subtitle_display_mode"].get<std::string>() == "memorial") ? "memorial" : "bubble";
+    } else {
+      opts.subtitleDisplayMode = globalSubMode;
+    }
+    if (charOverrides.contains("bubble_tail") && charOverrides["bubble_tail"].is_string()) {
+      const std::string t = charOverrides["bubble_tail"].get<std::string>();
+      opts.bubbleTail = (t == "left" || t == "right" || t == "none") ? t : "auto";
+    } else {
+      opts.bubbleTail = "auto";
+    }
+    auto readClampedOffset = [&](const char* key, int lo, int hi) -> int {
+      if (charOverrides.contains(key) && charOverrides[key].is_number()) {
+        const double dv = charOverrides[key].get<double>();
+        if (std::isfinite(dv)) return std::clamp(static_cast<int>(std::lround(dv)), lo, hi);
+      }
+      return 0;
+    };
+    opts.bubbleOffsetX = readClampedOffset("bubble_offset_x", -600, 600);
+    opts.bubbleOffsetY = readClampedOffset("bubble_offset_y", -400, 400);
 
     const ExportResult res = exportToWallpaperEngine(opts);
     if (!res.ok) {
@@ -3170,6 +3362,7 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
           dtf << msg["config"].dump(2) << "\n";
         }
       } catch (...) {}
+      m_wallpaperHost.ReloadShittimDevtools(dtPath);
     }
   } else if (type == "importAllPresets") {
     if (m_importRunning.load()) {
@@ -3348,6 +3541,11 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
       return;
     }
     const CharacterEntry target = m_allChars[idx];
+    if (target.isBuiltInShittim || IsShittimWallpaperPath(target.fullPath)) {
+      PostJson(m_webview.Get(), {{"type", "modalError"}, {"modal", "delete"},
+                  {"error", "Built-in Shittim Chest wallpapers cannot be deleted."}});
+      return;
+    }
     const fs::path targetDir(target.fullPath);
     if (m_wallpaperHost.IsRunning() &&
         MakeCharacterKey(m_wallpaperHost.GetCharacterDir()) == MakeCharacterKey(targetDir)) {
@@ -3416,6 +3614,7 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
   } else if (type == "saveUiPrefs") {
     if (msg.contains("prefs") && msg["prefs"].is_object()) {
       bool changed = false;
+      bool shittimPropsChanged = false;
       for (const auto& [k, v] : msg["prefs"].items()) {
         if (!IsAllowedUiPrefKey(k) || !v.is_string()) continue;
         const std::string val = v.get<std::string>();
@@ -3424,6 +3623,11 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
         if (it == m_config.uiPrefs.end() || it->second != val) {
           m_config.uiPrefs[k] = val;
           changed = true;
+          if (k == "shittim_show_subtitles" || k == "shittim_click_fx" ||
+              k == "shittim_wallpaper_sub_mode" || k == "shittim_subtitle_style" ||
+              k == "shittim_bgm_track" || k == "shittim_bgm_vol" || k == "shittim_bgm_enabled") {
+            shittimPropsChanged = true;
+          }
         }
         if (k == "shittim_theme" && (val == "plana" || val == "arona")) {
           if (m_config.uiTheme != val || m_uiTheme != val) {
@@ -3434,6 +3638,7 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
         }
       }
       if (changed) SaveConfig(m_config);
+      if (shittimPropsChanged) SyncShittimSettingsToHost();
     }
   } else if (type == "setGpuPreference") {
     if (msg.contains("uiPrefs") && msg["uiPrefs"].is_object()) {
@@ -3517,6 +3722,14 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     const bool oldStudioDgpu = UseDiscreteGpuForStudio(m_config.gpuPreference);
     const bool oldWpDgpu = UseDiscreteGpuForWallpaper(m_config.gpuPreference);
     if (nextGpu == "igpu" || nextGpu == "dgpu") m_config.gpuPreference = nextGpu;
+    auto applyCappedFps = [&](const char* key, int& dst) {
+      if (msg.contains(key) && msg[key].is_number_integer()) {
+        const int v = msg[key].get<int>();
+        if (v == 0 || v == 30 || v == 60) dst = v;
+      }
+    };
+    applyCappedFps("devtoolsFps", m_config.devtoolsFps);
+    applyCappedFps("classroomFps", m_config.classroomFps);
     if (nextProj.empty()) {
       const std::wstring defLobbies = GetDefaultLobbiesDir();
       if (!defLobbies.empty()) {
@@ -3564,6 +3777,7 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     }
     SaveConfig(m_config);
     SyncPlaybackPolicyToHost();
+    SyncShittimSettingsToHost();
     if (hasStartup) {
       SetLaunchOnStartup(nextStartup);
       if (m_webview && m_viewMode == ViewMode::Library) {
@@ -3596,28 +3810,67 @@ void StudioApp::HandleWebMessage(ICoreWebView2* sender, ICoreWebView2WebMessageR
     }
   } else if (type == "setProp") {
     const int idx = msg.value("index", m_selectedIndex);
-    const std::string key = msg.value("key", "");
-    if (idx >= 0 && idx < static_cast<int>(m_allChars.size()) && !key.empty() && msg.contains("value")) {
+    if (idx >= 0 && idx < static_cast<int>(m_allChars.size())) {
+      if (m_allChars[idx].isBuiltInShittim) return;
       const fs::path charDir(m_allChars[idx].fullPath);
       const std::string charKey = MakeCharacterKey(charDir);
       json overrides = LoadCharacterPropertyOverrides(charKey);
-      overrides[key] = msg["value"];
+      auto assignProp = [&](const std::string& k, const json& v) {
+        if (k == "subtitle_display_mode") {
+          overrides[k] = (v.is_string() && v.get<std::string>() == "memorial") ? "memorial" : "bubble";
+        } else if (k == "bubble_tail") {
+          const std::string t = v.is_string() ? v.get<std::string>() : "";
+          overrides[k] = (t == "left" || t == "right" || t == "none") ? t : "auto";
+        } else if (k == "bubble_offset_x") {
+          const double dv = v.is_number() ? v.get<double>() : 0.0;
+          overrides[k] = std::isfinite(dv) ? std::clamp(static_cast<int>(std::lround(dv)), -600, 600) : 0;
+        } else if (k == "bubble_offset_y") {
+          const double dv = v.is_number() ? v.get<double>() : 0.0;
+          overrides[k] = std::isfinite(dv) ? std::clamp(static_cast<int>(std::lround(dv)), -400, 400) : 0;
+        } else {
+          overrides[k] = v;
+        }
+      };
+      bool updated = false;
+      if (msg.contains("props") && msg["props"].is_object()) {
+        for (const auto& [k, v] : msg["props"].items()) {
+          if (!k.empty()) { assignProp(k, v); updated = true; }
+        }
+      } else {
+        const std::string key = msg.value("key", "");
+        if (!key.empty() && msg.contains("value")) {
+          assignProp(key, msg["value"]);
+          updated = true;
+        }
+      }
+      if (!updated) return;
       SaveCharacterPropertyOverrides(charKey, overrides);
 
       const fs::path tplDir = m_config.templateDir.empty() ? ResolveDefaultEnginePaths().templateDir : m_config.templateDir;
       const auto props = LoadProjectProperties(charDir, tplDir);
-      const json payload = BuildWePropertiesPayload(props);
+      json payload = BuildWePropertiesPayload(props);
+      if (!overrides.contains("subtitle_display_mode")) {
+        const auto modeIt = m_config.uiPrefs.find("shittim_wallpaper_sub_mode");
+        const std::string globalMode =
+            (modeIt != m_config.uiPrefs.end() && modeIt->second == "memorial") ? "memorial" : "bubble";
+        payload["subtitle_display_mode"] = {{"value", globalMode}};
+      }
       ApplyPropertiesToViews(charDir, payload.dump());
     }
   } else if (type == "resetProps") {
     const int idx = msg.value("index", m_selectedIndex);
     if (idx >= 0 && idx < static_cast<int>(m_allChars.size())) {
+      if (m_allChars[idx].isBuiltInShittim) return;
       const fs::path charDir(m_allChars[idx].fullPath);
       ResetCharacterPropertyOverrides(MakeCharacterKey(charDir));
 
       const fs::path tplDir = m_config.templateDir.empty() ? ResolveDefaultEnginePaths().templateDir : m_config.templateDir;
       const auto props = LoadProjectProperties(charDir, tplDir);
-      const json payload = BuildWePropertiesPayload(props);
+      json payload = BuildWePropertiesPayload(props);
+      const auto modeIt = m_config.uiPrefs.find("shittim_wallpaper_sub_mode");
+      const std::string globalMode =
+          (modeIt != m_config.uiPrefs.end() && modeIt->second == "memorial") ? "memorial" : "bubble";
+      payload["subtitle_display_mode"] = {{"value", globalMode}};
       ApplyPropertiesToViews(charDir, payload.dump());
       PushCharProperties(idx);
     }
